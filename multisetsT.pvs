@@ -1,6 +1,15 @@
 %%-------------------------------------------------------------------------
 %% Theory multisetsT
 %%
+%% Authors   : Mariano Miguel Moscato, AMA/NASA LaRC
+%%             Nikson Bernardes Fernandes Ferreira, PPG Informática/UnB
+%%             Mauricio Ayala-Rincón, Universidade Federal de Goiás,
+%%                                    Universidade de Brasília
+%% Students  : Arthur Trindade da Silva (Ciência da Computação/UFG)
+%%             Brian Matheus Rodrigues Ribeiro (Ciência da Computação/UFG)
+%%             Magno Martins da Silva (Matemática/UFG)
+%% Date      : October 13, 2026
+%%
 %% Finite multisets over an arbitrary (non-interpreted) type T, ordered
 %% by a Noetherian relation >, and the induced multiset ordering
 %% (Dershowitz-Manna). This theory generalizes multisetsN, where the
@@ -38,14 +47,6 @@
 %%    compared with the deduction rules of Gentzen's sequent calculus).
 %%  - N. B. F. Ferreira. Integration of generative agents and PVS over
 %%    VSCode. ICTAC 2026, to appear.
-%%
-%% Date      : October 13, 2026
-%% Authors   : Mauricio Ayala-Rincón, IME/UFG
-%%             Mariano Miguel Moscato, AMA/NASA LaRC
-%%             Nikson Bernardes Fernandes Ferreira, PPG Informática/UnB
-%% %% Students  : Arthur Trindade da Silva (Ciência da Computação/UFG)
-%%             Brian Matheus Rodrigues Ribeiro (Ciência da Computação/UFG)
-%%             Magno Martins da Silva (Matemática/UFG)
 %%-------------------------------------------------------------------------
 
 multisetsT[T: TYPE,

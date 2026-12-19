@@ -1,14 +1,39 @@
-# C-anti-unification-in-PVS
-Formalization in PVS of Commutative anti-unification
+# Anti-unification in PVS
 
-This repository contains a PVS formalization of a rule-based functional algorithm for commutative anti-unification.
+This repository includes the verification of syntactic and commutative anti-unification functional algorithms in the Prototype Verification System.
 
-Authors
+The development contains the specification of a syntactic and a commutative anti-unification algorithm and proofs of their soundness and completeness.  In addition, it includes a proof of functional equivalence of the commutative algorithm and the syntactic algorithm, for C-free problems (conservativeness). 
 
-Maria Júlia Dias Lima,        Universidade de Brasília \
-Marcos Mercandeli Rodrigues,  Universidade de Brasília \
-Thaynara Arielly de Lima,     Universidade Federal de Goiás \
-Mariano Miguel Moscato,       Analytics Mechanics Associates \
-Temur Kutsia,                 RISC / Johannes Kepler Universität \
-Mauricio Ayala-Rincón,        Universidade Federal de Goiás / Universidade de Brasília \
+The hierarchy of the development is given in the file [hierarchy_PVS-antiunif.pdf](hierarchy_PVS-antiunif.pdf), and running examples can be visualized through the files [traces.pdf](traces.pdf) and [traces.html](traces.html).
 
+## Contributors:  
+
+* Thaynara Arielly de Lima  IME/UFG
+* Marcos Mercandeli Rodrigues PPGMAT/IE/UnB
+* Maria Júlia Dias  PPGINF/IE/UnB
+* Temur Kutsia  RISC/JKU
+* Mauricio Ayala-Rincon  IE/UnB-IME/UFG
+
+## Previous version:
+
+A previous version, available in the NASA PVS library, nasalib, part of the term rewriting library can be found through the link  [TRS](https://github.com/nasa/pvslib/tree/31e3e700c4045925e5c48d42dadef61f7d1b964c/TRS). 
+
+## References:
+
+*Verification of an Anti-unification Algorithm in PVS* \
+Mauricio Ayala-Rincón, Thaynara Arielly de Lima, Maria Júlia Dias Lima, Mariano M. Moscato, Temur Kutsia\
+NFM 2025: 54-71.  [Doi](https://doi.org/10.1007/978-3-031-93706-4_4). 
+
+*Anti-unification and Generalization: A Survey* \
+David M. Cerna and Temur Kutsia\
+IJCAI 2023  [Doi](https://doi.org/10.24963/ijcai.2023/736); ArXiv [Doi](https://arxiv.org/pdf/2302.00277). 
+
+*Transformational systems and the algebraic structure of atomic formulas* \
+John C. Reynolds\
+Machine Intelligence 5 (1), pp. 135–151. [pdf](https://www.cs.cmu.edu/afs/cs/user/jcr/ftp/transysalg.pdf)               
+
+*A note on inductive generalization* \
+Gordon D. Plotkin\
+Machine intelligence 5 (1), 153-163. [pdf](https://homepages.inf.ed.ac.uk/gdp/publications/MI5_note_ind_gen.pdf)
+
+ 

@@ -1,10 +1,11 @@
 # Anti-unification in PVS
 
-This repository includes the verification of syntactic and commutative anti-unification functional algorithms in the Prototype Verification System.
+This repository includes the verification of syntactic, commutative, and associative, commutative and associative-commutative anti-unification functional algorithms in the Prototype Verification System.
 
-The development contains the specification of a syntactic and a commutative anti-unification algorithm and proofs of their soundness and completeness.  In addition, it includes a proof of functional equivalence of the commutative algorithm and the syntactic algorithm, for C-free problems (conservativeness). 
+The development contains the specifications of syntactic, commutative, and A+C+AC anti-unification algorithms and proofs of their soundness and completeness.  In addition, it includes a proof of functional equivalence of the commutative algorithm and the syntactic algorithm, for C-free problems, and of the AC algorithm and the C-algorithm for A-free problems, and of the AC algorithm and the syntactic algorithm for A-free and C-free problems (conservativeness). 
 
-The hierarchy of the development is given in the file [hierarchy_PVS-antiunif.pdf](hierarchy_PVS-antiunif.pdf), and running examples can be visualized through the files [traces.pdf](traces.pdf) and [traces.html](traces.html).
+The hierarchy of the syntactic and commutative development is given in the file [hierarchy_PVS-antiunif.pdf](hierarchy_PVS-antiunif.pdf), and running examples can be visualized through the files [traces.pdf](traces.pdf) and [traces.html](traces.html).
+The hierarchy of the whole development, including the AC case, is given in the file [report_AC/AC_antiunif_report.pdf](report_AC/AC_antiunif_report.pdf), and running examples can be visualized through the file [python_model/traces_AC.html](python_model/traces_AC.html).
 
 ## Contributors:  
 
@@ -16,7 +17,7 @@ The hierarchy of the development is given in the file [hierarchy_PVS-antiunif.pd
 
 ## Previous version:
 
-A previous version, available in the NASA PVS library, nasalib, part of the term rewriting library can be found through the link  [TRS](https://github.com/nasa/pvslib/tree/31e3e700c4045925e5c48d42dadef61f7d1b964c/TRS). 
+A previous version, available in the NASA PVS library, nasalib, part of the term rewriting library, can be found through the link  [TRS](https://github.com/nasa/pvslib/tree/31e3e700c4045925e5c48d42dadef61f7d1b964c/TRS). 
 
 ## References:
 

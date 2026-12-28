@@ -1,0 +1,11 @@
+30 theories, 2845 formulas, 2842 proved (December 28, 2026, about 92 minutes of
+proof time). The three unproved formulas were the TCCs
+\texttt{DecCmmF\_select\_app\_TCC3}--\texttt{TCC5} of
+\texttt{antiunif\_C\_completeness}, which had no stored script. For them
+\texttt{proveit} applies the default TCC strategy, which has an internal limit
+of 30\,s: it needed about 1.7\,s per TCC in the replay of the C development on
+December 18, 2026 (1603/1603), about 10\,s when the theory is replayed alone in
+this folder (284/284), and more than 30\,s in the context of the whole chain.
+Explicit proofs (\texttt{typepred} of \texttt{DecCmmF(plc)}, 0.16\,s each)
+were added to \texttt{antiunif\_C\_completeness}, which then replays alone with
+284/284; a replay of the whole chain with these proofs is running.

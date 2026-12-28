@@ -1,0 +1,807 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,tabularx,longtable}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds,fit}
+\usepackage{makeidx}
+\makeindex
+\usepackage[hidelinks]{hyperref}
+
+% PVS names, breakable at underscores
+\DeclareUrlCommand\pvs{\def\UrlFont{\ttfamily\upshape}\def\UrlBreaks{\do\_\do\/}}
+\sloppy
+\newcommand{\DecF}{\textsf{DecF}}
+\newcommand{\DecP}{\textsf{DecP}}
+\newcommand{\DecFC}{\textsf{DecFC}}
+\newcommand{\DecFA}{\textsf{DecFA}}
+\newcommand{\DecFAC}{\textsf{DecFAC}}
+\newcommand{\DecCmmF}{\textsf{DecCmmF}}
+\newcommand{\Synt}{\textsf{Synt}}
+\newcommand{\Solve}{\textsf{Solve}}
+\newcommand{\flatop}{\mathrm{flat}}
+\newcommand{\build}{\mathrm{build}}
+\newcommand{\lbls}{\mathrm{lbls}}
+\newcommand{\eqAC}{\approx}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\definecolor{kw}{RGB}{0,0,150}
+\definecolor{cm}{RGB}{0,110,0}
+\lstdefinelanguage{PVS}{
+  morekeywords={THEORY,BEGIN,END,IMPORTING,LEMMA,THEOREM,COROLLARY,FORALL,EXISTS,
+    LET,IN,IF,THEN,ELSE,ELSIF,ENDIF,AND,OR,NOT,IMPLIES,IFF,TYPE,RECURSIVE,MEASURE,BY,
+    LAMBDA,WITH,CASES,OF,ENDCASES},
+  sensitive=true, morecomment=[l]{\%}, morestring=[b]"}
+\lstset{language=PVS, basicstyle=\ttfamily\small, keywordstyle=\color{kw}\bfseries,
+  commentstyle=\color{cm}\itshape, columns=fullflexible, keepspaces=true,
+  breaklines=true, frame=single, framerule=0.3pt, rulecolor=\color{gray},
+  xleftmargin=4pt, xrightmargin=4pt, upquote=true, showstringspaces=false,
+  literate={≈}{{$\approx$}}1}
+
+% colours of the theory groups in the hierarchy
+\definecolor{gSyn}{RGB}{70,110,170}
+\definecolor{gC}{RGB}{40,130,70}
+\definecolor{gACeq}{RGB}{200,120,20}
+\definecolor{gACalg}{RGB}{185,45,45}
+\definecolor{gCons}{RGB}{120,60,150}
+\definecolor{gBase}{RGB}{110,110,110}
+
+\title{Anti-Unification Modulo Associativity and Commutativity in PVS:\\
+\large Termination, Soundness, Completeness and Conservativity\\
+Report on the development with Claude Code (December 19--28, 2026)}
+\author{Mauricio Ayala-Rinc\'on$^{1,2}$ \and Thaynara Arielly de Lima$^{1}$ \and
+  Maria J\'ulia Dias Lima$^{2}$ \and Mariano Miguel Moscato$^{3}$ \and
+  Marcos Mercandeli-Rodrigues$^{2}$ \and Temur Kutsia$^{4}$\\[8pt]
+\small $^1$Universidade Federal de Goi\'as, Goi\^ania, Brazil\\
+\small $^2$Universidade de Bras\'{\i}lia, Bras\'{\i}lia D.F., Brazil\\
+\small $^3$Analytical Mechanics Associates Inc., Hampton, VA, U.S.A.\\
+\small $^4$RISC, Johannes Kepler Universit\"at Linz, Austria\\[8pt]
+\small with Claude Code (model Claude Opus 5.5) as proof assistant operator}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We report on the PVS formalization of an anti-unification algorithm for
+signatures that combine free, associative (A), commutative (C) and
+associative-commutative (AC) function symbols. The algorithm,
+\pvs{antiunifyAC}, works on pairs of lists of configurations, as the
+algorithm modulo C of our previous development, and its decomposition rules
+for A and AC symbols generate one configuration for each pair of splittings
+(A) or bipartitions (AC) of the flattened arguments of both sides. We
+formalize the equality modulo A, C and AC as a decidable structural
+recursion on binary terms, and prove that the algorithm terminates, is sound
+and is complete: every generalizer modulo AC of the input is less general
+than some computed generalization. We also prove that the development is a
+conservative extension of the previous ones: without A symbols,
+\pvs{antiunifyAC} computes exactly what the algorithm modulo C computes, and
+the soundness and completeness of the C and syntactic algorithms follow from
+those of \pvs{antiunifyAC}. The development consists of
+\input{total_theories.tex} theories in the import chain of the top theory, and
+all \input{total_formulas.tex} formulas of the chain are proved.
+\end{abstract}
+
+\tableofcontents
+
+%======================================================================
+\section{Summary of the results}\label{sec:summary}
+%======================================================================
+
+The development extends the verified anti-unification algorithm modulo
+commutativity~\cite{NFM25,LFMTP26} to signatures in which every function
+symbol belongs to one of four classes:\index{symbol classes}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+class & \pvs{A_symbol(f)} & \pvs{C_symbol(f)}\\
+\midrule
+free & false & false\\
+C    & false & true\\
+A    & true  & false\\
+AC   & true  & true\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two predicates are theory parameters with no ASSUMPTION on them; the
+syntactic and the C developments are the instances with no A and no C
+symbols, and with no A symbols, respectively.
+
+The main results, all proved in PVS~8.1, are:
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Equational infrastructure.} The equality modulo A, C and AC,
+  \pvs{eq_AC} (written $\eqAC$), is a decidable congruence, closed under
+  substitutions (\pvs{eq_AC_stable}), size-preserving and regular
+  (\pvs{eq_AC_size}, \pvs{eq_AC_vars}). Without A symbols it is the
+  equality modulo C (\pvs{eq_AC_eq_C}); without A and C symbols it is the
+  syntactic equality (\pvs{eq_AC_syntactic}).
+\item \textbf{Termination.} \pvs{antiunifyAC} is a total recursive function,
+  with the Dershowitz--Manna multiset ordering~\cite{DershowitzManna79} on the
+  sizes of the unsolved parts of the configurations as measure.
+\item \textbf{Soundness} (\pvs{AC_antiunify_is_sound}). Every final
+  configuration computed from a pair of lists is either one of the input final
+  configurations or gives a generalizer modulo AC of the unsolved AUTs of an
+  input configuration.
+\item \textbf{Completeness} (\pvs{AC_antiunif_is_complete}). For every input
+  configuration $c$ and every generalizer modulo AC $\gamma$ of the unsolved AUTs
+  of $c$, some final configuration descending from $c$ computes a
+  substitution that is an instance of $\gamma$ modulo AC on the labels of $c$.
+\item \textbf{Conservativity over C} (\pvs{antiunifyAC_C_equivalence}). With
+  no A symbols, \pvs{antiunifyAC} and \pvs{antiunifyC} are the same function on
+  the valid inputs of \pvs{antiunifyC}. As corollaries, the soundness and
+  completeness theorems of \pvs{antiunifyC} are derived from those of
+  \pvs{antiunifyAC} (\pvs{C_antiunify_is_sound_via_AC},
+  \pvs{C_antiunif_is_complete_via_AC}).
+\item \textbf{Conservativity over the syntactic case.} Combined with the
+  equivalence between \pvs{antiunifyC} and the syntactic algorithm
+  \pvs{antiunify} on C-free input, \pvs{antiunifyAC} computes
+  \pvs{antiunify}$(c)$ on every valid C-free configuration $c$, and the
+  soundness and completeness of \pvs{antiunify} follow from those of
+  \pvs{antiunifyAC} (\pvs{antiunify_is_sound_via_AC},
+  \pvs{antiunif_is_complete_via_AC}).
+\end{enumerate}
+
+Table~\ref{tab:theories} (Section~\ref{sec:data}) lists the theories, and
+Figure~\ref{fig:hierarchy} shows their import hierarchy.
+
+%======================================================================
+\section{Terms and equality modulo A, C and AC}\label{sec:equality}
+%======================================================================
+
+\subsection{Representation}
+
+We kept the datatype \pvs{first_order_term} of the previous developments
+(constants, variables, \pvs{unit}, \pvs{pair(s, t)} and \pvs{app(f, t)}); a
+binary symbol is applied to a pair, $f(s,t) = \mathtt{app}(f, \mathtt{pair}(s,t))$.
+We did not move to variadic terms. This choice keeps the substitution theory
+and all the previous lemmas available, at the price of handling bracketings.
+
+\begin{definition}[AC-terms, flattening]\index{AC-term}\index{flattening}
+An \emph{AC-term} (\pvs{AC_term?}) is a term in which every application of an
+A or C symbol has a pair as argument. For a symbol $f$, $\flatop(f)(t)$ is the
+list of the maximal arguments of $t$ that are not binary applications of $f$:
+$\flatop(f)(f(f(a,b),c)) = \flatop(f)(f(a,f(b,c))) = [a,b,c]$. Conversely,
+$\build(f)([s_1,\dots,s_n])$ is the right-associated application
+$f(s_1, f(s_2, \dots f(s_{n-1}, s_n)))$, and $\build(f)([s]) = s$.
+\end{definition}
+
+The size of a term whose flattened arguments are $s_1,\dots,s_n$ is
+$2(n-1) + \sum_i \mathrm{size}(s_i)$, independently of its bracketing
+(\pvs{flat_size}, \pvs{build_size}). This identity is the basis of the
+termination of the decomposition rules for A and AC symbols.
+
+\subsection{The equality \texorpdfstring{$\eqAC$}{modulo AC}}
+
+\begin{definition}[equality modulo A, C, AC]\index{equality modulo AC}
+\pvs{eq_AC(s, t)}, written $s \eqAC t$, is defined by recursion on the size of
+$s$. Constants, variables and \pvs{unit} are equal only to themselves, pairs
+are compared componentwise and, for applications of the same symbol $f$:
+\begin{itemize}
+\item if $f$ is A and not C, the flattened arguments are compared pointwise;
+\item if $f$ is AC, the flattened arguments are compared up to a permutation,
+  found by a search for a matching of indices (theory \pvs{index_matching});
+\item otherwise the arguments are compared directly or, for C symbols, also
+  crossed, as in \pvs{eq_C}.
+\end{itemize}
+\end{definition}
+
+\begin{lstlisting}
+eq_AC(s, t): RECURSIVE bool =
+  CASES s OF
+    const(a): s = t,  variable(X): s = t,  unit: s = t,
+    pair(s1, s2): pair?(t) AND eq_AC(s1, term1(t)) AND eq_AC(s2, term2(t)),
+    app(f, u):
+      app?(t) AND f = f_sym(t) AND
+      IF A_symbol(f) AND pair?(u) AND pair?(arg(t)) THEN
+        IF C_symbol(f) THEN
+          match?(LAMBDA (i, j: nat): i < length(flat(f)(s)) AND j < length(flat(f)(t)) AND
+                   eq_AC(nth(flat(f)(s), i), nth(flat(f)(t), j)))
+                (idx(length(flat(f)(s))), idx(length(flat(f)(t))))
+        ELSE length(flat(f)(s)) = length(flat(f)(t)) AND
+             FORALL (i: below(length(flat(f)(s)))):
+               eq_AC(nth(flat(f)(s), i), nth(flat(f)(t), i))
+        ENDIF
+      ELSE eq_AC(u, arg(t)) OR
+           (C_symbol(f) AND pair?(u) AND pair?(arg(t)) AND
+            eq_AC(term1(u), term2(arg(t))) AND eq_AC(term2(u), term1(arg(t))))
+      ENDIF
+  ENDCASES
+MEASURE size(s)
+\end{lstlisting}
+
+PVS has no mutual recursion, so the AC case calls a generic search
+\pvs{match?(R)} for a one-to-one matching of indices related by $R$. The search
+keeps the definition executable. In the proofs it is replaced by its
+characterization by bijections (\pvs{match_bij}, \pvs{eq_AC_AC_bij}):
+\pvs{match?(R)(is, js)} holds if and only if \pvs{is} and \pvs{js} have the same
+length $n$ and some bijection $p$ on $\{0,\dots,n-1\}$ relates each $i$ to
+$p(i)$. The infix symbol $\eqAC$ is a PVS MACRO for \pvs{eq_AC}, so the proofs
+only see \pvs{eq_AC}.
+
+\subsection{Main properties}
+
+\begin{itemize}[leftmargin=*]
+\item \textbf{Congruence}\index{congruence} (\pvs{eq_AC_is_congruence}):
+  $\eqAC$ is reflexive, symmetric and transitive, and compatible with pairs
+  and applications. The literature calls the last two properties
+  ``monotonic'' (Dershowitz--Jouannaud) or ``compatible with
+  $\Sigma$-operations'' (Baader--Nipkow).
+\item \textbf{Stability}\index{stability} (\pvs{eq_AC_stable}): $s \eqAC t$
+  implies $s\sigma \eqAC t\sigma$. It is also called closure under
+  substitutions, and full invariance in universal algebra. The proof needs
+  \pvs{flat_subs}: the flattened arguments of $t\sigma$ are the concatenation
+  of the flattened instances of the flattened arguments of $t$, because a
+  variable argument can be instantiated by an $f$-term.
+\item \textbf{Size and variables} (\pvs{eq_AC_size}, \pvs{eq_AC_vars}):
+  equal terms have the same size and the same variables.
+\item \textbf{Lifting}\index{lifting lemmas} (\pvs{eq_AC_lift_A},
+  \pvs{eq_AC_lift_AC}): if $u_1 \eqAC \build(f)(L_1)$ and
+  $u_2 \eqAC \build(f)(L_2)$, where $L_1 \mathbin{+\!\!+} L_2$ is $\flatop(f)(t)$
+  (A), or a permutation of it modulo $\eqAC$ (AC), then $f(u_1,u_2) \eqAC t$.
+  These lemmas give the soundness of the decomposition rules.
+\item \textbf{Inversion}\index{inversion lemmas} (\pvs{inv_A_split},
+  \pvs{inv_AC_bip}), the converses of lifting: if $f(v_1,v_2) \eqAC t$ with $t$
+  rooted by $f$, then some splitting (A) or bipartition (AC) $(L_1,L_2)$ of
+  $\flatop(f)(t)$ satisfies $v_1 \eqAC \build(f)(L_1)$ and
+  $v_2 \eqAC \build(f)(L_2)$. These lemmas give the completeness of the
+  decomposition rules.
+\item \textbf{Conservativity} (\pvs{eq_AC_eq_C}, \pvs{eq_AC_syntactic}):
+  without A symbols, $\eqAC$ is \pvs{eq_C} on C-terms; without A and C
+  symbols, it is $=$. The absence of symbols is a hypothesis of the lemmas,
+  not an ASSUMPTION of the theory.
+\end{itemize}
+
+%======================================================================
+\section{The algorithm \texttt{antiunifyAC}}\label{sec:algorithm}
+%======================================================================
+
+\subsection{Configurations and rules}
+
+As in the C development, an \emph{anti-unification triple}
+(AUT)\index{AUT} $X : s \triangleq t$ has a label $X$ (a variable) and two
+AC-terms. A \emph{configuration}\index{configuration} has a list of unsolved
+AUTs, a list of solved AUTs and a substitution. The algorithm works on a pair
+of lists of configurations $(L \mid F)$: $L$ is the list of configurations to
+process and $F$ the list of final ones. Validity of the pair
+(\pvs{valid_plc?}) requires, among other things, that labels are unique across
+all its configurations.
+
+The rule applied to the first AUT $X : s \triangleq t$ of the first
+configuration of $L$ depends on the head symbols of $s$ and $t$. Below,
+$n = |\flatop(f)(s)|$ and $m = |\flatop(f)(t)|$.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+heads of $s$, $t$ & rule & generated configurations\\
+\midrule
+same free $f$ & \DecF & 1\\
+same C $f$ (not A) & \DecFC{} (formerly \DecCmmF) & 2 (direct, crossed)\\
+same A $f$ (not C) & \DecFA & $(n-1)(m-1)$\\
+same AC $f$ & \DecFAC & $(2^n-2)(2^m-2)$\\
+pairs & \DecP & 1\\
+same constant, variable or \pvs{unit} & \Synt & 1\\
+otherwise & \Solve & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{definition}[splittings, bipartitions]\index{splitting}\index{bipartition}
+\pvs{splits(l)} is the list of all cuts of $l$ into a nonempty prefix and a
+nonempty suffix. \pvs{bipartitions(l)} is the list of all distributions of the
+elements of $l$ into two nonempty lists that keep their relative order. A
+\emph{choice} is such a pair of lists $(L_1, L_2)$.
+\end{definition}
+
+For each pair of choices, $(L_1,L_2)$ for $\flatop(f)(s)$ and $(R_1,R_2)$ for
+$\flatop(f)(t)$, \DecFA{} and \DecFAC{} generate the configuration in which $X$
+is bound to $f(Y_1,Y_2)$ and the AUT is replaced by
+\[
+Y_1 : \build(f)(L_1) \triangleq \build(f)(R_1), \qquad
+Y_2 : \build(f)(L_2) \triangleq \build(f)(R_2).
+\]
+All the pairs of choices are generated, including the symmetric bipartitions.
+The duplicates do not harm soundness or completeness; pruning them is an
+optimization left for later. The generator \pvs{decl} threads the set of
+used variables along the list, so that each generated configuration gets two
+labels that are fresh for the whole pair of lists. The generic binary step
+\pvs{dec2(c, d)} is shared by \DecFA, \DecFAC{} and both branches of \DecFC.
+
+\begin{example}
+Let $f$ be AC, $s = f(a, f(b, c))$ and $t = f(d, e)$. Then
+$\flatop(f)(s) = [a,b,c]$ has $2^3-2 = 6$ bipartitions and $\flatop(f)(t) = [d,e]$
+has $2$, so \DecFAC{} generates $12$ configurations. If $f$ is A and not C,
+there are $2$ splittings of $[a,b,c]$ and $1$ of $[d,e]$, so \DecFA{}
+generates $2$ configurations:
+$Y_1 : a \triangleq d,\ Y_2 : f(b,c) \triangleq e$ and
+$Y_1 : f(a,b) \triangleq d,\ Y_2 : c \triangleq e$.
+\end{example}
+
+\subsection{The uniform step}\index{uniform step}
+
+All rules are presented uniformly. \pvs{step(plc)} is the nonempty list of
+configurations produced by the rule that applies to the first configuration,
+and
+\[
+\mathtt{next}(L \mid F) = (\mathtt{step}(L \mid F) \mathbin{+\!\!+} \mathrm{tail}(L) \mid F).
+\]
+Every generated configuration is a \emph{step configuration}
+(\pvs{step_conf?}). It is new with respect to the pair; it keeps the labels;
+its new labels are fresh; it keeps the variables of the solved AUTs; its
+unsolved part is strictly smaller; and it transfers the generalization
+invariant back to its parent. Hence each proof by measure induction has a
+single step case, whatever rule applies.
+
+\begin{lstlisting}
+antiunifyAC(plc: (valid_plc?)): RECURSIVE (valid_plc?) =
+  IF cons?(plc`1) THEN
+    IF cons?(car(plc`1)`unsolved) THEN antiunifyAC(next(plc))
+    ELSE antiunifyAC(move_plc(plc))       % the first configuration is final
+    ENDIF
+  ELSE plc
+  ENDIF
+MEASURE size(plc) BY <<
+\end{lstlisting}
+
+\subsection{Termination}\index{termination}
+
+The measure \pvs{size(plc)} is the multiset of the sizes of the unsolved parts
+of the configurations to process, ordered by the converse of the
+Dershowitz--Manna ordering (\pvs{conv_ms_ord}, well founded by the theory
+\pvs{multisetsT}). By the size identity of Section~\ref{sec:equality}, the two
+new AUTs of a decomposition are together $2$ smaller on each side than the
+decomposed AUT, in every branch. \pvs{msT_gt_replace} states that replacing
+an element by any finite list of smaller elements decreases the measure, and
+it covers all the rules. Moving a final configuration to $F$ removes an
+element of the multiset.
+
+%======================================================================
+\section{Soundness}\label{sec:soundness}
+%======================================================================
+
+\begin{definition}[generalizer modulo AC]\index{generalizer modulo AC}
+For a list of AUTs, $(\sigma, \rho, \delta)$ is a generalizer
+(\pvs{generalizer_AC?}) if, for every AUT $X : s \triangleq t$ of the list,
+$X\sigma\rho \eqAC s$ and $X\sigma\delta \eqAC t$. Here \pvs{subs(append(rho,
+sigma))} applies $\sigma$ first.
+\end{definition}
+
+\begin{theorem}[\pvs{AC_antiunify_is_sound}]\label{thm:sound}
+Let $(L \mid F)$ be a valid pair of lists, and let $nc$ be the $i$-th final
+configuration of \pvs{antiunifyAC}$(L \mid F)$, with substitution $\sigma$ and
+solved AUTs $S$. Then either $nc$ belongs to $F$, or some configuration $c$ of
+$L$ satisfies
+\pvs{generalizer_AC?}$(c.\mathrm{unsolved}, \sigma, \rho_l(S), \rho_r(S))$, where
+$\rho_l(S)$ and $\rho_r(S)$ are the substitutions built from the left and right
+sides of the solved AUTs.
+\end{theorem}
+
+The proof follows the C development. A single measure induction,
+\pvs{antiunify_sound_gen}, uses the invariants \pvs{ancestor?} and
+\pvs{gen_conf?}, the latter now stated with $\eqAC$. For each rule we prove
+that the generated configurations are step configurations (the predicates
+\pvs{new_conf?}, \pvs{lbls_new?}, \pvs{vars_kept?}, \pvs{sol_lbls?}) and a
+generalization step lemma (\pvs{gen_step_DecF}, \pvs{gen_step_DecFC},
+\pvs{gen_step_DecFC2}, \pvs{gen_step_DecP}, \pvs{gen_step_Synt},
+\pvs{gen_step_Solve}). For \DecFA{} and \DecFAC{} the generalization step is
+\pvs{dec2_gen_step}, for one binary decomposition, lifted to \emph{every}
+member of the generated list by induction on the generator (\pvs{decl_gen}).
+Its non-mechanical part is the lifting lemma of Section~\ref{sec:equality}.
+
+%======================================================================
+\section{Completeness}\label{sec:completeness}
+%======================================================================
+
+\begin{definition}[generalizer of a configuration]
+$\gamma$ is a generalizer modulo AC of a configuration $c$
+(\pvs{generalizer_AC_conf?}) if it binds exactly the unsolved labels of $c$
+and some lateral AC-substitutions $\tau_l, \tau_r$ give
+$X\gamma\tau_l \eqAC s$ and $X\gamma\tau_r \eqAC t$ for every unsolved AUT
+$X : s \triangleq t$ of $c$. $\gamma$ is \emph{more general} than $\sigma$ on
+$V$ (\pvs{more_general_AC?}) if $X\sigma \eqAC X\gamma\delta$ for some
+$\delta$ and every $X \in V$.\index{more general modulo AC}
+\end{definition}
+
+\begin{theorem}[\pvs{AC_antiunif_is_complete}]\label{thm:complete}
+For every valid pair of lists \pvs{plc}, every configuration $c$ of
+\texttt{plc`1} and every generalizer modulo AC $\gamma$ of $c$, some
+final configuration $nc$ of \pvs{antiunifyAC(plc)} satisfies
+\pvs{ancestor?}$(c, nc)$ and \pvs{more_general_AC?}$(\gamma,
+nc.\mathrm{substitution}, \lbls(c.\mathrm{unsolved}))$.
+\end{theorem}
+
+\begin{lstlisting}
+AC_antiunif_is_complete : THEOREM
+  FORALL (plc : (valid_plc?), c : (validConfiguration?), gamma : (generalizer_AC_conf?(c))) :
+    member(c, plc`1) IMPLIES
+      EXISTS (nc : qs_normal_conf) :
+        member(nc, antiunifyAC(plc)`2) AND ancestor?(c, nc) AND
+        more_general_AC?(gamma, nc`substitution, labels(c`unsolved))
+\end{lstlisting}
+
+\paragraph{Strategy.} We ported \pvs{antiunif_C_completeness}. As there, the
+theorem follows from a stronger property, \pvs{complete_AC_lat?}
+(\pvs{ancestor?} $\wedge$ \pvs{gen_conf?} $\wedge$ \pvs{lat_witness?}), which also
+tracks the lateral substitutions of $\gamma$ and is proved by the measure
+induction of \pvs{antiunifyAC}.\index{lateral witness} The uniform step
+simplifies the port. Since \pvs{antiunifyAC(plc)} equals
+\pvs{antiunifyAC(next(plc))}, the final list is the same before and after a
+step, so each per-rule lemma only chooses a successor in \pvs{step(plc)} and
+transfers $\gamma$ to it.
+
+\paragraph{Decomposition of a generalizer value.} Let the first AUT of $c$ be
+$X : s \triangleq t$, with $s$ and $t$ rooted by an A or AC symbol $f$.
+\begin{itemize}[leftmargin=*]
+\item If $X\gamma = f(u_1,u_2)$, then $f(u_1\tau_l, u_2\tau_l) \eqAC s$ and
+  $f(u_1\tau_r, u_2\tau_r) \eqAC t$. The inversion lemmas give a choice for
+  each side, and the selection lemmas \pvs{DecFA_select} and
+  \pvs{DecFAC_select} find, in the generated list, the configuration
+  \pvs{dec2(c, d)} built from these two choices. Its new AUTs are generalized
+  by $u_1$ and $u_2$ (\pvs{lat_dec2_app}). Because the rules generate the
+  \emph{full} product of the choices, this configuration is always there.
+\item If $X\gamma$ is a variable $U$, $\gamma$ is replaced by the less general
+  $\gamma\{U \mapsto f(W_1,W_2)\}$ with fresh $W_1, W_2$ (\pvs{lat_var2}). This
+  is possible because $U\tau_l \eqAC s$ is rooted by $f$ with at least two
+  flattened arguments.
+\item Before both cases, the range of $\gamma$ is renamed away from the
+  variables of \pvs{next(plc)} (\pvs{lat_ren}), so that it avoids the fresh
+  labels of all the successors.
+\item If no decomposition applies (\Solve), $X\gamma$ must be a variable, and
+  the local injectivity lemma \pvs{solved_inj_AC}, the analogue of
+  \pvs{solved_inj_C}, identifies its value.
+\end{itemize}
+
+The proof is split into five theories:
+\begin{itemize}
+\item \pvs{antiunif_AC_completeness}: generalizers of configurations,
+  renaming, classification of generalizer values per rule, and the generic
+  step lemmas;
+\item \pvs{antiunif_AC_compl_rules}: the uniform step for the inherited rules
+  and \DecF;
+\item \pvs{antiunif_AC_compl_lat}: \DecFC, \DecP, \Synt{} and \Solve{} for
+  \pvs{complete_AC_lat?};
+\item \pvs{antiunif_AC_compl_main}: \DecFA, \DecFAC{} and the main theorem;
+\item \pvs{AC_inversion} and \pvs{antiunif_AC_dec_select}: the inversion and
+  selection lemmas.
+\end{itemize}
+
+%======================================================================
+\section{Conservativity}\label{sec:conservativity}
+%======================================================================
+
+\subsection{Over the C algorithm}
+
+The theory \pvs{antiunif_AC_conservativity[C_symbol]} instantiates the AC
+development with the empty predicate
+\pvs{no_A = LAMBDA (f: f_symbol): FALSE} as \pvs{A_symbol}. Then AC-terms are
+C-terms, $\eqAC$ is \pvs{eq_C}, \DecFA{} and \DecFAC{} never apply, \DecFC{}
+is \DecCmmF, and the other rules coincide.\index{conservativity}
+
+\begin{theorem}[\pvs{antiunifyAC_C_equivalence}]
+For every valid pair of lists \pvs{vplc} of the C development,
+\pvs{antiunif_AC_algorithm[no_A, C_symbol].antiunifyAC(vplc)} $=$
+\pvs{antiunif_C[C_symbol].antiunifyC(vplc)}.
+\end{theorem}
+
+The proof is by measure induction on the AC measure. Each case unfolds
+\pvs{antiunifyC} once and uses a rule-by-rule equality lemma
+(\pvs{next_AC_DecF}, \pvs{next_AC_DecCmmF}, \pvs{next_AC_DecP},
+\pvs{next_AC_Synt}, \pvs{next_AC_Solve}, \pvs{move_AC_C}).
+
+Most of the effort went into the types. The two instances define their own
+types of AUTs, configurations and pairs of lists, which have the same values
+but different type actuals. The decision procedures treat
+\pvs{car}, \pvs{cdr}, \pvs{nth}, \pvs{length}, \pvs{member} and the tuple
+projections at different type actuals as different functions. The theory
+therefore contains bridging lemmas (\pvs{car_AUTs_AC_C}, \pvs{cdr_confs_AC_C},
+\pvs{valid_plc_AC_C}, \dots), states the rule lemmas over explicit pairs
+$(l_1, l_2)$, and uses eta lemmas such as
+\pvs{antiunifyAC(vplc) = antiunifyAC((vplc`1, vplc`2))}.
+
+\begin{corollary}[\pvs{antiunif_AC_C_corollaries}]
+\pvs{C_antiunify_is_sound_via_AC} and \pvs{C_antiunif_is_complete_via_AC} have
+the statements of \pvs{C_antiunify_is_sound} and \pvs{C_antiunif_is_complete}.
+They are proved from Theorems~\ref{thm:sound} and~\ref{thm:complete} for
+\pvs{no_A}, through bridging lemmas for \pvs{build_subs_left/right},
+generalizers, \pvs{more_general?} and \pvs{ancestor?}.
+\end{corollary}
+
+\subsection{Over the syntactic algorithm}
+
+The theory \pvs{antiunif_CversusSynt_conservativity} of the C development
+proves that, on a C-free valid configuration $c$, \pvs{antiunifyC} applied
+to $(c :: [] \mid [])$ returns exactly $([] \mid [\mathtt{antiunify}(c)])$.
+Combining it with the AC result gives the chain
+\[
+\mathtt{antiunifyAC}
+\ \xrightarrow{\ \text{\small A\_symbol := \texttt{no\_A}}\ }\
+\mathtt{antiunifyC}
+\ \xrightarrow{\ \text{\small C-free input}\ }\
+\mathtt{antiunify}.
+\]
+
+\begin{corollary}[\pvs{antiunif_AC_Synt_corollaries}]
+For every valid C-free configuration $c$:
+\begin{itemize}
+\item \pvs{antiunifyAC_syntactic_equivalence}: \pvs{antiunifyAC} and
+  \pvs{antiunifyC} coincide on $(c :: [] \mid [])$, and the result is
+  $([] \mid [\mathtt{antiunify}(c)])$;
+\item \pvs{antiunify_is_sound_via_AC}: \pvs{antiunify}$(c)$ gives a syntactic
+  generalizer of the unsolved AUTs of $c$;
+\item \pvs{antiunif_is_complete_via_AC}: every syntactic generalizer of $c$ is
+  more general than the substitution of \pvs{antiunify}$(c)$.
+\end{itemize}
+\end{corollary}
+The proofs follow those of \pvs{antiunify_is_sound_via_C} and
+\pvs{antiunif_is_complete_via_C}, but rest on the corollaries via AC.
+They never cite \pvs{C_antiunify_is_sound} or \pvs{C_antiunif_is_complete}.
+
+%======================================================================
+\section{The theory hierarchy}\label{sec:hierarchy}
+%======================================================================
+
+Figure~\ref{fig:hierarchy} shows the direct imports between the theories of
+the folder. An arrow $A \to B$ means that $B$ imports $A$. Theories with a
+thick border are new in this development; the others come from the C
+development and were not modified. The theory \pvs{antiunif_ancestor} (dashed)
+is not in the import chain of the top theory. NASALib imports (\pvs{TRS},
+\pvs{structures}, \pvs{ints}, \pvs{nominal}) are omitted.
+
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\begin{tikzpicture}[
+  x=1cm, y=1.12cm,
+  th/.style={draw=#1, fill=#1!10, rounded corners=2pt, font=\scriptsize\ttfamily,
+             inner sep=2.5pt, minimum height=0.52cm, align=center, line width=0.5pt},
+  new/.style={line width=1.4pt},
+  imp/.style={-{Stealth[length=4pt]}, gray!70!black, line width=0.45pt},
+  inst/.style={-{Stealth[length=4pt]}, gCons, line width=0.7pt},
+]
+\newcommand{\tn}[1]{\detokenize{#1}}
+% ---- base and syntactic
+\node[th=gBase] (fot)  at (0,0)  {\tn{first_order_terms}};
+\node[th=gBase] (ms)   at (7.6,0)  {\tn{multisetsT}};
+\node[th=gACeq,new] (im) at (15,0) {\tn{index_matching}};
+\node[th=gBase] (fos)  at (0,1)  {\tn{first_order_substitution}};
+\node[th=gSyn]  (au)   at (0,2)  {\tn{antiunif}};
+\node[th=gSyn,dashed] (anc) at (-1.6,3.1) {\tn{antiunif_ancestor}};
+\node[th=gSyn]  (asc)  at (0.4,4.3)  {\tn{antiunif_synt_completeness}};
+% ---- C
+\node[th=gC] (fct)  at (5,2)  {\tn{first_order_C_terms}};
+\node[th=gC] (fce)  at (5,3)  {\tn{first_order_C_equality}};
+\node[th=gC] (fcs)  at (5,4)  {\tn{first_order_C_substitution}};
+\node[th=gC] (auc)  at (5,5)  {\tn{antiunif_C}};
+\node[th=gC] (aucc) at (5,6)  {\tn{antiunif_C_completeness}};
+\node[th=gC] (cvs)  at (2.5,8) {\tn{antiunif_CversusSynt_conservativity}};
+% ---- AC equational layer
+\node[th=gACeq,new] (fat) at (10,3) {\tn{first_order_AC_terms}};
+\node[th=gACeq,new] (fae) at (10,4) {\tn{first_order_AC_equality}};
+\node[th=gACeq,new] (fas) at (10,5) {\tn{first_order_AC_substitution}};
+\node[th=gACeq,new] (fac) at (10,6.5) {\tn{first_order_AC_conservativity}};
+\node[th=gACeq,new] (ach) at (20,6) {\tn{AC_choices}};
+\node[th=gACeq,new] (ainv) at (20,7) {\tn{AC_inversion}};
+% ---- AC algorithm
+\node[th=gACalg,new] (aac)  at (15,6) {\tn{antiunif_AC}};
+\node[th=gACalg,new] (ad2)  at (15,7) {\tn{antiunif_AC_dec2}};
+\node[th=gACalg,new] (adl)  at (15,8) {\tn{antiunif_AC_decl}};
+\node[th=gACalg,new] (ads)  at (20,8.6) {\tn{antiunif_AC_dec_select}};
+\node[th=gACalg,new] (aal)  at (15,9.2) {\tn{antiunif_AC_algorithm}};
+\node[th=gACalg,new] (acp)  at (20,10) {\tn{antiunif_AC_completeness}};
+\node[th=gACalg,new] (acr)  at (20,11) {\tn{antiunif_AC_compl_rules}};
+\node[th=gACalg,new] (acl)  at (20,12) {\tn{antiunif_AC_compl_lat}};
+\node[th=gACalg,new] (acm)  at (15,12) {\tn{antiunif_AC_compl_main}};
+% ---- conservativity
+\node[th=gCons,new] (acc)  at (10,12) {\tn{antiunif_AC_conservativity}};
+\node[th=gCons,new] (acco) at (10,13) {\tn{antiunif_AC_C_corollaries}};
+\node[th=gCons,new] (asyn) at (5,14) {\tn{antiunif_AC_Synt_corollaries}};
+% ---- edges: syntactic and C
+\draw[imp] (fot) -- (fos);
+\draw[imp] (fos) -- (au);
+\draw[imp] (fos.east) -- (fct.west);
+\draw[imp] (au) -- (anc);
+\draw[imp] (au) -- (asc);
+\draw[imp] (fct) -- (fce);
+\draw[imp] (fce) -- (fcs);
+\draw[imp] (fcs) -- (auc);
+\draw[imp] (ms.north) .. controls (7.6,4.2) and (7,5) .. (auc.east);
+\draw[imp] (auc) -- (aucc);
+\draw[imp] (asc) -- (cvs);
+\draw[imp] (aucc) -- (cvs);
+% ---- edges: AC equational layer
+\draw[imp] (fct.east) -- (fat.west);
+\draw[imp] (fat) -- (fae);
+\draw[imp] (im) -- (fae.east);
+\draw[imp] (fae) -- (fas);
+\draw[imp] (fas) -- (fac);
+\draw[imp] (fce.east) to[bend right=8] (fac.west);
+\draw[imp] (fas.east) -- (ach.south west);
+\draw[imp] (fas.east) -- (aac.west);
+\draw[imp] (ach) -- (ainv);
+% ---- edges: AC algorithm
+\draw[imp] (ms) -- (aac);
+\draw[imp] (aac) -- (ad2);
+\draw[imp] (ad2) -- (adl);
+\draw[imp] (ach.north west) -- (adl.east);
+\draw[imp] (adl) -- (ads.west);
+\draw[imp] (ainv) -- (ads);
+\draw[imp] (adl) -- (aal);
+\draw[imp] (aal) -- (acp.west);
+\draw[imp] (ads) -- (acp);
+\draw[imp] (acp) -- (acr);
+\draw[imp] (acr) -- (acl);
+\draw[imp] (acl) -- (acm);
+% ---- edges: conservativity (instantiation A_symbol := no_A in purple)
+\draw[inst] (acm) -- (acc);
+\draw[inst] (fac) -- node[right, font=\tiny\itshape]{[no\_A, C\_symbol]} (acc);
+\draw[imp] (aucc.north east) to[bend left=10] (acc.south west);
+\draw[imp] (acc) -- (acco);
+\draw[imp] (acco) -- (asyn);
+\draw[imp] (cvs) -- (asyn);
+% ---- legend
+\begin{scope}[shift={(-1.8,11.2)}]
+\node[anchor=west,font=\small\bfseries] at (0,2.2) {Legend};
+\node[th=gBase,anchor=west] at (0,1.5) {base};
+\node[th=gSyn,anchor=west]  at (1.4,1.5) {syntactic};
+\node[th=gC,anchor=west]    at (3.4,1.5) {modulo C};
+\node[th=gACeq,new,anchor=west] at (0,0.75) {AC terms and equality};
+\node[th=gACalg,new,anchor=west] at (0,0) {AC algorithm, soundness, completeness};
+\node[th=gCons,new,anchor=west]  at (0,-0.75) {conservativity and corollaries};
+\draw[inst] (0,-1.45) -- (1,-1.45) node[right,font=\scriptsize]{import with $A := \texttt{no\_A}$};
+\end{scope}
+\end{tikzpicture}
+\caption{Import hierarchy of the theories (bottom to top). Thick borders:
+theories new in this development. Top theory:
+\texttt{antiunif\_AC\_Synt\_corollaries}.}
+\label{fig:hierarchy}
+\end{figure}
+\end{landscape}
+
+%======================================================================
+\section{Quantitative data}\label{sec:data}
+%======================================================================
+
+Table~\ref{tab:theories} lists the theories of the import chain of the top
+theory, in import order, with the number of lines of the specification file
+and the number of formulas (lemmas and TCCs) proved. The numbers come from the
+full replay of the import chain with \texttt{proveit} on December 28, 2026
+(Section~\ref{sec:status}).
+
+\input{theory_table.tex}
+
+%======================================================================
+\section{Validation of the rules by execution}\label{sec:python}
+%======================================================================
+
+Before the PVS proofs of the rules, we wrote a Python model of the algorithm
+(folder \texttt{python\_model}). \texttt{antiunify\_ac.py} implements the
+rules and $\eqAC$, \texttt{test\_antiunify\_ac.py} tests the algorithm on
+examples with A, C and AC symbols, and \texttt{antiunify\_ac\_trace.py}
+produces derivation traces (\texttt{traces\_AC.html}). Running the model
+helped fix the form of \DecFA{} and \DecFAC. A rule that pairs only singletons
+with singletons is not complete. For instance, $f(a,b,c,d) \triangleq f(e,g)$
+with $f$ AC needs the AUTs $f(a,b) \triangleq e$ and $f(c,d) \triangleq g$. This
+led to generating \emph{all} pairs of splittings or bipartitions.
+\texttt{compare\_C\_examples.py} checks that, on the C examples of our
+journal paper, the model gives the same results as the C algorithm.
+
+\subsection{Examples from the literature}\label{sec:literature}
+\index{examples from the literature}
+
+The viewer \texttt{python\_model/traces\_AC.html} shows step-by-step traces of
+26 examples: 8 constructed examples with A, C and AC symbols, the 8 examples
+of the viewer of the C development, and 10 worked examples from the
+literature, taken from Alpuente et al.~\cite{Alpuente14} and from the thesis
+of Ferreira~\cite{Ferreira22}. For each example the viewer lists the final
+configurations, a derivation tree, and the computed generalizations, marked
+as least general (in the minimal complete set) or redundant.
+Table~\ref{tab:literature} compares the least general generalizations stated
+in the sources with those computed by the model. Terms with an A or AC symbol
+at the root are written flattened; $x,y$ are variables, $a,b,c$ constants.
+Examples whose theories include identity axioms (U) or order-sorting
+(Examples 3--5, 7, 16 and 17 of~\cite{Alpuente14}) are outside the scope of
+this development, and Example~2 of~\cite{Alpuente14} uses a ternary free
+symbol, which the binary term representation does not cover.
+
+\begin{table}[ht]
+\centering\small
+\caption{Examples from the literature: least general generalizations (lggs)
+stated in the source and computed by the model (up to renaming and, for A and
+AC symbols, flattening).}\label{tab:literature}
+\begin{tabular}{@{}llllc@{}}
+\toprule
+source & theory & problem & lggs & agree\\
+\midrule
+\cite{Alpuente14}, Sect.~3 & syntactic & $f(f(a,a),a) \triangleq f(f(b,b),a)$ & $f(f(y,y),a)$ & yes\\
+\cite{Alpuente14}, Ex.~8 & $f$ C & $f(a,b) \triangleq f(b,a)$ & $f(a,b)$ & yes\\
+\cite{Alpuente14}, Ex.~10 & $f$ A & $f(a,c,b) \triangleq f(c,b)$ & $f(x,b)$ & yes\\
+\cite{Alpuente14}, Ex.~11 & $f$ A & $f(a,a,b,b) \triangleq f(b,b,b)$ & $f(x,x,y)$, $f(y,b,b)$ & yes\\
+\cite{Alpuente14}, Ex.~6 & $f$ AC & $f(a,a,b) \triangleq f(b,b,a)$ & $f(x,x,y)$, $f(x,a,b)$ & yes\\
+\cite{Alpuente14}, Ex.~14 & $f$ AC & $f(a,a,b) \triangleq f(b,b,a)$ & $f(x,x,y)$, $f(x,a,b)$ & yes\\
+\cite{Ferreira22}, Ex.~3.1, 3.3 & $g$ C & $g(a,b) \triangleq g(b,c)$ & $g(x,b)$ & yes\\
+\cite{Ferreira22}, Ex.~3.2, 3.4 & $g$ C & $g(g(a,b),b) \triangleq g(a,g(b,a))$ & $g(g(a,b),x)$, $g(g(y,x),x)$ & yes\\
+\cite{Ferreira22}, Ex.~4.1 & $h$ A, $f$ free & $h(a,a,f(b,c)) \triangleq h(f(b,c),a,b)$ & $h(x,a,y)$ & yes\\
+\cite{Ferreira22}, Ex.~4.2 & $h$ A & $h(a,b,b,c) \triangleq h(b,b,c)$ & $h(x,b,c)$ & see text\\
+\cite{Ferreira22}, Ex.~4.4 & $h$ A & $h(a,b,b) \triangleq h(a,c,c)$ & $h(a,y,y)$ & yes\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The input terms of Examples~6 and~14 of~\cite{Alpuente14} are different as
+written, $f(f(a,a),b)$ versus $f(a,f(a,b))$ on the left, but equal modulo AC,
+and so are their sets of lggs. For Example~4.2 of~\cite{Ferreira22} the source
+states two incomparable generalizations, $r_1 = h(x_1,h(x_1,x_4))$ and
+$r_2 = h(x_1,h(b,c))$. The model computes a single lgg, which is $r_2$.
+Indeed, $r_1$ is not a generalization of the left term: $h(h(a,b),h(b,c))$
+flattens to $h(a,b,b,c)$, whose argument list does not begin with a repeated
+block, and A-matching of $r_1$ against it fails (against the right term it
+gives $x_1 \mapsto b$, $x_4 \mapsto c$).
+
+%======================================================================
+\section{Verification status and limits}\label{sec:status}
+%======================================================================
+
+\paragraph{Replays.} Each new theory was replayed with \texttt{proveit} twice:
+from its ProofLite scripts (\verb|%|-| blocks in the \texttt{.pvs} file) and
+from the stored \texttt{.prf} file (\texttt{--no-scripts}). The import chain
+of the top theory \pvs{antiunif_AC_Synt_corollaries} was replayed in full:
+\input{chain_status.tex}
+The label ``proved -- incomplete'' in the summaries only reflects lemmas
+imported from NASALib (\pvs{TRS@...}) that \texttt{proveit} does not check
+in this run.
+
+\paragraph{No assumptions.} No theory has an AXIOM, and the only ASSUMPTION is
+the nonemptiness of the type of variables in the datatype theory
+\pvs{first_order_term_adt}, inherited from the previous developments. The symbol
+classes are predicate parameters, and the restrictions on terms and
+substitutions are predicate subtypes (\pvs{AC_term?}, \pvs{AC_sub}), so every
+new theory is a conservative extension of the theories it imports. The
+previous theories were not modified.
+
+\paragraph{Limits and open points.}
+\begin{itemize}[leftmargin=*]
+\item \textbf{Redundancy.} \DecFAC{} generates symmetric bipartitions and,
+  like the C algorithm, the algorithm may return redundant generalizations. We
+  have not formalized minimality (a minimal complete set of generalizations).
+\item \textbf{Fresh labels.} The conservativity over the syntactic case is
+  exact for the initial pair $(c :: [] \mid [])$. For arbitrary pairs, the
+  outputs agree only up to a renaming of the fresh labels, as in the C
+  development.
+\item \textbf{Housekeeping.} Some theories were split for proof-engineering
+  reasons. \pvs{AC_choices}, \pvs{antiunif_AC_dec2} and \pvs{antiunif_AC_decl}
+  could be merged into \pvs{antiunif_AC}, and the completeness is split into
+  four theories to keep typechecking and replay times moderate. The folder
+  also contains three small test theories (\texttt{test\_consx/y/z.pvs}) from
+  the conservativity work. They are not in the import chain and can be
+  removed.
+\end{itemize}
+
+\paragraph{Next steps.} Possible continuations are:
+\begin{itemize}
+\item pruning symmetric choices and proving that completeness is preserved;
+\item minimality of the computed set of generalizations;
+\item unital and idempotent symbols~\cite{CernaKutsia20Unital,CernaKutsia20Idem};
+\item a comparison with the order-sorted equational generalization algorithm
+  of Alpuente et al.~\cite{Alpuente14};
+\item a paper on the A/AC extension, building on the JSC paper on syntactic
+  and C anti-unification.
+\end{itemize}
+
+\bibliographystyle{plain}
+\bibliography{report_refs}
+
+\printindex
+\end{document}

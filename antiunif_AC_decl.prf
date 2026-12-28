@@ -1,0 +1,876 @@
+(|antiunif_AC_decl|
+ (|vars_tl_append| 0
+  (|vars_tl_append-1| NIL 4006811332
+   (""
+    (SPREAD (INDUCT "tl1")
+     ((THEN (SKEEP) (EXPAND "append")
+       (USE "vars_list_null" ("l" "null[first_order_term]")) (ASSERT)
+       (REPLACE -1) (APPLY-EXTENSIONALITY 1 :HIDE? T)
+       (GRIND :EXCLUDE ("vars")))
+      (THEN (SKEEP) (SKEEP) (INST -1 "tl2") (EXPAND "append" 1 1)
+       (USE "vars_list_cons" ("l" "cons(cons1_var, append(cons2_var, tl2))"))
+       (USE "vars_list_cons" ("l" "cons(cons1_var, cons2_var)")) (ASSERT)
+       (REPLACE -1 1) (REPLACE -2 1) (REPLACE -3 1)
+       (APPLY-EXTENSIONALITY 1 :HIDE? T) (GRIND :EXCLUDE ("vars")))))
+    NIL)
+   ((|args| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|is_finite| CONST-DECL "bool" |finite_sets| NIL)
+    (|finite_set| TYPE-EQ-DECL NIL |finite_sets| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|finite_emptyset| NAME-JUDGEMENT "finite_set" |finite_sets| NIL)
+    (|vars_list_null| FORMULA-DECL NIL |first_order_AC_terms| NIL)
+    (|vars_list_cons| FORMULA-DECL NIL |first_order_AC_terms| NIL))
+   SHOSTAK))
+ (|dec2_AUTs| 0
+  (|dec2_AUTs-1| NIL 4006811332
+   (""
+    (THEN (SKEEP) (EXPAND "in_conf?") (USE "dec2_uns") (USE "dec2_sol")
+     (ASSERT) (REPLACE -1) (REPLACE -2)
+     (USE "member_replace_head_inv"
+          ("laut1" "c`unsolved" "aut" "aut" "aut1"
+           "makeAUT(d`l1, d`r1, d`lbl1)" "aut2" "makeAUT(d`l2, d`r2, d`lbl2)"))
+     (EXPAND "dec2_ok?" -4) (FLATTEN) (GROUND))
+    NIL)
+   ((|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|dec2_data| TYPE-EQ-DECL NIL |antiunif_AC_dec2| NIL)
+    (|dec2_uns| FORMULA-DECL NIL |antiunif_AC_dec2| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|dec2_ok?| CONST-DECL "bool" |antiunif_AC_dec2| NIL)
+    (|makeAUT| CONST-DECL "AUT" |antiunif_AC| NIL)
+    (|AC_term?| DEF-DECL "bool" |first_order_AC_terms| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|member_replace_head_inv| FORMULA-DECL NIL |antiunif_AC_dec2| NIL)
+    (|dec2_sol| FORMULA-DECL NIL |antiunif_AC_dec2| NIL))
+   SHOSTAK))
+ (|in_conf_label| 0
+  (|in_conf_label-1| NIL 4006811332
+   (""
+    (THEN (SKEEP) (EXPAND "in_conf?")
+     (USE "AUT_label_in_vars_conf" ("c" "n" "aut" "aut")) (ASSERT))
+    NIL)
+   ((|AUT_label_in_vars_conf| FORMULA-DECL NIL |antiunif_AC| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   SHOSTAK))
+ (|quad_ok?_TCC1| 0
+  (|quad_ok?_TCC1-1| NIL 4006811329 ("" (SUBTYPE-TCC) NIL NIL)
+   ((|bin_symbol?| CONST-DECL "bool" |first_order_AC_terms| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|quad_ok?| SUBTYPE "q`1`1"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (99 18 99 23))))
+ (|quad_ok?_TCC2| 0
+  (|quad_ok?_TCC2-1| NIL 4006811329 ("" (SUBTYPE-TCC) NIL NIL)
+   ((|bin_symbol?| CONST-DECL "bool" |first_order_AC_terms| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|quad_ok?| SUBTYPE "q`1`2"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (99 42 99 47))))
+ (|quad_ok?_TCC3| 0
+  (|quad_ok?_TCC3-1| NIL 4006811329 ("" (SUBTYPE-TCC) NIL NIL)
+   ((|bin_symbol?| CONST-DECL "bool" |first_order_AC_terms| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|quad_ok?| SUBTYPE "q`2`1"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (100 18 100 23))))
+ (|quad_ok?_TCC4| 0
+  (|quad_ok?_TCC4-1| NIL 4006811329 ("" (SUBTYPE-TCC) NIL NIL)
+   ((|bin_symbol?| CONST-DECL "bool" |first_order_AC_terms| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|quad_ok?| SUBTYPE "q`2`2"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (100 42 100 47))))
+ (|AC_list_build_TCC1| 0
+  (|AC_list_build_TCC1-1| NIL 4006811329 ("" (SUBTYPE-TCC) NIL NIL)
+   ((|bin_symbol?| CONST-DECL "bool" |first_order_AC_terms| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL))
+   NIL
+   (|AC_list_build| SUBTYPE "tl"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (108 81 108 83))))
+ (|AC_list_build| 0
+  (|AC_list_build-1| NIL 4006811332
+   (""
+    (THEN (SKEEP) (EXPAND "AC_list?") (FLATTEN)
+     (USE "build_AC_term" ("f" "f" "nel" "tl")) (ASSERT))
+    NIL)
+   ((|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|build_AC_term| FORMULA-DECL NIL |first_order_AC_terms| NIL))
+   SHOSTAK))
+ (|quad_data_TCC1| 0
+  (|quad_data_TCC1-1| NIL 4006811329
+   (""
+    (THEN (SKEEP*) (TYPEPRED "q") (EXPAND "quad_ok?") (FLATTEN)
+     (REWRITE "AC_list_build") (EXPAND "AC_list?") (FLATTEN) (ASSERT))
+    NIL)
+   ((|choice| TYPE-EQ-DECL NIL |AC_choices| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|quad_data| SUBTYPE "q`1`1"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (115 32 115 37))))
+ (|quad_data_TCC2| 0
+  (|quad_data_TCC2-1| NIL 4006811329
+   (""
+    (THEN (SKEEP*) (TYPEPRED "q") (EXPAND "quad_ok?") (FLATTEN)
+     (REWRITE "AC_list_build") (EXPAND "AC_list?") (FLATTEN) (ASSERT))
+    NIL)
+   ((|choice| TYPE-EQ-DECL NIL |AC_choices| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|quad_data| SUBTYPE "build[A_symbol, C_symbol](f)(q`1`1)"
+    "Term[A_symbol, C_symbol]" (115 23 115 38))))
+ (|quad_data_TCC3| 0
+  (|quad_data_TCC3-1| NIL 4006811329
+   (""
+    (THEN (SKEEP*) (TYPEPRED "q") (EXPAND "quad_ok?") (FLATTEN)
+     (REWRITE "AC_list_build") (EXPAND "AC_list?") (FLATTEN) (ASSERT))
+    NIL)
+   ((|choice| TYPE-EQ-DECL NIL |AC_choices| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|quad_data| SUBTYPE "q`1`2"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (115 55 115 60))))
+ (|quad_data_TCC4| 0
+  (|quad_data_TCC4-1| NIL 4006811329
+   (""
+    (THEN (SKEEP*) (TYPEPRED "q") (EXPAND "quad_ok?") (FLATTEN)
+     (REWRITE "AC_list_build") (EXPAND "AC_list?") (FLATTEN) (ASSERT))
+    NIL)
+   ((|choice| TYPE-EQ-DECL NIL |AC_choices| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|quad_data| SUBTYPE "build[A_symbol, C_symbol](f)(q`1`2)"
+    "Term[A_symbol, C_symbol]" (115 46 115 61))))
+ (|quad_data_TCC5| 0
+  (|quad_data_TCC5-1| NIL 4006811329
+   (""
+    (THEN (SKEEP*) (TYPEPRED "q") (EXPAND "quad_ok?") (FLATTEN)
+     (REWRITE "AC_list_build") (EXPAND "AC_list?") (FLATTEN) (ASSERT))
+    NIL)
+   ((|choice| TYPE-EQ-DECL NIL |AC_choices| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|quad_data| SUBTYPE "q`2`1"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (116 22 116 27))))
+ (|quad_data_TCC6| 0
+  (|quad_data_TCC6-1| NIL 4006811329
+   (""
+    (THEN (SKEEP*) (TYPEPRED "q") (EXPAND "quad_ok?") (FLATTEN)
+     (REWRITE "AC_list_build") (EXPAND "AC_list?") (FLATTEN) (ASSERT))
+    NIL)
+   ((|choice| TYPE-EQ-DECL NIL |AC_choices| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|quad_data| SUBTYPE "build[A_symbol, C_symbol](f)(q`2`1)"
+    "Term[A_symbol, C_symbol]" (116 13 116 28))))
+ (|quad_data_TCC7| 0
+  (|quad_data_TCC7-1| NIL 4006811329
+   (""
+    (THEN (SKEEP*) (TYPEPRED "q") (EXPAND "quad_ok?") (FLATTEN)
+     (REWRITE "AC_list_build") (EXPAND "AC_list?") (FLATTEN) (ASSERT))
+    NIL)
+   ((|choice| TYPE-EQ-DECL NIL |AC_choices| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|quad_data| SUBTYPE "q`2`2"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (116 45 116 50))))
+ (|quad_data_TCC8| 0
+  (|quad_data_TCC8-1| NIL 4006811329
+   (""
+    (THEN (SKEEP*) (TYPEPRED "q") (EXPAND "quad_ok?") (FLATTEN)
+     (REWRITE "AC_list_build") (EXPAND "AC_list?") (FLATTEN) (ASSERT))
+    NIL)
+   ((|choice| TYPE-EQ-DECL NIL |AC_choices| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|quad_data| SUBTYPE "build[A_symbol, C_symbol](f)(q`2`2)"
+    "Term[A_symbol, C_symbol]" (116 36 116 51))))
+ (|quad_data_ok| 0
+  (|quad_data_ok-1| NIL 4006811332
+   (""
+    (THEN (SKEEP) (EXPAND "quad_ok?") (FLATTEN) (EXPAND "dec2_ok?")
+     (EXPAND "quad_data") (EXPAND "AC_list?") (FLATTEN) (ASSERT)
+     (REWRITE "vars_build") (REWRITE "vars_build") (REWRITE "vars_build")
+     (REWRITE "vars_build") (ASSERT))
+    NIL)
+   ((|vars_build| FORMULA-DECL NIL |first_order_AC_terms| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|choice| TYPE-EQ-DECL NIL |AC_choices| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|dec2_ok?| CONST-DECL "bool" |antiunif_AC_dec2| NIL))
+   SHOSTAK))
+ (|quad_data_lbls| 0
+  (|quad_data_lbls-1| NIL 4006820576
+   ("" (THEN (SKEEP) (EXPAND "quad_data") (ASSERT)) NIL) NIL SHOSTAK))
+ (|dec2_new_labels| 0
+  (|dec2_new_labels-1| NIL 4006820576
+   (""
+    (THEN (SKEEP) (USE "dec2_AUTs" ("c" "c" "d" "d" "aut" "aut")) (ASSERT)
+     (USE "in_conf_label" ("aut" "aut" "n" "c")) (EXPAND "makeAUT") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|dl_fresh| 0
+  (|dl_fresh-1| NIL 4006820576
+   (""
+    (THEN (SKEEP)
+     (USE "freshness_membship" ("V" "union[variable](vars(c), W)"))
+     (USE "freshness_membship"
+          ("V" "add[variable](dl1(c, W), union[variable](vars(c), W))"))
+     (EXPAND "dW") (EXPAND "dl2") (EXPAND "dl1")
+     (GRIND :EXCLUDE ("vars" "freshLabel")))
+    NIL)
+   NIL SHOSTAK))
+ (|dW_sub| 0
+  (|dW_sub-1| NIL 4006820576
+   (""
+    (THEN (SKEEP) (EXPAND "dW")
+     (GRIND :EXCLUDE ("vars" "freshLabel" "dl1" "dl2")))
+    NIL)
+   NIL SHOSTAK))
+ (|decl_TCC1| 0
+  (|decl_TCC1-1| NIL 4006811329
+   ("" (THEN (SKEEP*) (USE "length_cdr_q" ("lq" "Q")) (ASSERT)) NIL) NIL NIL
+   (|decl| SUBTYPE "Q"
+    "(list_adt[[choice[A_symbol, C_symbol], choice[A_symbol, C_symbol]]].cons?)"
+    (185 29 185 30))))
+ (|decl_TCC2| 0
+  (|decl_TCC2-1| NIL 4006811329
+   (""
+    (THEN (SKEEP*) (USE "length_cdr_q" ("lq" "Q"))
+     (USE "dl_fresh" ("c" "c" "W" "W")) (FLATTEN) (ASSERT)
+     (USE "quad_data_ok"
+          ("c" "c" "f" "f" "q" "car(Q)" "lbl1" "dl1(c, W)" "lbl2" "dl2(c, W)"))
+     (ASSERT))
+    NIL)
+   NIL NIL
+   (|decl| SUBTYPE
+    "quad_data(c, f, car[[choice[A_symbol, C_symbol], choice[A_symbol, C_symbol]]](Q), dl1(c, W), dl2(c, W))"
+    "{d: dec2_data[antiunif_AC_decl.A_symbol, antiunif_AC_decl.C_symbol] | antiunif_AC_dec2[antiunif_AC_decl.A_symbol, antiunif_AC_decl.C_symbol].dec2_ok?(antiunif_AC_decl.c, d)}"
+    (186 22 186 67))))
+ (|decl_TCC3| 0
+  (|decl_TCC3-1| NIL 4006811329
+   ("" (THEN (SKEEP*) (USE "length_cdr_q" ("lq" "Q")) (ASSERT)) NIL)
+   ((|choice| TYPE-EQ-DECL NIL |AC_choices| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|finite_set| TYPE-EQ-DECL NIL |finite_sets| NIL)
+    (|is_finite| CONST-DECL "bool" |finite_sets| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|freshness_membship| FORMULA-DECL NIL |antiunif_AC| NIL))
+   NIL
+   (|decl| TERMINATION
+    "decl(c, f, cdr[[choice[A_symbol, C_symbol], choice[A_symbol, C_symbol]]](Q), dW(c, W))"
+    #A((3) BASE-CHAR . "NIL") (186 70 186 98))))
+ (|decl_TCC4| 0
+  (|decl_TCC4-1| NIL 4006820572
+   ("" (THEN (SKEEP*) (USE "length_cdr_q" ("lq" "Q")) (ASSERT)) NIL) NIL NIL
+   (|decl| TERMINATION
+    "decl(c, f, cdr[[choice[A_symbol, C_symbol], choice[A_symbol, C_symbol]]](Q), dW(c, W))"
+    #A((3) BASE-CHAR . "NIL") (187 9 187 37))))
+ (|decl_null| 0
+  (|decl_null-1| NIL 4006820576
+   ("" (THEN (SKEEP) (EXPAND "decl") (ASSERT) (EXPAND "member") (PROPAX)) NIL)
+   NIL SHOSTAK))
+ (|decl_nonempty| 0
+  (|decl_nonempty-1| NIL 4006811332
+   ("" (THEN (SKEEP) (EXPAND "decl") (ASSERT)) NIL) NIL SHOSTAK))
+ (|decl_member_cons_TCC1| 0
+  (|decl_member_cons_TCC1-1| NIL 4006820572
+   (""
+    (THEN (SKEEP*) (USE "dl_fresh" ("c" "c" "W" "W")) (FLATTEN)
+     (USE "quad_data_ok"
+          ("c" "c" "f" "f" "q" "car(Q)" "lbl1" "dl1(c, W)" "lbl2" "dl2(c, W)"))
+     (ASSERT))
+    NIL)
+   NIL NIL
+   (|decl_member_cons| SUBTYPE
+    "quad_data(c, f, car[[choice[A_symbol, C_symbol], choice[A_symbol, C_symbol]]](Q), dl1(c, W), dl2(c, W))"
+    "{d: dec2_data[antiunif_AC_decl.A_symbol, antiunif_AC_decl.C_symbol] | antiunif_AC_dec2[antiunif_AC_decl.A_symbol, antiunif_AC_decl.C_symbol].dec2_ok?(antiunif_AC_decl.c, d)}"
+    (219 46 219 91))))
+ (|decl_member_cons| 0
+  (|decl_member_cons-1| NIL 4006820576
+   (""
+    (THEN (SKEEP) (EXPAND "decl" -2) (ASSERT)
+     (SPREAD (CASE "quad_ok?(c, f)(car(Q))")
+      ((THEN (ASSERT) (EXPAND "member" -3) (GROUND)) (THEN (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|decl_member_TCC1| 0
+  (|decl_member_TCC1-1| NIL 4006811329
+   (""
+    (THEN (SKEEP*)
+     (USE "quad_data_ok" ("c" "c" "f" "f" "q" "q" "lbl1" "lbl1" "lbl2" "lbl2"))
+     (ASSERT))
+    NIL)
+   ((|choice| TYPE-EQ-DECL NIL |AC_choices| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|decl_member| SUBTYPE "quad_data(c, f, q, lbl1, lbl2)"
+    "{d: dec2_data[antiunif_AC_decl.A_symbol, antiunif_AC_decl.C_symbol] | antiunif_AC_dec2[antiunif_AC_decl.A_symbol, antiunif_AC_decl.C_symbol].dec2_ok?(antiunif_AC_decl.c, d)}"
+    (241 20 241 50))))
+ (|decl_member| 0
+  (|decl_member-1| NIL 4006812698
+   (""
+    (SPREAD (MEASURE-INDUCT+ "length(Q)" ("Q"))
+     ((THEN (LABEL "ih" -1) (SKEEP) (LABEL "m" -2) (LABEL "g" 1)
+       (SPREAD (CASE "null?(x!1)")
+        ((THEN (USE "decl_null" ("Q" "x!1" "c" "c" "f" "f" "W" "W" "n" "n"))
+          (ASSERT))
+         (THEN
+          (USE "decl_member_cons" ("Q" "x!1" "c" "c" "f" "f" "W" "W" "n" "n"))
+          (ASSERT) (LABEL "mc" -1) (USE "dl_fresh" ("c" "c" "W" "W")) (FLATTEN)
+          (SPREAD (SPLIT "mc")
+           ((THEN (FLATTEN) (INST "g" "car(x!1)" "dl1(c, W)" "dl2(c, W)")
+             (EXPAND "member" "g" 1) (GROUND))
+            (THEN (INST "ih" "cdr(x!1)") (USE "length_cdr_q" ("lq" "x!1"))
+             (ASSERT) (INST "ih" "dW(c, W)" "c" "f" "n") (ASSERT) (SKOSIMP*)
+             (USE "dW_sub" ("z" "lbl1!1" "c" "c" "W" "W"))
+             (USE "dW_sub" ("z" "lbl2!1" "c" "c" "W" "W"))
+             (INST "g" "q!1" "lbl1!1" "lbl2!1") (EXPAND "member" "g" 1)
+             (GROUND))))))))
+      (THEN (SKEEP 1)
+       (USE "quad_data_ok"
+            ("c" "c!1" "f" "f!1" "q" "q" "lbl1" "lbl1" "lbl2" "lbl2"))
+       (ASSERT))
+      (THEN (SKEEP 1)
+       (USE "quad_data_ok"
+            ("c" "c!1" "f" "f!1" "q" "q" "lbl1" "lbl1" "lbl2" "lbl2"))
+       (ASSERT))))
+    NIL)
+   NIL SHOSTAK))
+ (|decl_rest_label| 0
+  (|decl_rest_label-1| NIL 4006820576
+   (""
+    (THEN (SKEEP) (USE "decl_member" ("n" "n" "c" "c" "f" "f" "Q" "Q" "W" "W"))
+     (ASSERT) (SKOSIMP*)
+     (USE "quad_data_ok"
+          ("c" "c" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1"))
+     (ASSERT)
+     (USE "dec2_new_labels"
+          ("c" "c" "d" "quad_data(c, f, q!1, lbl1!1, lbl2!1)" "aut" "aut"))
+     (USE "quad_data_lbls"
+          ("c" "c" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1"))
+     (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|decl_fresh_unique| 0
+  (|decl_fresh_unique-1| NIL 4006820576
+   (""
+    (SPREAD (MEASURE-INDUCT+ "length(Q)" ("Q"))
+     ((THEN (LABEL "ih" -1) (SKEEP)
+       (SPREAD (CASE "null?(x!1)")
+        ((THEN (USE "decl_null" ("Q" "x!1" "c" "c" "f" "f" "W" "W" "n" "n1"))
+          (ASSERT))
+         (THEN
+          (USE "decl_member_cons" ("Q" "x!1" "c" "c" "f" "f" "W" "W" "n" "n1"))
+          (ASSERT)
+          (USE "decl_member_cons" ("Q" "x!1" "c" "c" "f" "f" "W" "W" "n" "n2"))
+          (ASSERT) (USE "dl_fresh" ("c" "c" "W" "W")) (FLATTEN)
+          (USE "decl_rest_label"
+               ("c" "c" "f" "f" "Q" "cdr(x!1)" "W" "dW(c, W)" "n" "n1" "aut"
+                "aut1"))
+          (USE "decl_rest_label"
+               ("c" "c" "f" "f" "Q" "cdr(x!1)" "W" "dW(c, W)" "n" "n2" "aut"
+                "aut2"))
+          (INST "ih" "cdr(x!1)") (USE "length_cdr_q" ("lq" "x!1")) (ASSERT)
+          (INST "ih" "dW(c, W)" "aut1" "aut2" "c" "f" "n1" "n2")
+          (SPREAD (CASE "quad_ok?(c, f)(car(x!1))")
+           ((THEN
+             (USE "quad_data_ok"
+                  ("c" "c" "f" "f" "q" "car(x!1)" "lbl1" "dl1(c, W)" "lbl2"
+                   "dl2(c, W)"))
+             (ASSERT)
+             (USE "dec2_new_labels"
+                  ("c" "c" "d"
+                   "quad_data(c, f, car(x!1), dl1(c, W), dl2(c, W))" "aut"
+                   "aut1"))
+             (USE "dec2_new_labels"
+                  ("c" "c" "d"
+                   "quad_data(c, f, car(x!1), dl1(c, W), dl2(c, W))" "aut"
+                   "aut2"))
+             (USE "quad_data_lbls"
+                  ("c" "c" "f" "f" "q" "car(x!1)" "lbl1" "dl1(c, W)" "lbl2"
+                   "dl2(c, W)"))
+             (GROUND))
+            (GROUND)))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|decl_quad_size_TCC1| 0
+  (|decl_quad_size_TCC1-1| NIL 4006820673 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|decl_quad_size| SUBTYPE "c`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (319 19 319 29))))
+ (|decl_quad_size| 0
+  (|decl_quad_size-1| NIL 4006820677
+   (""
+    (THEN (SKEEP) (EXPAND "quad_data") (EXPAND "quad_ok?") (FLATTEN) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|decl_quad_lift| 0
+  (|decl_quad_lift-1| NIL 4006820677
+   (""
+    (THEN (SKEEP) (EXPAND "quad_data") (EXPAND "quad_ok?") (FLATTEN) (ASSERT)
+     (LABEL "h1" -11) (LABEL "h2" -12) (SPLIT 1) (SKEEP) (INST "h1" "u1" "u2")
+     (INST "h2" "u1" "u2") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|decl_new_conf_TCC1| 0
+  (|decl_new_conf_TCC1-1| NIL 4006820673 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|decl_new_conf| SUBTYPE "plc`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_decl.A_symbol, antiunif_AC_decl.C_symbol].validConfiguration?)].cons?)"
+    (342 16 342 21))))
+ (|decl_new_conf| 0
+  (|decl_new_conf-1| NIL 4006820677
+   (""
+    (THEN (SKEEP)
+     (USE "decl_member"
+          ("n" "n" "c" "car(plc`1)" "f" "f" "Q" "Q" "W" "vars(plc)"))
+     (ASSERT) (SKOSIMP*)
+     (USE "quad_data_ok"
+          ("c" "car(plc`1)" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1"))
+     (ASSERT)
+     (USE "dec2_new_conf"
+          ("plc" "plc" "d" "quad_data(car(plc`1), f, q!1, lbl1!1, lbl2!1)"))
+     (USE "quad_data_lbls"
+          ("c" "car(plc`1)" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1"))
+     (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|decl_lvs| 0
+  (|decl_lvs-1| NIL 4006820677
+   (""
+    (THEN (SKEEP) (USE "decl_member" ("n" "n" "c" "c" "f" "f" "Q" "Q" "W" "W"))
+     (ASSERT) (SKOSIMP*)
+     (USE "quad_data_ok"
+          ("c" "c" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1"))
+     (ASSERT)
+     (USE "dec2_lbls_new" ("c" "c" "d" "quad_data(c, f, q!1, lbl1!1, lbl2!1)"))
+     (USE "dec2_vars_kept"
+          ("c" "c" "d" "quad_data(c, f, q!1, lbl1!1, lbl2!1)"))
+     (USE "dec2_sol_lbls" ("c" "c" "d" "quad_data(c, f, q!1, lbl1!1, lbl2!1)"))
+     (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|decl_size| 0
+  (|decl_size-1| NIL 4006820677
+   (""
+    (THEN (SKEEP) (USE "decl_member" ("n" "n" "c" "c" "f" "f" "Q" "Q" "W" "W"))
+     (ASSERT) (SKOSIMP*)
+     (USE "quad_data_ok"
+          ("c" "c" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1"))
+     (ASSERT)
+     (USE "decl_quad_size"
+          ("c" "c" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1"))
+     (ASSERT)
+     (USE "dec2_size" ("c" "c" "d" "quad_data(c, f, q!1, lbl1!1, lbl2!1)"))
+     (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|decl_gen| 0
+  (|decl_gen-1| NIL 4006820677
+   (""
+    (THEN (SKEEP) (USE "decl_member" ("n" "n" "c" "c" "f" "f" "Q" "Q" "W" "W"))
+     (ASSERT) (SKOSIMP*)
+     (USE "quad_data_ok"
+          ("c" "c" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1"))
+     (ASSERT)
+     (USE "decl_quad_lift"
+          ("c" "c" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1"))
+     (ASSERT)
+     (USE "dec2_gen_step"
+          ("c" "c" "d" "quad_data(c, f, q!1, lbl1!1, lbl2!1)" "nc" "nc"))
+     (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|side_ok?_TCC1| 0
+  (|side_ok?_TCC1-1| NIL 4006837774
+   ("" (THEN (SKEEP*) (EXPAND "AC_list?") (FLATTEN) (ASSERT)) NIL) NIL NIL
+   (|side_ok?| SUBTYPE "tl1"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (394 18 394 21))))
+ (|side_ok?_TCC2| 0
+  (|side_ok?_TCC2-1| NIL 4006837774
+   ("" (THEN (SKEEP*) (EXPAND "AC_list?") (FLATTEN) (ASSERT)) NIL) NIL NIL
+   (|side_ok?| SUBTYPE "tl2"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (394 40 394 43))))
+ (|quad_ok_sides| 0
+  (|quad_ok_sides-1| NIL 4006837778
+   (""
+    (THEN (SKEEP) (EXPAND "side_ok?") (FLATTEN) (EXPAND "quad_ok?") (SPLIT 1)
+     (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|members_part_AC_list| 0
+  (|members_part_AC_list-1| NIL 4006837778
+   (""
+    (THEN (SKEEP) (LABEL "hm" -4) (EXPAND "AC_list?") (ASSERT) (SPLIT 1)
+     (SKEEP) (INST "hm" "u") (USE "flat_AC_term" ("f" "f" "t" "t" "u" "u"))
+     (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|side_size| 0
+  (|side_size-1| NIL 4006837778
+   (""
+    (THEN (SKEEP) (USE "build_size" ("f" "f" "nel" "tl1"))
+     (USE "build_size" ("f" "f" "nel" "tl2"))
+     (USE "flat_size" ("f" "f" "t" "t"))
+     (REWRITE "length_append[first_order_term]") (REWRITE "size_sum_append")
+     (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|perm_AC_sv| 0
+  (|perm_AC_sv-1| NIL 4006837778
+   (""
+    (THEN (SKEEP) (USE "perm_AC_length" ("l1" "tl1" "l2" "tl2"))
+     (USE "perm_AC_size_vars" ("l1" "tl1" "l2" "tl2")) (ASSERT)
+     (SPREAD (SPLIT -1)
+      ((THEN (FLATTEN) (GROUND))
+       (THEN (SKEEP) (USE "eq_AC_size_vars" ("s" "u" "t" "v")) (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|split_side_ok| 0
+  (|split_side_ok-1| NIL 4006837778
+   (""
+    (THEN (SKEEP)
+     (SPREAD
+      (CASE "cons?(cs`1) AND cons?(cs`2) AND append(cs`1, cs`2) = flat(f)(t)")
+      ((THEN (FLATTEN) (LABEL "ha" -3)
+        (SPREAD
+         (CASE
+             "FORALL (u: first_order_term): member(u, cs`1) OR member(u, cs`2) IMPLIES member(u, flat(f)(t))")
+         ((THEN
+           (USE "members_part_AC_list"
+                ("f" "f" "t" "t" "tl1" "cs`1" "tl2" "cs`2"))
+           (GROUND) (USE "vars_tl_append" ("tl1" "cs`1" "tl2" "cs`2"))
+           (USE "vars_flat" ("f" "f" "t" "t"))
+           (USE "side_size" ("f" "f" "t" "t" "tl1" "cs`1" "tl2" "cs`2"))
+           (GROUND) (EXPAND "side_ok?") (SPLIT 1) (ASSERT) (SKEEP)
+           (USE "eq_AC_lift_A"
+                ("f" "f" "u1" "u1" "u2" "u2" "nel1" "cs`1" "nel2" "cs`2" "t"
+                 "t"))
+           (ASSERT))
+          (THEN (SKEEP) (REPLACE "ha" 1 RL) (REWRITE "member_append_iff" 1)
+           (GROUND)))))
+       (THEN (USE "splits_prop" ("ch" "cs" "tl" "flat(f)(t)")) (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|flat_two_parts| 0
+  (|flat_two_parts-1| NIL 4006837778
+   (""
+    (THEN (SKEEP) (USE "flat_not_f_app" ("f" "f" "t" "t"))
+     (SPREAD (SPLIT -1)
+      ((THEN (REPLACE -1) (REWRITE "length_append[first_order_term]")
+        (USE "length_cons" ("l" "tl1")) (USE "length_cons" ("l" "tl2"))
+        (TYPEPRED "length(cdr(tl1))") (TYPEPRED "length(cdr(tl2))") (ASSERT))
+       (THEN (FLATTEN) (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|bip_side_ok| 0
+  (|bip_side_ok-1| NIL 4006837778
+   (""
+    (THEN (SKEEP)
+     (SPREAD
+      (CASE
+          "cons?(cs`1) AND cons?(cs`2) AND perm_AC(append(cs`1, cs`2), flat(f)(t)) AND (FORALL (u: first_order_term): member(u, cs`1) OR member(u, cs`2) IMPLIES member(u, flat(f)(t)))")
+      ((THEN (FLATTEN)
+        (USE "members_part_AC_list"
+             ("f" "f" "t" "t" "tl1" "cs`1" "tl2" "cs`2"))
+        (GROUND)
+        (USE "perm_AC_sv" ("tl1" "append(cs`1, cs`2)" "tl2" "flat(f)(t)"))
+        (GROUND) (USE "vars_tl_append" ("tl1" "cs`1" "tl2" "cs`2"))
+        (USE "vars_flat" ("f" "f" "t" "t"))
+        (USE "side_size" ("f" "f" "t" "t" "tl1" "cs`1" "tl2" "cs`2")) (GROUND)
+        (USE "flat_two_parts" ("f" "f" "t" "t" "tl1" "cs`1" "tl2" "cs`2"))
+        (GROUND) (EXPAND "side_ok?") (SPLIT 1) (ASSERT) (SKEEP)
+        (USE "eq_AC_lift_AC"
+             ("f" "f" "u1" "u1" "u2" "u2" "nel1" "cs`1" "nel2" "cs`2" "t" "t"))
+        (ASSERT))
+       (THEN (USE "bipartitions_prop" ("ch" "cs" "tl" "flat(f)(t)"))
+        (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|flat_two| 0
+  (|flat_two-1| NIL 4006837778
+   (""
+    (THEN (SKEEP) (USE "flat_f_app_t" ("f" "f" "t" "t")) (ASSERT)
+     (USE "flat_cons" ("f" "f" "t" "term1(arg(t))"))
+     (USE "flat_cons" ("f" "f" "t" "term2(arg(t))"))
+     (USE "length_cons" ("l" "flat(f)(term1(arg(t)))"))
+     (USE "length_cons" ("l" "flat(f)(term2(arg(t)))"))
+     (USE "length_cons" ("l" "flat(f)(t)"))
+     (USE "length_append[first_order_term]"
+          ("l1" "flat(f)(term1(arg(t)))" "l2" "flat(f)(term2(arg(t)))"))
+     (USE "length_null_l" ("l" "cdr(flat(f)(t))")) (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|AC_app_f_app| 0
+  (|AC_app_f_app-1| NIL 4006837778
+   (""
+    (THEN (SKEEP) (USE "AC_term_unfold" ("t" "t")) (EXPAND "f_app?") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|choicesA_ok| 0
+  (|choicesA_ok-1| NIL 4006837778
+   (""
+    (THEN (SKEEP) (EXPAND "choicesA")
+     (USE "member_prod"
+          ("q" "q" "lch1" "splits(flat(f)(car(c`unsolved)`lhs))" "lch2"
+           "splits(flat(f)(car(c`unsolved)`rhs))"))
+     (ASSERT) (FLATTEN) (TYPEPRED "car(c`unsolved)`lhs")
+     (TYPEPRED "car(c`unsolved)`rhs")
+     (USE "split_side_ok" ("f" "f" "t" "car(c`unsolved)`lhs" "cs" "q`1"))
+     (USE "split_side_ok" ("f" "f" "t" "car(c`unsolved)`rhs" "cs" "q`2"))
+     (USE "quad_ok_sides" ("c" "c" "f" "f" "q" "q")) (EXPAND "bin_symbol?")
+     (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|choicesAC_ok| 0
+  (|choicesAC_ok-1| NIL 4006837778
+   (""
+    (THEN (SKEEP) (EXPAND "choicesAC")
+     (USE "member_prod"
+          ("q" "q" "lch1" "bipartitions(flat(f)(car(c`unsolved)`lhs))" "lch2"
+           "bipartitions(flat(f)(car(c`unsolved)`rhs))"))
+     (ASSERT) (FLATTEN) (TYPEPRED "car(c`unsolved)`lhs")
+     (TYPEPRED "car(c`unsolved)`rhs")
+     (USE "bip_side_ok" ("f" "f" "t" "car(c`unsolved)`lhs" "cs" "q`1"))
+     (USE "bip_side_ok" ("f" "f" "t" "car(c`unsolved)`rhs" "cs" "q`2"))
+     (USE "quad_ok_sides" ("c" "c" "f" "f" "q" "q")) (EXPAND "bin_symbol?")
+     (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|choicesA_nonempty| 0
+  (|choicesA_nonempty-1| NIL 4006837778
+   (""
+    (THEN (SKEEP) (EXPAND "choicesA") (USE "flat_two" ("f" "f" "t" "s"))
+     (USE "flat_two" ("f" "f" "t" "t")) (USE "flat_cons" ("f" "f" "t" "s"))
+     (USE "flat_cons" ("f" "f" "t" "t"))
+     (USE "splits_nonempty" ("tl" "flat(f)(s)"))
+     (USE "splits_nonempty" ("tl" "flat(f)(t)"))
+     (USE "prod_nonempty"
+          ("lch1" "splits(flat(f)(s))" "lch2" "splits(flat(f)(t))"))
+     (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|choicesAC_nonempty| 0
+  (|choicesAC_nonempty-1| NIL 4006837778
+   (""
+    (THEN (SKEEP) (EXPAND "choicesAC") (USE "flat_two" ("f" "f" "t" "s"))
+     (USE "flat_two" ("f" "f" "t" "t")) (USE "flat_cons" ("f" "f" "t" "s"))
+     (USE "flat_cons" ("f" "f" "t" "t"))
+     (USE "bipartitions_nonempty" ("tl" "flat(f)(s)"))
+     (USE "bipartitions_nonempty" ("tl" "flat(f)(t)"))
+     (USE "prod_nonempty"
+          ("lch1" "bipartitions(flat(f)(s))" "lch2"
+           "bipartitions(flat(f)(t))"))
+     (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|decl_all_ok_nonempty| 0
+  (|decl_all_ok_nonempty-1| NIL 4006837778
+   (""
+    (THEN (SKEEP) (LABEL "h" -2) (INST "h" "car(Q)") (EXPAND "member" "h")
+     (ASSERT) (USE "decl_nonempty" ("c" "c" "f" "f" "Q" "Q" "W" "W")) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|DecFA_list_TCC1| 0
+  (|DecFA_list_TCC1-1| NIL 4006837774 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFA_list| SUBTYPE "c`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (581 18 581 28))))
+ (|DecFA_list_TCC2| 0
+  (|DecFA_list_TCC2-1| NIL 4006837774 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFA_list| SUBTYPE "aut`lhs"
+    "(first_order_term_adt[constant, variable, f_symbol].app?)"
+    (581 41 581 48))))
+ (|DecFAC_list_TCC1| 0
+  (|DecFAC_list_TCC1-1| NIL 4006837774 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFAC_list| SUBTYPE "c`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (584 18 584 28))))
+ (|DecFAC_list_TCC2| 0
+  (|DecFAC_list_TCC2-1| NIL 4006837774 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFAC_list| SUBTYPE "aut`lhs"
+    "(first_order_term_adt[constant, variable, f_symbol].app?)"
+    (584 41 584 48))))
+ (|match_bin_f_app_TCC1| 0
+  (|match_bin_f_app_TCC1-1| NIL 4006837774 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|match_bin_f_app| SUBTYPE "car[AUT[A_symbol, C_symbol]](c`unsolved)`lhs"
+    "(first_order_term_adt[constant, variable, f_symbol].app?)"
+    (589 77 589 96))))
+ (|match_bin_f_app| 0
+  (|match_bin_f_app-1| NIL 4006837778
+   (""
+    (THEN (SKEEP) (EXPAND "match_DecF?") (FLATTEN) (EXPAND "sym") (ASSERT)
+     (TYPEPRED "car(c`unsolved)`lhs") (TYPEPRED "car(c`unsolved)`rhs")
+     (USE "AC_app_f_app" ("t" "car(c`unsolved)`lhs"))
+     (USE "AC_app_f_app" ("t" "car(c`unsolved)`rhs")) (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|DecFA_list_nonempty| 0
+  (|DecFA_list_nonempty-1| NIL 4006837778
+   (""
+    (THEN (SKEEP) (TYPEPRED "c") (EXPAND "match_DecFA_conf?")
+     (EXPAND "match_DecFA?") (FLATTEN) (EXPAND "match_DecFA?")
+     (EXPAND "DecFA_list") (USE "match_bin_f_app" ("c" "c"))
+     (EXPAND "bin_symbol?") (EXPAND "match_DecF?") (EXPAND "sym") (GROUND)
+     (USE "choicesA_nonempty"
+          ("f" "f_sym(car(c`unsolved)`lhs)" "s" "car(c`unsolved)`lhs" "t"
+           "car(c`unsolved)`rhs"))
+     (USE "decl_all_ok_nonempty"
+          ("c" "c" "f" "f_sym(car(c`unsolved)`lhs)" "W" "W" "Q"
+           "choicesA(f_sym(car(c`unsolved)`lhs), car(c`unsolved)`lhs, car(c`unsolved)`rhs)"))
+     (GROUND) (SKEEP)
+     (USE "choicesA_ok" ("c" "c" "f" "f_sym(car(c`unsolved)`lhs)" "q" "q"))
+     (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|DecFAC_list_nonempty| 0
+  (|DecFAC_list_nonempty-1| NIL 4006837778
+   (""
+    (THEN (SKEEP) (TYPEPRED "c") (EXPAND "match_DecFAC_conf?")
+     (EXPAND "match_DecFAC?") (FLATTEN) (EXPAND "match_DecFAC?")
+     (EXPAND "DecFAC_list") (USE "match_bin_f_app" ("c" "c"))
+     (EXPAND "bin_symbol?") (EXPAND "match_DecF?") (EXPAND "sym") (GROUND)
+     (USE "choicesAC_nonempty"
+          ("f" "f_sym(car(c`unsolved)`lhs)" "s" "car(c`unsolved)`lhs" "t"
+           "car(c`unsolved)`rhs"))
+     (USE "decl_all_ok_nonempty"
+          ("c" "c" "f" "f_sym(car(c`unsolved)`lhs)" "W" "W" "Q"
+           "choicesAC(f_sym(car(c`unsolved)`lhs), car(c`unsolved)`lhs, car(c`unsolved)`rhs)"))
+     (GROUND) (SKEEP)
+     (USE "choicesAC_ok" ("c" "c" "f" "f_sym(car(c`unsolved)`lhs)" "q" "q"))
+     (GROUND))
+    NIL)
+   NIL SHOSTAK)))
+

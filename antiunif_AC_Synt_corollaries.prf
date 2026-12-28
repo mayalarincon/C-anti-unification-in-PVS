@@ -1,0 +1,202 @@
+(|antiunif_AC_Synt_corollaries|
+ (|antiunifyAC_syntactic_equivalence_TCC1| 0
+  (|antiunifyAC_syntactic_equivalence_TCC1-1| NIL 4007421600
+   ("" (THEN (SKEEP) (LEMMA "valid_plc_singleton" ("c" "c")) (PROPAX)) NIL) NIL
+   NIL
+   (|antiunifyAC_syntactic_equivalence| SUBTYPE
+    "(cons[(antiunif_C[C_symbol].validConfiguration?)](c, null[(antiunif_C[C_symbol].validConfiguration?)]), null[qs_normal_conf[C_symbol]])"
+    "valid_plc[C_symbol]" (47 39 47 60))))
+ (|antiunifyAC_syntactic_equivalence_TCC2| 0
+  (|antiunifyAC_syntactic_equivalence_TCC2-1| NIL 4007421600
+   (""
+    (THEN (SKEEP) (SKEEP) (LEMMA "validConfiguration_C_syntactic" ("c" "c"))
+     (LEMMA "C_free_antiunify" ("c" "c")) (LABEL "free_au" -1) (ASSERT)
+     (EXPAND "C_free_conf?" "free_au") (FLATTEN)
+     (LEMMA "C_free_AUTs_every_C_term" ("laut" "antiunify(c)`unsolved"))
+     (LEMMA "C_free_AUTs_every_C_term" ("laut" "antiunify(c)`solved"))
+     (GROUND))
+    NIL)
+   NIL NIL
+   (|antiunifyAC_syntactic_equivalence| SUBTYPE "c"
+    "(antiunif.validConfiguration?)" (49 74 49 75))))
+ (|antiunifyAC_syntactic_equivalence_TCC3| 0
+  (|antiunifyAC_syntactic_equivalence_TCC3-1| NIL 4007421600
+   (""
+    (THEN (SKEEP) (SKEEP) (LEMMA "validConfiguration_C_syntactic" ("c" "c"))
+     (LEMMA "C_free_antiunify" ("c" "c")) (LABEL "free_au" -1) (ASSERT)
+     (EXPAND "C_free_conf?" "free_au") (FLATTEN)
+     (LEMMA "C_free_AUTs_every_C_term" ("laut" "antiunify(c)`unsolved"))
+     (LEMMA "C_free_AUTs_every_C_term" ("laut" "antiunify(c)`solved"))
+     (GROUND))
+    NIL)
+   NIL NIL
+   (|antiunifyAC_syntactic_equivalence| SUBTYPE "antiunify(c)"
+    "[# solved: list_adt[AUT[C_symbol]].list, substitution: sub, unsolved: list_adt[AUT[C_symbol]].list #]"
+    (49 64 49 76))))
+ (|antiunifyAC_syntactic_equivalence_TCC4| 0
+  (|antiunifyAC_syntactic_equivalence_TCC4-1| NIL 4007421600
+   ("" (THEN (SKEEP) (EXPAND "every" 1)) NIL) NIL NIL
+   (|antiunifyAC_syntactic_equivalence| SUBTYPE "null[(validConfiguration?)]"
+    "list_adt[[# solved: list_adt[AUT[C_symbol]].list, substitution: sub, unsolved: list_adt[AUT[C_symbol]].list #]].list"
+    (49 78 49 82))))
+ (|antiunifyAC_syntactic_equivalence| 0
+  (|antiunifyAC_syntactic_equivalence-1| NIL 4007421608
+   (""
+    (THEN (SKEEP) (LEMMA "antiunifyC_syntactic_equivalence" ("c" "c"))
+     (LEMMA "antiunifyAC_C_equivalence"
+      ("vplc" "(cons(c, null), null[antiunif_C[C_symbol].qs_normal_conf])"))
+     (ASSERT) (BETA) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|antiunify_is_sound_via_AC_TCC1| 0
+  (|antiunify_is_sound_via_AC_TCC1-1| NIL 4007421600
+   (""
+    (THEN (SKEEP) (LEMMA "validConfiguration_C_syntactic" ("c" "c")) (ASSERT))
+    NIL)
+   NIL NIL
+   (|antiunify_is_sound_via_AC| SUBTYPE "c" "(antiunif.validConfiguration?)"
+    (81 27 81 28))))
+ (|antiunify_is_sound_via_AC_TCC2| 0
+  (|antiunify_is_sound_via_AC_TCC2-1| NIL 4007421600
+   (""
+    (THEN (SKEEP) (SKEEP) (TYPEPRED "cf") (EXPAND "validConfiguration?")
+     (FLATTEN) (ASSERT) (LEMMA "antiunif.validity_append_valid_AUTs")
+     (INST -1 "cf`unsolved" "cf`solved") (ASSERT))
+    NIL)
+   NIL NIL
+   (|antiunify_is_sound_via_AC| SUBTYPE "cf`solved" "(antiunif.valid_AUTs?)"
+    (83 45 83 54))))
+ (|antiunify_is_sound_via_AC_TCC3| 0
+  (|antiunify_is_sound_via_AC_TCC3-1| NIL 4007421600
+   (""
+    (THEN (SKEEP) (SKEEP) (LEMMA "validConfiguration_C_syntactic")
+     (INST -1 "c") (EXPAND "validConfiguration?" -1) (FLATTEN)
+     (LEMMA "antiunif.validity_append_valid_AUTs")
+     (INST -1 "c`unsolved" "c`solved") (ASSERT))
+    NIL)
+   NIL NIL
+   (|antiunify_is_sound_via_AC| SUBTYPE "c`unsolved" "(antiunif.valid_AUTs?)"
+    (85 32 85 42))))
+ (|antiunify_is_sound_via_AC_TCC4| 0
+  (|antiunify_is_sound_via_AC_TCC4-1| NIL 4007421600
+   (""
+    (THEN (SKEEP) (SKEEP) (LEMMA "antiunif.nice_subs_left")
+     (INST -1 "cf`solved") (ASSERT))
+    NIL)
+   NIL NIL
+   (|antiunify_is_sound_via_AC| SUBTYPE "rho_l"
+    "(first_order_substitution.nice?)" (85 51 85 56))))
+ (|antiunify_is_sound_via_AC_TCC5| 0
+  (|antiunify_is_sound_via_AC_TCC5-1| NIL 4007421600
+   (""
+    (THEN (SKEEP) (SKEEP) (LEMMA "antiunif.nice_subs_right")
+     (INST -1 "cf`solved") (ASSERT))
+    NIL)
+   NIL NIL
+   (|antiunify_is_sound_via_AC| SUBTYPE "rho_r"
+    "(first_order_substitution.nice?)" (85 58 85 63))))
+ (|antiunify_is_sound_via_AC| 0
+  (|antiunify_is_sound_via_AC-1| NIL 4007421608
+   (""
+    (THEN (SKEEP) (LEMMA "antiunifyC_syntactic_equivalence") (INST -1 "c")
+     (ASSERT) (FLATTEN)
+     (LEMMA "C_antiunify_is_sound_via_AC"
+      ("vplc" "(cons(c, null), null[antiunif_C[C_symbol].qs_normal_conf])"))
+     (BETA -1) (REPLACE -3 -1)
+     (SPREAD (INST -1 "0")
+      ((SPREAD (SPLIT -1)
+        ((THEN (EXPAND "member") (PROPAX))
+         (THEN (SKOLEM -1 "j") (TYPEPRED "j") (EXPAND "length" -1)
+          (EXPAND "length" -1) (ASSERT)
+          (SPREAD (CASE "j = 0")
+           ((THEN (REPLACE -1) (HIDE -1) (EXPAND "nth" -2) (ASSERT)
+             (HIDE -1 -3) (EXPAND "C_free_conf?" -3) (FLATTEN)
+             (LEMMA "generalizer_C_C_free")
+             (SPREAD
+              (INST -1 "c`unsolved" "antiunify(c)`substitution"
+               "antiunif_C[C_symbol].build_subs_left(antiunify(c)`solved)"
+               "antiunif_C[C_symbol].build_subs_right(antiunify(c)`solved)")
+              ((THEN (LABEL "aut" -3)
+                (SPREAD (SPLIT -1)
+                 ((THEN (LEMMA "build_subs_C_syntactic")
+                   (INST -1 "antiunify(c)`solved") (FLATTEN) (REPLACE -1 -3)
+                   (REPLACE -2 -3) (PROPAX))
+                  (PROPAX) (PROPAX))))
+               (THEN (LEMMA "C_free_antiunify") (INST -1 "c") (ASSERT)
+                (EXPAND "C_free_conf?" -1) (FLATTEN)
+                (LEMMA "C_free_AUTs_every_C_term")
+                (INST -1 "antiunify(c)`solved") (ASSERT))
+               (THEN (LABEL "aut2" -2)
+                (SPREAD
+                 (TYPEPRED
+                  "car(antiunifyC((cons(c, null), null))`2)`substitution")
+                 ((THEN (REPLACE "aut2") (ASSERT))
+                  (THEN (REPLACE "aut2") (ASSERT))))))))
+            (ASSERT))))))
+       (THEN (REPLACE -2 1) (EXPAND "length" 1) (EXPAND "length" 1)
+        (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|antiunify_subs_C_free_via_AC| 0
+  (|antiunify_subs_C_free_via_AC-1| NIL 4007421608
+   (""
+    (THEN (SKEEP) (LEMMA "antiunify_is_sound_via_AC") (INST -1 "c") (ASSERT)
+     (EXPAND "generalizer?" -1) (LEMMA "antiunif.AUTs_label_AUT_this_label")
+     (INST -1 "c`unsolved" "X") (ASSERT) (SKOLEM -1 "aut") (FLATTEN)
+     (SPREAD (INST -3 "aut")
+      ((THEN (ASSERT) (EXPAND "generalizer?" -3) (FLATTEN) (REPLACE -2 -3)
+        (REWRITE "subs_X_variable" -3) (REWRITE "subs_append2" -3)
+        (EXPAND "C_free_conf?" -5) (FLATTEN) (EXPAND "C_free_AUTs?" -5)
+        (INST -5 "aut") (EXPAND "C_free_AUT?" -5) (ASSERT) (FLATTEN)
+        (REPLACE -3 :DIR RL) (LEMMA "C_free_subs_inv")
+        (INST -1 "antiunif.build_subs_left(antiunify(c)`solved)"
+         "subs(antiunify(c)`substitution)(variable(X))")
+        (REWRITE "subs_X_variable" 1) (ASSERT))
+       (THEN (TYPEPRED "c") (EXPAND "validConfiguration?" -1) (FLATTEN)
+        (LEMMA "antiunif_C[C_symbol].validity_append_valid_AUTs")
+        (INST -1 "c`unsolved" "c`solved") (ASSERT) (FLATTEN)
+        (LEMMA "antiunif_C[C_symbol].validity_member_valid_AUTs")
+        (SPREAD (INST -1 "c`unsolved" "aut")
+         ((THEN (ASSERT)
+           (SPREAD (SPLIT -1)
+            ((THEN (EXPAND "validAUT?" (-1 1)) (EXPAND "vars" (-1 1)) (ASSERT)
+              (EXPAND "vars" -7 1) (PROPAX))
+             (PROPAX))))
+          (THEN (ASSERT) (EXPAND "C_free_conf?" -9) (FLATTEN)
+           (EXPAND "C_free_AUTs?" -9) (INST -9 "aut") (EXPAND "C_free_AUT?" -9)
+           (ASSERT) (FLATTEN) (LEMMA "C_free_C_term") (INST-CP -1 "aut`lhs")
+           (INST -1 "aut`rhs") (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|antiunif_is_complete_via_AC_TCC1| 0
+  (|antiunif_is_complete_via_AC_TCC1-1| NIL 4007421600
+   (""
+    (THEN (SKEEP) (LEMMA "validConfiguration_C_syntactic" ("c" "c")) (ASSERT))
+    NIL)
+   NIL NIL
+   (|antiunif_is_complete_via_AC| SUBTYPE "c" "(antiunif.validConfiguration?)"
+    (177 60 177 61))))
+ (|antiunif_is_complete_via_AC| 0
+  (|antiunif_is_complete_via_AC-1| NIL 4007421608
+   (""
+    (THEN (SKEEP) (LEMMA "generalizer_synt_generalizer_C")
+     (INST -1 "c" "gamma") (ASSERT) (FLATTEN)
+     (LEMMA "antiunifyC_syntactic_equivalence") (INST -1 "c") (ASSERT)
+     (FLATTEN)
+     (LEMMA "C_antiunif_is_complete_via_AC"
+      ("cfg" "c" "vplc"
+       "(cons(c, null), null[antiunif_C[C_symbol].qs_normal_conf])" "gm"
+       "gamma"))
+     (EXPAND "member" -1 1) (ASSERT) (SKOLEM -1 "nc") (FLATTEN)
+     (EXPAND "member" -1) (EXPAND "member" -1) (ASSERT)
+     (EXPAND "more_general_C?" -3) (SKOLEM -3 "g") (EXPAND "more_general?" 1)
+     (INST 1 "g") (EXPAND "equal?" 1) (EXPAND "eq_C_sub?" -3) (SKEEP)
+     (INST -3 "X") (REPLACE -5 -1) (ASSERT) (REPLACE -1)
+     (REWRITE "labels_AUTs_C_syntactic" -3) (ASSERT)
+     (LEMMA "antiunify_subs_C_free_via_AC") (INST -1 "c" "X") (ASSERT)
+     (LEMMA "eq_C_C_free")
+     (INST -1 "subs(antiunify(c)`substitution)(X)" "subs(append(g, gamma))(X)")
+     (ASSERT))
+    NIL)
+   NIL SHOSTAK)))
+

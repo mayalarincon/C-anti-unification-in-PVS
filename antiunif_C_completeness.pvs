@@ -10,8 +10,10 @@
 %                             Universidade de Brasilia
 %
 
-%    Last modified 16th December, 2026: completeness of antiunifyC
-%    (imports antiunif_C)
+%    Last modified 28th December, 2026: explicit proofs of the TCCs
+%    DecCmmF_select_app_TCC3-5 (the default TCC strategy exceeded its
+%    30 s limit in the replay of the import chain of the AC development)
+%    16th December, 2026: completeness of antiunifyC (imports antiunif_C)
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -1639,5 +1641,17 @@ C_antiunif_is_complete : LEMMA
       EXISTS (nc : qs_normal_conf) :
         member(nc, antiunifyC(plc)`2) AND ancestor?(c, nc) AND
         more_general_C?(gamma, nc`substitution, labels(c`unsolved))
+
+% Explicit proofs of three TCCs of DecCmmF_select_app: the cons? facts come
+% from the type of DecCmmF (theory antiunif_C).
+%|- DecCmmF_select_app_TCC3 : PROOF
+%|- (then (skeep) (typepred "DecCmmF(plc)") (beta) (flatten) (assert))
+%|- QED
+%|- DecCmmF_select_app_TCC4 : PROOF
+%|- (then (skeep) (typepred "DecCmmF(plc)") (beta) (flatten) (assert))
+%|- QED
+%|- DecCmmF_select_app_TCC5 : PROOF
+%|- (then (skeep) (typepred "DecCmmF(plc)") (beta) (flatten) (assert))
+%|- QED
 
 END antiunif_C_completeness

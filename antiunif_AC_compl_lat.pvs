@@ -1,0 +1,798 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%  Verification of Anti-unification modulo A, C, AC  %%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Mariano Miguel Moscato      AMA/NASA LaRC Formal Methods
+% Maria Julia Dias Lima       Universidade de Brasilia
+% Marcos Mercandeli Rodrigues Universidade de Brasilia
+% Temur Kutsia                RISC/Johannes Kepler Universitaet Linz
+% Thaynara Arielly de Lima    Universidade Federal de Goias
+% Mauricio Ayala-Rincon       Universidade Federal de Goias,
+%                             Universidade de Brasilia
+%
+%    Last modified 26th December, 2026
+%
+% Completeness of anti-unification modulo A, C and AC: the steps of the
+% rules DecFC, DecP, Synt and Solve, and the DecF step for the stronger
+% property complete_AC_lat? (second half of the port of the rule-specific part
+% of antiunif_C_completeness; the first half is antiunif_AC_compl_rules).
+%
+% Structure:
+%   8. DecFC: facts, fresh labels and values of the successors.
+%   9. DecP: facts, fresh labels and values of the successor.
+%  10. Synt, Solve and normal configurations; DecF, DecP and DecFC steps for
+%      complete_AC_lat?.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+antiunif_AC_compl_lat[(IMPORTING first_order_substitution)
+                      A_symbol, C_symbol: PRED[f_symbol]]: THEORY
+BEGIN
+
+  IMPORTING antiunif_AC_compl_rules[A_symbol, C_symbol]
+
+
+% shape facts of a configuration to which DecFC applies
+DecFC_facts : LEMMA
+  FORALL (c : (validConfiguration?)) :
+    match_DecFC_conf?(c) IMPLIES
+      cons?(c`unsolved) AND app?(car(c`unsolved)`lhs) AND app?(car(c`unsolved)`rhs) AND
+      C_symbol(f_sym(car(c`unsolved)`lhs)) AND
+      f_sym(car(c`unsolved)`rhs) = f_sym(car(c`unsolved)`lhs) AND
+      pair?(arg(car(c`unsolved)`lhs)) AND pair?(arg(car(c`unsolved)`rhs))
+%|- DecFC_facts : PROOF
+%|- (then (skeep) (expand "match_DecFC_conf?") (expand "match_DecFC?") (expand "match_DecFC?") (expand "match_DecF?") (expand "sym") (flatten) (lemma "AC_term_unfold"
+%|- ("t" "car(c`unsolved)`lhs")) (lemma "AC_term_unfold" ("t" "car(c`unsolved)`rhs")) (typepred "car(c`unsolved)`lhs") (typepred "car(c`unsolved)`rhs") (ground) (replace -12 -2)
+%|- (ground) (expand "bin_symbol?") (ground))
+%|- QED
+
+% AC-equality of applications of a C (not A) symbol from the arguments, in any
+% order (eq_AC_app_AC_intro for arbitrary terms)
+eq_AC_app_C_intro : LEMMA
+  FORALL (f : f_symbol, s, t, s1, s2, t1, t2 : first_order_term) :
+    C_symbol(f) AND NOT A_symbol(f) AND s = app(f, pair(s1, s2)) AND t = app(f, pair(t1, t2)) AND
+    ((eq_AC(s1, t1) AND eq_AC(s2, t2)) OR (eq_AC(s1, t2) AND eq_AC(s2, t1))) IMPLIES
+      eq_AC(s, t)
+%|- eq_AC_app_C_intro : PROOF
+%|- (then (skeep) (replace*)
+%|-       (use "eq_AC_app_else" ("s" "app(f, pair(s1, s2))" "t" "app(f, pair(t1, t2))")) (assert)
+%|-       (use "eq_AC_pair" ("s" "pair(s1, s2)" "t" "pair(t1, t2)")) (assert) (ground))
+%|- QED
+
+% the head symbol of a DecFC AUT is not associative
+DecFC_notA : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecFC_conf?(car(plc`1))) :
+    A_symbol(f_sym(car(car(plc`1)`unsolved)`lhs)) = FALSE
+%|- DecFC_notA : PROOF
+%|- (then (skeep) (typepred "plc") (expand "match_DecFC_conf?") (expand "match_DecFC?") (flatten)
+%|-       (expand "match_DecF?") (flatten) (expand "sym") (assert))
+%|- QED
+
+% the fresh labels and the new AUTs of the crossed configuration
+DecFC_fresh_label_x : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecFC_conf?(car(plc`1))) :
+    LET c = car(plc`1), cp = car(DecFC(plc)`1) IN
+      cons?(cp`unsolved) AND cons?(cdr(cp`unsolved)) AND
+      NOT member(car(cp`unsolved)`label, vars(c)) AND
+      NOT member(car(cdr(cp`unsolved))`label, vars(c)) AND
+      car(cp`unsolved)`label /= car(cdr(cp`unsolved))`label AND
+      car(cp`unsolved)`lhs = term1(arg(car(c`unsolved)`lhs)) AND
+      car(cp`unsolved)`rhs = term2(arg(car(c`unsolved)`rhs)) AND
+      car(cdr(cp`unsolved))`lhs = term2(arg(car(c`unsolved)`lhs)) AND
+      car(cdr(cp`unsolved))`rhs = term1(arg(car(c`unsolved)`rhs)) AND
+      cdr(cdr(cp`unsolved)) = cdr(c`unsolved)
+%|- DecFC_fresh_label_x_TCC* : PROOF
+%|- (then (skeep*) (typepred "DecFC(plc)") (lemma "DecFC_facts" ("c" "car(plc`1)")) (ground))
+%|- QED
+%|- DecFC_fresh_label_x : PROOF
+%|- (then (skeep) (lemma "freshness_plc" ("plc" "plc" "V" "add(freshLabel(vars(plc)), add(freshLabel(union(vars(plc), singleton(freshLabel(vars(plc))))), singleton(freshLabel(union(vars(plc), add(freshLabel(vars(plc)), singleton(freshLabel(union(vars(plc), singleton(freshLabel(vars(plc))))))))))))"))
+%|- (lemma "freshness_membship" ("V" "union(vars(plc), add(freshLabel(vars(plc)), add(freshLabel(union(vars(plc), singleton(freshLabel(vars(plc))))), singleton(freshLabel(union(vars(plc), add(freshLabel(vars(plc)), singleton(freshLabel(union(vars(plc), singleton(freshLabel(vars(plc)))))))))))))"))
+%|- (flatten) (lemma "freshness_plc" ("plc" "plc" "V" "add(freshLabel(vars(plc)), singleton(freshLabel(union(vars(plc), singleton(freshLabel(vars(plc)))))))")) (flatten)
+%|- (spread (case "member(freshLabel(union(vars(plc), add(freshLabel(vars(plc)), singleton(freshLabel(union(vars(plc), singleton(freshLabel(vars(plc))))))))), union(vars(plc), add(freshLabel(vars(plc)), add(freshLabel(union(vars(plc), singleton(freshLabel(vars(plc))))), singleton(freshLabel(union(vars(plc), add(freshLabel(vars(plc)), singleton(freshLabel(union(vars(plc), singleton(freshLabel(vars(plc))))))))))))))")
+%|- ((then (expand "DecFC") (expand "makeAUT") (ground)) (then (hide-all-but 1) (expand "union") (expand "member") (expand "add") (expand "member") (expand "singleton")
+%|- (propax)))))
+%|- QED
+
+% the fresh labels and the new AUTs of the direct configuration
+DecFC_fresh_label_d : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecFC_conf?(car(plc`1))) :
+    LET c = car(plc`1), cp = car(cdr(DecFC(plc)`1)) IN
+      cons?(cp`unsolved) AND cons?(cdr(cp`unsolved)) AND
+      NOT member(car(cp`unsolved)`label, vars(c)) AND
+      NOT member(car(cdr(cp`unsolved))`label, vars(c)) AND
+      car(cp`unsolved)`label /= car(cdr(cp`unsolved))`label AND
+      car(cp`unsolved)`lhs = term1(arg(car(c`unsolved)`lhs)) AND
+      car(cp`unsolved)`rhs = term1(arg(car(c`unsolved)`rhs)) AND
+      car(cdr(cp`unsolved))`lhs = term2(arg(car(c`unsolved)`lhs)) AND
+      car(cdr(cp`unsolved))`rhs = term2(arg(car(c`unsolved)`rhs)) AND
+      cdr(cdr(cp`unsolved)) = cdr(c`unsolved)
+%|- DecFC_fresh_label_d : PROOF
+%|- (then (skeep) (lemma "freshness_plc" ("plc" "plc" "V" "singleton(freshLabel(vars(plc)))")) (lemma "freshness_membship" ("V" "union(vars(plc), singleton(freshLabel(vars(plc))))"))
+%|- (flatten) (spread (case "member(freshLabel(vars(plc)), union(vars(plc), singleton(freshLabel(vars(plc)))))") ((then (expand "DecFC") (expand "makeAUT") (ground))
+%|- (then (hide-all-but 1) (expand "union") (expand "member") (expand "singleton") (propax)))))
+%|- QED
+%|- DecFC_fresh_label_d_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- DecFC_fresh_label_d_TCC2 : PROOF
+%|- (then (skeep) (lemma "DecFC_facts" ("c" "car(plc`1)")) (ground))
+%|- QED
+%|- DecFC_fresh_label_d_TCC3 : PROOF
+%|- (then (skeep) (lemma "DecFC_facts" ("c" "car(plc`1)")) (ground))
+%|- QED
+%|- DecFC_fresh_label_d_TCC4 : PROOF
+%|- (then (skeep) (lemma "DecFC_facts" ("c" "car(plc`1)")) (ground))
+%|- QED
+%|- DecFC_fresh_label_d_TCC5 : PROOF
+%|- (then (skeep) (lemma "DecFC_facts" ("c" "car(plc`1)")) (ground))
+%|- QED
+%|- DecFC_fresh_label_d_TCC6 : PROOF
+%|- (then (skeep) (lemma "DecFC_facts" ("c" "car(plc`1)")) (ground))
+%|- QED
+
+% the substitutions of the two successors on the unsolved labels of c
+DecFC_value : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecFC_conf?(car(plc`1)),
+          cp : (validConfiguration?), Z : variable) :
+    (cp = car(DecFC(plc)`1) OR cp = car(cdr(DecFC(plc)`1))) AND
+    member(Z, labels(car(plc`1)`unsolved)) AND Z /= car(car(plc`1)`unsolved)`label IMPLIES
+      subs(cp`substitution)(Z) = variable(Z)
+%|- DecFC_value : PROOF
+%|- (then (skeep) (label "goal" 2) (label "cc" -1) (label "zm" -2) (lemma "DecFC_fresh_label_x" ("plc" "plc")) (lemma "DecFC_fresh_label_d" ("plc" "plc")) (lemma "DecFC_facts"
+%|- ("c" "car(plc`1)")) (beta) (spread (ground) ((spread (case "member(Z, labels(cdr(car(plc`1)`unsolved)))") ((spread (case "cons?(cp`unsolved) AND cons?(cdr(cp`unsolved)) AND cdr(cdr(cp`unsolved)) = cdr(car(plc`1)`unsolved)")
+%|- ((then (flatten) (lemma "unsolved_not_dom" ("c" "cp" "Z" "Z")) (lemma "labels_car_cdr" ("laut" "cp`unsolved")) (lemma "labels_car_cdr" ("laut" "cdr(cp`unsolved)"))
+%|- (ground) (hide "goal") (replace -1 1) (expand "add" 1) (expand "member" 1) (ground) (replace -2 2) (replace -5 2) (expand "add" 2) (propax)) (ground))) (then (hide "goal")
+%|- (lemma "labels_car_cdr" ("laut" "car(plc`1)`unsolved")) (ground) (replace -1 "zm") (expand "add" "zm") (expand "member") (propax)))) (spread (case "member(Z, labels(cdr(car(plc`1)`unsolved)))")
+%|- ((spread (case "cons?(cp`unsolved) AND cons?(cdr(cp`unsolved)) AND cdr(cdr(cp`unsolved)) = cdr(car(plc`1)`unsolved)") ((then (flatten) (lemma "unsolved_not_dom"
+%|- ("c" "cp" "Z" "Z")) (lemma "labels_car_cdr" ("laut" "cp`unsolved")) (lemma "labels_car_cdr" ("laut" "cdr(cp`unsolved)")) (ground) (hide "goal") (replace -1 1) (expand "add" 1)
+%|- (expand "member" 1) (ground) (replace -2 2) (replace -5 2) (expand "add" 2) (propax)) (ground))) (then (hide "goal") (lemma "labels_car_cdr" ("laut" "car(plc`1)`unsolved"))
+%|- (ground) (replace -1 "zm") (expand "add" "zm") (expand "member") (propax)))))))
+%|- QED
+%|- DecFC_value_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- DecFC_value_TCC2 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- DecFC_value_TCC3 : PROOF
+%|- (subtype-tcc)
+%|- QED
+
+% the values of g composed with the substitution of a successor on the unsolved
+% labels of c
+DecFC_delta : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecFC_conf?(car(plc`1)),
+          cp : (validConfiguration?), g : AC_sub) :
+    (cp = car(DecFC(plc)`1) OR cp = car(cdr(DecFC(plc)`1))) AND
+    cons?(cp`unsolved) AND cons?(cdr(cp`unsolved)) AND
+    app?(car(car(plc`1)`unsolved)`lhs) IMPLIES
+      AC_sub?(append(g, cp`substitution)) AND
+      subs(append(g, cp`substitution))(car(car(plc`1)`unsolved)`label) =
+        app(f_sym(car(car(plc`1)`unsolved)`lhs),
+            pair(subs(g)(car(cp`unsolved)`label), subs(g)(car(cdr(cp`unsolved))`label))) AND
+      (FORALL (Z : variable) :
+         member(Z, labels(car(plc`1)`unsolved)) AND Z /= car(car(plc`1)`unsolved)`label IMPLIES
+           subs(append(g, cp`substitution))(Z) = subs(g)(Z))
+%|- DecFC_delta : PROOF
+%|- (then (skeep) (label "goal" 1) (label "cc" -1) (typepred "cp`substitution") (spread (case "subs(cp`substitution)(car(car(plc`1)`unsolved)`label) = app(f_sym(car(car(plc`1)`unsolved)`lhs), pair(variable(car(cp`unsolved)`label), variable(car(cdr(cp`unsolved))`label)))")
+%|- ((spread (split "goal") ((then (lemma "append_AC_sub" ("sigma" "g" "delta" "cp`substitution")) (ground)) (then (lemma "subs_append_var" ("sigma" "g" "delta" "cp`substitution" "X" "car(car(plc`1)`unsolved)`label"))
+%|- (replace -1 1) (replace -2 1) (lemma "subs_app" ("sigma" "g" "f" "f_sym(car(car(plc`1)`unsolved)`lhs)" "arg" "pair(variable(car(cp`unsolved)`label), variable(car(cdr(cp`unsolved))`label))"))
+%|- (lemma "subs_pair" ("sigma" "g" "t" "variable(car(cp`unsolved)`label)" "s" "variable(car(cdr(cp`unsolved))`label)")) (lemma "subs_var_term" ("sigma" "g" "X" "car(cp`unsolved)`label"))
+%|- (lemma "subs_var_term" ("sigma" "g" "X" "car(cdr(cp`unsolved))`label")) (assert)) (then (skolem 1 "Z") (flatten) (lemma "subs_append_var" ("sigma" "g" "delta" "cp`substitution" "X" "Z"))
+%|- (lemma "DecFC_value" ("plc" "plc" "cp" "cp" "Z" "Z")) (lemma "subs_var_term" ("sigma" "g" "X" "Z")) (assert)))) (then (hide "goal") (typepred "DecFC(plc)") (expand "sym")
+%|- (lemma "subs_var_term" ("sigma" "cp`substitution" "X" "car(car(plc`1)`unsolved)`label")) (spread (split "cc") ((assert) (assert)))) (propax) (propax))))
+%|- QED
+%|- DecFC_delta_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+
+% decomposition of a commutative application under a lateral substitution
+DecFC_head_aut : LEMMA
+  FORALL (tau : AC_sub, u, t : Term) :
+    app?(u) AND C_symbol(f_sym(u)) AND pair?(arg(u)) AND eq_AC(subs(tau)(u), t) AND
+    (app?(t) IMPLIES A_symbol(f_sym(t)) = FALSE) IMPLIES
+      app?(t) AND pair?(arg(t)) AND
+      ((eq_AC(subs(tau)(term1(arg(u))), term1(arg(t))) AND
+        eq_AC(subs(tau)(term2(arg(u))), term2(arg(t)))) OR
+       (eq_AC(subs(tau)(term1(arg(u))), term2(arg(t))) AND
+        eq_AC(subs(tau)(term2(arg(u))), term1(arg(t)))))
+%|- DecFC_head_aut_TCC* : PROOF
+%|- (then (skeep :preds? t) (lemma "AC_term_unfold" ("t" "u")) (lemma "AC_term_unfold" ("t" "arg(u)"))
+%|-       (lemma "AC_term_unfold" ("t" "t")) (lemma "AC_term_unfold" ("t" "arg(t)"))
+%|-       (lemma "subs_AC_term" ("sigma" "tau" "t" "term1(arg(u))"))
+%|-       (lemma "subs_AC_term" ("sigma" "tau" "t" "term2(arg(u))")) (ground))
+%|- QED
+%|- DecFC_head_aut : PROOF
+%|- (then (skeep) (label "goal" 1)
+%|-  (spread (case "subs(tau)(u) = app(f_sym(u), pair(subs(tau)(term1(arg(u))), subs(tau)(term2(arg(u)))))")
+%|-   ((then (label "su" -1) (replace "su")
+%|-     (use "eq_AC_app_args" ("s" "app(f_sym(u), pair(subs(tau)(term1(arg(u))), subs(tau)(term2(arg(u)))))" "t" "t"))
+%|-     (assert) (flatten)
+%|-     (use "eq_AC_app_else" ("s" "app(f_sym(u), pair(subs(tau)(term1(arg(u))), subs(tau)(term2(arg(u)))))" "t" "t"))
+%|-     (assert)
+%|-     (use "eq_AC_pair" ("s" "pair(subs(tau)(term1(arg(u))), subs(tau)(term2(arg(u))))" "t" "arg(t)"))
+%|-     (assert) (ground))
+%|-    (then (hide "goal") (lemma "first_order_term_app_eta" ("app?_var" "u"))
+%|-     (lemma "first_order_term_pair_eta" ("pair?_var" "arg(u)"))
+%|-     (lemma "subs_app" ("sigma" "tau" "f" "f_sym(u)" "arg" "arg(u)"))
+%|-     (lemma "subs_pair" ("sigma" "tau" "t" "term1(arg(u))" "s" "term2(arg(u))")) (ground))
+%|-    (propax))))
+%|- QED
+
+% one step of antiunifyAC
+antiunifyAC_DecFC_step : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecFC_conf?(car(plc`1))) :
+    antiunifyAC(DecFC(plc))`2 = antiunifyAC(plc)`2
+%|- antiunifyAC_DecFC_step : PROOF
+%|- (then (skeep) (typepred "plc") (flatten)
+%|-  (spread (case "cons?(car(plc`1)`unsolved)")
+%|-   ((then (use "next_DecFC" ("aplc" "plc")) (use "antiunifyAC_step" ("aplc" "plc")) (assert))
+%|-    (then (hide 2) (use "match_DecFC_cons" ("c" "car(plc`1)")) (assert)))))
+%|- QED
+
+% the descendants of both successors are descendants of c
+DecFC_ancestor : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecFC_conf?(car(plc`1)),
+          cp, nc : (validConfiguration?)) :
+    (cp = car(DecFC(plc)`1) OR cp = car(cdr(DecFC(plc)`1))) AND
+    ancestor?(cp, nc) IMPLIES ancestor?(car(plc`1), nc)
+%|- DecFC_ancestor : PROOF
+%|- (then (skeep) (typepred "plc") (lemma "DecFC_facts" ("c" "car(plc`1)")) (lemma "new_conf_DecFC" ("plc" "plc")) (lemma "lbls_new_DecFC" ("plc" "plc")) (lemma "lbls_new_DecFC2"
+%|- ("plc" "plc")) (lemma "vars_kept_DecFC" ("plc" "plc")) (lemma "vars_kept_DecFC2" ("plc" "plc")) (lemma "sol_lbls_DecFC" ("plc" "plc")) (flatten) (assert) (flatten)
+%|- (lemma "ancestor_step" ("plc" "plc" "c" "car(plc`1)" "n" "cp" "nc" "nc")) (ground))
+%|- QED
+
+% the value of a descendant substitution on the decomposed label
+DecFC_nc_value : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecFC_conf?(car(plc`1)),
+          cp, nc : (validConfiguration?)) :
+    (cp = car(DecFC(plc)`1) OR cp = car(cdr(DecFC(plc)`1))) AND
+    cons?(cp`unsolved) AND cons?(cdr(cp`unsolved)) AND
+    app?(car(car(plc`1)`unsolved)`lhs) AND ancestor?(cp, nc) IMPLIES
+      subs(nc`substitution)(car(car(plc`1)`unsolved)`label) =
+        app(f_sym(car(car(plc`1)`unsolved)`lhs),
+            pair(subs(nc`substitution)(car(cp`unsolved)`label),
+                 subs(nc`substitution)(car(cdr(cp`unsolved))`label)))
+%|- DecFC_nc_value : PROOF
+%|- (then (skeep) (expand "ancestor?" -5) (skolem -5 "theta") (flatten) (hide -6 -7 -8) (spread (case "member(car(cp`unsolved)`label, labels(cp`unsolved)) AND member(car(cdr(cp`unsolved))`label, labels(cp`unsolved))")
+%|- ((then (flatten) (lemma "DecFC_delta" ("plc" "plc" "cp" "cp" "g" "theta")) (lemma "unsolved_not_dom" ("c" "cp" "Z" "car(cp`unsolved)`label")) (lemma "unsolved_not_dom"
+%|- ("c" "cp" "Z" "car(cdr(cp`unsolved))`label")) (lemma "subs_append_var" ("sigma" "theta" "delta" "cp`substitution" "X" "car(cp`unsolved)`label")) (lemma "subs_append_var"
+%|- ("sigma" "theta" "delta" "cp`substitution" "X" "car(cdr(cp`unsolved))`label")) (lemma "subs_var_term" ("sigma" "theta" "X" "car(cp`unsolved)`label")) (lemma "subs_var_term"
+%|- ("sigma" "theta" "X" "car(cdr(cp`unsolved))`label")) (ground)) (then (hide 2) (lemma "labels_car_cdr" ("laut" "cp`unsolved")) (lemma "labels_car_cdr" ("laut" "cdr(cp`unsolved)"))
+%|- (assert) (replace -2 1) (replace -1 1) (expand "add" 1) (expand "member" 1) (propax)))))
+%|- QED
+
+% one step of antiunifyAC
+antiunifyAC_DecP_step : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecP_conf?(car(plc`1))) :
+    NOT match_DecFC_conf?(car(plc`1)) AND NOT match_DecF_conf?(car(plc`1)) IMPLIES
+      antiunifyAC(DecP(plc))`2 = antiunifyAC(plc)`2
+%|- antiunifyAC_DecP_step : PROOF
+%|- (then (skeep) (typepred "plc") (flatten)
+%|-  (spread (case "cons?(car(plc`1)`unsolved)")
+%|-   ((then (use "next_DecP" ("aplc" "plc")) (use "antiunifyAC_step" ("aplc" "plc")) (assert))
+%|-    (then (hide 2) (use "match_DecP_cons" ("c" "car(plc`1)")) (assert)))))
+%|- QED
+
+DecP_ancestor : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecP_conf?(car(plc`1)),
+          nc : (validConfiguration?)) :
+    ancestor?(car(DecP(plc)`1), nc) IMPLIES ancestor?(car(plc`1), nc)
+%|- DecP_ancestor : PROOF
+%|- (then (skeep) (typepred "plc") (lemma "DecP_facts" ("c" "car(plc`1)")) (lemma "new_conf_DecP" ("plc" "plc")) (lemma "lbls_new_DecP" ("plc" "plc")) (lemma "vars_kept_DecP"
+%|- ("plc" "plc")) (lemma "sol_lbls_DecP" ("plc" "plc")) (flatten) (lemma "ancestor_step") (inst -1 "plc" "car(plc`1)" "car(DecP(plc)`1)" "nc") (ground))
+%|- QED
+%|- DecP_ancestor_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+
+% the fresh labels of DecP and the new AUTs
+DecP_fresh_label : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecP_conf?(car(plc`1))) :
+    LET c = car(plc`1), cp = car(DecP(plc)`1) IN
+      cons?(cp`unsolved) AND cons?(cdr(cp`unsolved)) AND
+      NOT member(car(cp`unsolved)`label, vars(c)) AND
+      NOT member(car(cdr(cp`unsolved))`label, vars(c)) AND
+      car(cp`unsolved)`label /= car(cdr(cp`unsolved))`label AND
+      car(cp`unsolved)`lhs = term1(car(c`unsolved)`lhs) AND
+      car(cp`unsolved)`rhs = term1(car(c`unsolved)`rhs) AND
+      car(cdr(cp`unsolved))`lhs = term2(car(c`unsolved)`lhs) AND
+      car(cdr(cp`unsolved))`rhs = term2(car(c`unsolved)`rhs) AND
+      cdr(cdr(cp`unsolved)) = cdr(c`unsolved)
+%|- DecP_fresh_label : PROOF
+%|- (then (skeep) (lemma "freshness_plc" ("plc" "plc" "V" "singleton(freshLabel(vars(plc)))")) (lemma "freshness_membship" ("V" "union(vars(plc), singleton(freshLabel(vars(plc))))"))
+%|- (flatten) (expand "DecP") (expand "makeAUT") (spread (case "member(freshLabel(vars(plc)), union(vars(plc), singleton(freshLabel(vars(plc)))))") ((ground) (then (ground)
+%|- (hide-all-but 1) (expand "union") (expand "member") (expand "singleton") (propax)))))
+%|- QED
+%|- DecP_fresh_label_TCC1 : PROOF
+%|- (then (skeep) (lemma "DecP_facts" ("c" "car(plc`1)")) (ground))
+%|- QED
+%|- DecP_fresh_label_TCC2 : PROOF
+%|- (then (skeep) (lemma "DecP_facts" ("c" "car(plc`1)")) (ground))
+%|- QED
+%|- DecP_fresh_label_TCC3 : PROOF
+%|- (then (skeep) (lemma "DecP_facts" ("c" "car(plc`1)")) (ground))
+%|- QED
+
+% the value of a descendant substitution on the decomposed label
+DecP_nc_value : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecP_conf?(car(plc`1)),
+          nc : (validConfiguration?)) :
+    LET c = car(plc`1), cp = car(DecP(plc)`1),
+        X = car(c`unsolved)`label, Y1 = car(cp`unsolved)`label,
+        Y2 = car(cdr(cp`unsolved))`label IN
+      ancestor?(cp, nc) IMPLIES
+        subs(nc`substitution)(X) =
+          pair(subs(nc`substitution)(Y1), subs(nc`substitution)(Y2))
+%|- DecP_nc_value : PROOF
+%|- (then (skeep) (beta) (flatten) (expand "ancestor?" -1) (skolem -1 "theta") (flatten) (hide -2 -3 -4) (lemma "subs_bind" ("n" "car(DecP(plc)`1)" "nc" "nc" "theta1" "theta" "X" "car(car(plc`1)`unsolved)`label" "t" "pair(variable(car(car(DecP(plc)`1)`unsolved)`label), variable(car(cdr(car(DecP(plc)`1)`unsolved))`label))" "s" "car(plc`1)`substitution"))
+%|- (spread (split -1) ((then (replace -1) (rewrite "subs_pair" 1) (lemma "subs_var_term" ("sigma" "nc`substitution" "X" "car(car(DecP(plc)`1)`unsolved)`label")) (lemma "subs_var_term"
+%|- ("sigma" "nc`substitution" "X" "car(cdr(car(DecP(plc)`1)`unsolved))`label")) (ground)) (then (hide -1 2) (expand "DecP") (expand "makeAUT") (propax)) (propax))))
+%|- QED
+%|- DecP_nc_value_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- DecP_nc_value_TCC2 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- DecP_nc_value_TCC3 : PROOF
+%|- (subtype-tcc)
+%|- QED
+
+% Synt and Solve uniformly: n is the successor of c
+lat_step : LEMMA
+  FORALL (plc, plcp : (valid_plc?), c, n : (validConfiguration?)) :
+    cons?(c`unsolved) AND n`unsolved = cdr(c`unsolved) AND
+    NOT match_DecF?(car(c`unsolved)) AND NOT match_DecP?(car(c`unsolved)) AND
+    antiunifyAC(plcp)`2 = antiunifyAC(plc)`2 AND
+    (FORALL (nc : (validConfiguration?)) :
+       ancestor?(n, nc) IMPLIES ancestor?(c, nc) AND (gen_conf?(n, nc) IMPLIES gen_conf?(c, nc))) AND
+    complete_AC_lat?(plcp)(n) IMPLIES complete_AC_lat?(plc)(c)
+%|- lat_step : PROOF
+%|- (then (skeep) (label "GO" 3) (label "UN" -2) (label "AE" -3) (label "AN" -4) (label "CL" -5) (expand "complete_AC_lat?") (skolem "GO" ("gamma" "tl" "tr")) (flatten "GO")
+%|- (label "LT" -1) (lemma "lat_restrict" ("c" "c" "n" "n" "gamma" "gamma" "tl" "tl" "tr" "tr")) (assert) (skolem -1 "g") (flatten -1) (label "LG" -1) (label "EG" -2)
+%|- (inst "CL" "g" "tl" "tr") (assert) (skolem "CL" ("nc" "delta")) (flatten "CL") (inst "AN" "nc") (assert) (flatten "AN") (spread (case "lat_witness?(labels(cdr(c`unsolved)), gamma, tl, tr, nc, delta)")
+%|- ((then (label "WI" -1) (lemma "lat_step_core" ("c" "c" "nc" "nc" "gamma" "gamma" "tl" "tl" "tr" "tr" "delta" "delta")) (assert) (skolem -1 "d2") (inst "GO" "nc" "d2")
+%|- (replace "AE") (assert)) (then (hide "GO" "AN" "LT" "AE") (label "WG" 1) (expand "lat_witness?") (skolem "WG" "Z") (flatten "WG") (inst "CL" "Z") (inst "EG" "Z")
+%|- (replace "UN") (assert) (replace "EG") (propax)))))
+%|- QED
+
+% Synt and Solve: the first configuration c is replaced by Synt(c) (Solve(c))
+AC_compl_Synt : LEMMA
+  FORALL (aplc : active_plc) :
+    match_Synt_conf?(car(aplc`1)) AND complete_AC_lat?(next(aplc))(Synt(car(aplc`1))) IMPLIES
+      complete_AC_lat?(aplc)(car(aplc`1))
+%|- AC_compl_Synt : PROOF
+%|- (then (skeep) (label "HS" -1) (label "HC" -2)
+%|-  (lemma "lat_step" ("plc" "aplc" "plcp" "next(aplc)" "c" "car(aplc`1)" "n" "Synt(car(aplc`1))"))
+%|-  (spread (split -1)
+%|-   ((propax)
+%|-    (then (typepred "aplc") (flatten) (assert))
+%|-    (then (hide-all-but 1) (expand "Synt" 1) (assert))
+%|-    (then (expand "match_Synt_conf?") (expand "match_Synt?") (expand "match_Synt?")
+%|-          (expand "match_DecF?") (ground))
+%|-    (then (expand "match_Synt_conf?") (expand "match_Synt?") (expand "match_Synt?")
+%|-          (expand "match_DecP?") (ground))
+%|-    (then (use "antiunifyAC_step" ("aplc" "aplc")) (assert))
+%|-    (then (skolem 1 "nc") (flatten) (use "step_conf_Synt" ("aplc" "aplc")) (assert)
+%|-          (use "step_anc" ("aplc" "aplc" "n" "Synt(car(aplc`1))" "nc" "nc")) (assert))
+%|-    (propax))))
+%|- QED
+
+% SolR / SolNR modulo AC
+AC_compl_Solve : LEMMA
+  FORALL (aplc : active_plc) :
+    match_Sol_conf?(car(aplc`1)) AND complete_AC_lat?(next(aplc))(Solve(car(aplc`1))) IMPLIES
+      complete_AC_lat?(aplc)(car(aplc`1))
+%|- AC_compl_Solve : PROOF
+%|- (then (skeep) (label "HS" -1) (label "HC" -2)
+%|-  (lemma "lat_step" ("plc" "aplc" "plcp" "next(aplc)" "c" "car(aplc`1)" "n" "Solve(car(aplc`1))"))
+%|-  (spread (split -1)
+%|-   ((propax)
+%|-    (then (typepred "aplc") (flatten) (assert))
+%|-    (then (hide-all-but 1) (expand "Solve" 1) (lift-if) (ground))
+%|-    (then (expand "match_Sol_conf?") (expand "match_Sol?") (expand "match_Sol?")
+%|-          (ground))
+%|-    (then (expand "match_Sol_conf?") (expand "match_Sol?") (expand "match_Sol?")
+%|-          (ground))
+%|-    (then (use "antiunifyAC_step" ("aplc" "aplc")) (assert))
+%|-    (then (skolem 1 "nc") (flatten) (use "step_conf_Solve" ("aplc" "aplc")) (assert)
+%|-          (use "step_anc" ("aplc" "aplc" "n" "Solve(car(aplc`1))" "nc" "nc")) (assert))
+%|-    (propax))))
+%|- QED
+
+% the same two steps for the stronger property
+AC_compl_lat_normal : LEMMA
+  FORALL (plc : (valid_plc?)) :
+    cons?(plc`1) AND null?(car(plc`1)`unsolved) IMPLIES
+      complete_AC_lat?(plc)(car(plc`1))
+%|- AC_compl_lat_normal : PROOF
+%|- (then (skeep) (expand "complete_AC_lat?") (skolem 1 ("gamma" "tl" "tr")) (flatten) (inst 1 "car(plc`1)" "tl") (spread (split 1) ((then (use "antiunifyAC_move" ("mplc" "plc"))
+%|- (replace -1) (lemma "antiunifyAC_final_mono") (inst - "move_plc(plc)" "car(plc`1)") (expand "move_plc") (assert) (expand "member" 1) (propax)) (use "ancestor_refl")
+%|- (use "gen_conf_refl") (then (expand "lat_witness?") (skeep) (expand "labels" -1) (assert) (hide-all-but -1) (grind :if-match nil)))))
+%|- QED
+
+lat_DecF_app : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecFfree_conf?(car(plc`1)),
+          gamma : (generalizer_AC_conf?(car(plc`1))), tl, tr : AC_sub) :
+    LET c = car(plc`1), cp = car(DecF(plc)`1),
+        X = car(c`unsolved)`label, Y = car(cp`unsolved)`label IN
+      avoids_var?(gamma, Y) AND app?(subs(gamma)(X)) AND
+      lateral_subs_AC?(c)(gamma)(tl, tr) AND
+      complete_AC_lat?(DecF(plc))(cp) IMPLIES
+        EXISTS (nc : qs_normal_conf, delta : AC_sub) :
+          member(nc, antiunifyAC(plc)`2) AND ancestor?(c, nc) AND gen_conf?(c, nc) AND
+          lat_witness?(labels(c`unsolved), gamma, tl, tr, nc, delta)
+%|- lat_DecF_app : PROOF
+%|- (then (skeep) (beta) (flatten) (label "av" -1) (label "ap" -2) (label "LT" -3) (label "cc" -4) (label "goal" 1) (hide "goal" "cc") (typepred "plc") (typepred "DecF(plc)")
+%|- (lemma "DecF_free_facts" ("c" "car(plc`1)")) (lemma "DecF_free_rhs" ("c" "car(plc`1)")) (lemma "DecF_fresh_label" ("plc" "plc")) (beta) (flatten) (assert) (flatten)
+%|- (lemma "lat_DecF_gen" ("c" "car(plc`1)" "cp" "car(DecF(plc)`1)" "gamma" "gamma" "tl" "tl" "tr" "tr")) (label "GE" -1) (lemma "DecFfree_AC_classification" ("c" "car(plc`1)" "gamma" "gamma"))
+%|- (beta) (assert) (skolem "GE" "gamma2") (flatten "GE") (reveal "goal" "cc") (expand "complete_AC_lat?" "cc") (inst "cc" "gamma2" "tl" "tr") (assert) (skolem "cc"
+%|- ("nc" "delta")) (flatten "cc") (inst "goal" "nc" "delta") (lemma "antiunifyAC_DecF_step" ("plc" "plc")) (lemma "DecF_ancestor" ("plc" "plc" "nc" "nc")) (lemma "DecF_nc_value"
+%|- ("plc" "plc" "nc" "nc")) (beta) (lemma "gen_step_DecF" ("plc" "plc" "nc" "nc")) (lemma "labels_car_cdr" ("laut" "car(plc`1)`unsolved")) (lemma "labels_car_cdr" ("laut" "car(DecF(plc)`1)`unsolved"))
+%|- (lemma "lat_DecF_app_aux" ("gamma" "gamma" "gamma2" "gamma2" "tl" "tl" "tr" "tr" "delta" "delta" "nc" "nc" "X" "car(car(plc`1)`unsolved)`label" "Y" "car(car(DecF(plc)`1)`unsolved)`label" "D" "labels(cdr(car(plc`1)`unsolved))" "f" "f_sym(car(car(plc`1)`unsolved)`lhs)"))
+%|- (ground))
+%|- QED
+
+AC_compl_lat_DecF : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecFfree_conf?(car(plc`1))) :
+    complete_AC_lat?(DecF(plc))(car(DecF(plc)`1)) IMPLIES
+      complete_AC_lat?(plc)(car(plc`1))
+%|- AC_compl_lat_DecF : PROOF
+%|- (then (skeep) (label "cc" -1) (expand "complete_AC_lat?" 1) (skolem 1 ("gamma" "tl" "tr")) (flatten) (label "goal" 1) (hide "goal" "cc") (typepred "plc") (typepred "DecF(plc)")
+%|- (lemma "DecF_free_facts" ("c" "car(plc`1)")) (lemma "DecF_free_rhs" ("c" "car(plc`1)")) (lemma "DecF_fresh_label" ("plc" "plc")) (beta) (flatten) (assert) (flatten)
+%|- (lemma "lat_ren" ("c" "car(plc`1)" "gamma" "gamma" "tl" "tl" "tr" "tr" "V" "singleton(car(car(DecF(plc)`1)`unsolved)`label)")) (label "LR" -1) (assert) (skolem "LR"
+%|- ("g1" "t1" "r1")) (flatten "LR") (lemma "avoids_var_disjoint" ("gamma" "g1" "Y" "car(car(DecF(plc)`1)`unsolved)`label")) (assert) (spread (case "EXISTS (g2 : (generalizer_AC_conf?(car(plc`1))), t2, r2 : AC_sub) : avoids_var?(g2, car(car(DecF(plc)`1)`unsolved)`label) AND app?(subs(g2)(car(car(plc`1)`unsolved)`label)) AND lateral_subs_AC?(car(plc`1))(g2)(t2, r2) AND lat_above?(labels(car(plc`1)`unsolved))(g1, t1, r1)(g2, t2, r2)")
+%|- ((then (skolem -1 ("g2" "t2" "r2")) (flatten) (reveal "goal" "cc") (lemma "lat_DecF_app" ("plc" "plc" "gamma" "g2" "tl" "t2" "tr" "r2")) (label "AC" -1) (beta) (assert)
+%|- (skolem "AC" ("nc" "d2")) (flatten "AC") (spread (case "(EXISTS (d : AC_sub) : lat_witness?(labels(car(plc`1)`unsolved), g1, t1, r1, nc, d)) AND ((EXISTS (d : AC_sub) : lat_witness?(labels(car(plc`1)`unsolved), g1, t1, r1, nc, d)) IMPLIES (EXISTS (d : AC_sub) : lat_witness?(labels(car(plc`1)`unsolved), gamma, tl, tr, nc, d)))")
+%|- ((then (flatten) (assert) (spread (split -2) ((then (skolem -1 "d") (inst "goal" "nc" "d") (assert)) (propax)))) (spread (split 1) ((then (hide "goal" "LR") (expand "lat_above?")
+%|- (inst - "nc" "d2") (assert)) (then (flatten) (skolem -1 "d1") (hide "goal") (expand "lat_above?" "LR") (inst "LR" "nc" "d1") (assert))))))) (spread (case "app?(subs(g1)(car(car(plc`1)`unsolved)`label))")
+%|- ((then (inst 1 "g1" "t1" "r1") (assert) (expand "lat_above?" 1) (skolem 1 ("nc" "d1")) (flatten) (inst 1 "d1")) (then (lemma "DecFfree_AC_classification" ("c" "car(plc`1)" "gamma" "g1"))
+%|- (lemma "lat_DecF_var" ("c" "car(plc`1)" "gamma" "g1" "tl" "t1" "tr" "r1" "Y" "car(car(DecF(plc)`1)`unsolved)`label")) (beta) (assert) (ground)))))))
+%|- QED
+
+% variable case (cf. var_reduce2): gamma(X) = U is instantiated by F(W1, W2)
+lat_var2 : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c)), tl, tr : AC_sub,
+          F : (AC_shape2?), V : finite_set[variable]) :
+    cons?(c`unsolved) AND var?(subs(gamma)(car(c`unsolved)`label)) AND
+    (FORALL (s : Term) :
+       eq_AC(s, car(c`unsolved)`lhs) OR eq_AC(s, car(c`unsolved)`rhs) IMPLIES
+         EXISTS (a1, a2 : Term) : s = F(a1, a2)) AND
+    lateral_subs_AC?(c)(gamma)(tl, tr) IMPLIES
+      EXISTS (gamma1 : (generalizer_AC_conf?(c)), W1, W2 : variable, tl1, tr1 : AC_sub) :
+        subs(gamma1)(car(c`unsolved)`label) = F(variable(W1), variable(W2)) AND
+        (FORALL (Y : variable) : member(Y, V) AND avoids_var?(gamma, Y) IMPLIES
+           avoids_var?(gamma1, Y)) AND
+        lateral_subs_AC?(c)(gamma1)(tl1, tr1) AND
+        lat_above?(labels(c`unsolved))(gamma, tl, tr)(gamma1, tl1, tr1)
+%|- lat_var2 : PROOF
+%|- (then (skeep) (label "cs" -1) (label "vx" -2) (label "sh" -3) (label "LT" -4) (label "goal" 1) (lemma "gen_AC_elim" ("c" "c" "gamma" "gamma")) (flatten) (hide -2)
+%|- (label "ld" -1) (lemma "lateral_AC_values" ("c" "c" "gamma" "gamma" "tl" "tl" "tr" "tr")) (label "tt" -1) (assert) (name "U" "V(subs(gamma)(car(c`unsolved)`label))")
+%|- (label "un" -1) (spread (case "subs(gamma)(car(c`unsolved)`label) = variable(U)") ((then (label "ux" -1) (lemma "member_car_AUT" ("laut" "c`unsolved")) (assert)
+%|- (lemma "AUT_member_AUT_label_in_labels" ("laut" "c`unsolved" "aut" "car(c`unsolved)")) (assert) (spread (case "eq_AC(subs(tl)(U), car(c`unsolved)`lhs) AND eq_AC(subs(tr)(U), car(c`unsolved)`rhs)")
+%|- ((then (flatten) (spread (case "(EXISTS (a1, a2 : Term) : subs(tl)(U) = F(a1, a2)) AND (EXISTS (a1, a2 : Term) : subs(tr)(U) = F(a1, a2))") ((then (hide "sh") (flatten)
+%|- (skolem -1 ("al1" "al2")) (skolem -2 ("ar1" "ar2")) (lemma "fresh_avoid" ("g" "gamma" "tl" "tl" "tr" "tr" "V" "V" "U" "U")) (skolem -1 "W1") (flatten) (lemma "fresh_avoid"
+%|- ("g" "gamma" "tl" "tl" "tr" "tr" "V" "sets[variable].add(W1, V)" "U" "U")) (skolem -1 "W2") (flatten) (spread (case "W1 /= W2 AND NOT member(W2, V)") ((then (flatten)
+%|- (spread (case "avoids_var?(gamma, W1) AND avoids_var?(gamma, W2)") ((then (flatten) (spread (case "NOT member(W1, vars(al2)) AND AC_sub?(cons((W1, al1), cons((W2, al2), tl))) AND subs(cons((W1, al1), cons((W2, al2), tl)))(F(variable(W1), variable(W2))) = subs(tl)(U)")
+%|- ((then (flatten) (spread (case "NOT member(W1, vars(ar2)) AND AC_sub?(cons((W1, ar1), cons((W2, ar2), tr))) AND subs(cons((W1, ar1), cons((W2, ar2), tr)))(F(variable(W1), variable(W2))) = subs(tr)(U)")
+%|- ((then (flatten) (spread (case "AC_term?(F(variable(W1), variable(W2)))") ((spread (case "FORALL (Y : variable) : member(Y, vars(F(variable(W1), variable(W2)))) IMPLIES Y = W1 OR Y = W2")
+%|- ((then (label "vt" -1) (spread (lemma "lat_inst" ("c" "c" "gamma" "gamma" "U" "U" "t" "F(variable(W1), variable(W2))" "tl" "tl" "tr" "tr" "tl1" "cons((W1, al1), cons((W2, al2), tl))" "tr1" "cons((W1, ar1), cons((W2, ar2), tr))"))
+%|- ((spread (split -1) ((then (skolem -1 "g1") (flatten) (label "gv" -1) (inst "goal" "g1" "W1" "W2" "cons((W1, al1), cons((W2, al2), tl))" "cons((W1, ar1), cons((W2, ar2), tr))")
+%|- (spread (split "goal") ((then (inst "gv" "car(c`unsolved)`label") (replace "ux") (lemma "one_bind_value" ("U" "U" "Z" "U" "t" "F(variable(W1), variable(W2))")) (lemma "subs_var_term"
+%|- ("sigma" "one_bind(U, F(variable(W1), variable(W2)))" "X" "U")) (ground)) (then (skolem 1 "Y") (flatten) (label "ay" -2) (expand "avoids_var?" 1) (expand "avoids_var?" "ay")
+%|- (skolem 1 "Z") (flatten) (lemma "gen_AC_elim" ("c" "c" "gamma" "g1")) (flatten) (hide -2) (inst "gv" "Z") (inst "ay" "Z") (inst "vt" "Y") (lemma "one_bind_vars"
+%|- ("U" "U" "Z" "Y" "t" "F(variable(W1), variable(W2))" "s" "subs(gamma)(Z)")) (replace "ld" "gv") (ground)) (propax) (propax)))) (propax) (then (skolem 1 "W") (flatten)
+%|- (inst "vt" "W") (ground)) (then (skolem 1 ("Z" "Z2")) (flatten) (label "mz" -1) (label "mz2" -2) (hide "goal") (spread (case "NOT member(W1, vars(subs(gamma)(Z))) AND NOT member(W2, vars(subs(gamma)(Z)))")
+%|- ((spread (case "NOT member(W1, vars(variable(Z2))) AND NOT member(W2, vars(variable(Z2)))") ((then (lemma "one_bind_extend2" ("tau" "tl" "U" "U" "W1" "W1" "W2" "W2" "a1" "al1" "a2" "al2" "t" "F(variable(W1), variable(W2))" "s" "variable(Z2)"))
+%|- (lemma "one_bind_extend2" ("tau" "tr" "U" "U" "W1" "W1" "W2" "W2" "a1" "ar1" "a2" "ar2" "t" "F(variable(W1), variable(W2))" "s" "variable(Z2)")) (lemma "subs_var_term"
+%|- ("sigma" "tl" "X" "Z2")) (lemma "subs_var_term" ("sigma" "tr" "X" "Z2")) (lemma "subs_var_term" ("sigma" "one_bind(U, F(variable(W1), variable(W2)))" "X" "Z2"))
+%|- (replace -1) (replace -2) (replace -3) (ground)) (then (label "g0" 1) (flatten -1) (expand "vars" "g0") (expand "singleton" "g0") (expand "member" "g0") (ground))))
+%|- (then (replace "ld" "mz") (spread (case "(FORALL (Z : variable) : member(Z, dom(gamma)) IMPLIES NOT member(W1, vars(subs(gamma)(Z)))) AND (FORALL (Z : variable) : member(Z, dom(gamma)) IMPLIES NOT member(W2, vars(subs(gamma)(Z))))")
+%|- ((then (flatten) (inst -1 "Z") (inst -2 "Z") (ground)) (then (expand "avoids_var?") (ground)))))))))) (propax) (propax) (propax)))) (then (typepred "F") (expand "AC_shape2?" -1)
+%|- (flatten) (inst -2 "variable(W1)" "variable(W2)") (replace -2 1) (hide-all-but 1) (grind :if-match nil)))) (then (typepred "F") (expand "AC_shape2?" -1) (flatten)
+%|- (inst -3 "variable(W1)" "variable(W2)"))))) (then (lemma "shape2_extend" ("tau" "tr" "F" "F" "U" "U" "W1" "W1" "W2" "W2" "a1" "ar1" "a2" "ar2")) (ground))))) (then
+%|- (lemma "shape2_extend" ("tau" "tl" "F" "F" "U" "U" "W1" "W1" "W2" "W2" "a1" "al1" "a2" "al2")) (ground))))) (ground)))) (then (hide "goal") (expand "add") (expand "member")
+%|- (ground))))) (spread (split 1) ((then (lemma "subs_AC_closed" ("sigma" "tl" "t" "variable(U)")) (lemma "subs_var_term" ("sigma" "tl" "X" "U")) (inst "sh" "subs(tl)(U)") (ground)) (then (lemma "subs_AC_closed" ("sigma" "tr" "t" "variable(U)")) (lemma "subs_var_term" ("sigma" "tr" "X" "U")) (inst "sh" "subs(tr)(U)") (ground))))))) (then (lemma "subs_var_term" ("sigma" "tl" "X" "U"))
+%|- (lemma "subs_var_term" ("sigma" "tr" "X" "U")) (inst "tt" "car(c`unsolved)") (replace "ux" "tt") (ground)) (then (lemma "subs_var_term" ("sigma" "tl" "X" "U")) (lemma "subs_var_term"
+%|- ("sigma" "tr" "X" "U")) (inst "tt" "car(c`unsolved)") (replace "ux" "tt") (ground)) (then (lemma "subs_var_term" ("sigma" "tl" "X" "U")) (lemma "subs_var_term" ("sigma" "tr" "X" "U"))
+%|- (inst "tt" "car(c`unsolved)") (replace "ux" "tt") (ground))))) (then (hide-all-but ("vx" "un" 1)) (replace "un" :dir rl) (lemma "first_order_term_variable_eta")
+%|- (inst?) (assert)))))
+%|- QED
+
+% the successor generalizer of gen2_aux has the same lateral substitutions
+lat_gen2 : LEMMA
+  FORALL (c, cp : (validConfiguration?), gamma : nice_AC_sub, tl, tr : AC_sub, A1, A2 : Term) :
+    cons?(c`unsolved) AND cons?(cp`unsolved) AND cons?(cdr(cp`unsolved)) AND
+    labels(c`unsolved) = dom(gamma) AND
+    (FORALL (aut : AUT) : member(aut, cdr(c`unsolved)) IMPLIES
+       eq_AC(subs(tl)(subs(gamma)(aut`label)), aut`lhs) AND
+       eq_AC(subs(tr)(subs(gamma)(aut`label)), aut`rhs)) AND
+    NOT member(car(cp`unsolved)`label, vars(c)) AND
+    NOT member(car(cdr(cp`unsolved))`label, vars(c)) AND
+    car(cp`unsolved)`label /= car(cdr(cp`unsolved))`label AND
+    cdr(cdr(cp`unsolved)) = cdr(c`unsolved) AND
+    avoids_var?(gamma, car(cp`unsolved)`label) AND
+    avoids_var?(gamma, car(cdr(cp`unsolved))`label) AND
+    subset?(vars(A1), vars(subs(gamma)(car(c`unsolved)`label))) AND
+    subset?(vars(A2), vars(subs(gamma)(car(c`unsolved)`label))) AND
+    eq_AC(subs(tl)(A1), car(cp`unsolved)`lhs) AND
+    eq_AC(subs(tr)(A1), car(cp`unsolved)`rhs) AND
+    eq_AC(subs(tl)(A2), car(cdr(cp`unsolved))`lhs) AND
+    eq_AC(subs(tr)(A2), car(cdr(cp`unsolved))`rhs) IMPLIES
+      EXISTS (gamma2 : (generalizer_AC_conf?(cp))) :
+        subs(gamma2)(car(cp`unsolved)`label) = A1 AND
+        subs(gamma2)(car(cdr(cp`unsolved))`label) = A2 AND
+        (FORALL (Z : variable) : member(Z, labels(cdr(c`unsolved))) IMPLIES
+           subs(gamma2)(Z) = subs(gamma)(Z)) AND
+        lateral_subs_AC?(cp)(gamma2)(tl, tr)
+%|- lat_gen2 : PROOF
+%|- (then (skeep) (label "lat" -5) (label "hd" -6) (label "goal" 4) (lemma "gen2_aux" ("c" "c" "cp" "cp" "gamma" "gamma" "tl" "tl" "tr" "tr" "A1" "A1" "A2" "A2")) (label "GA" -1)
+%|- (assert) (spread (split "GA") ((then (skolem -1 "g") (flatten -1) (label "gy1" -1) (label "gy2" -2) (label "gz" -3) (spread (case "lateral_subs_AC?(cp)(g)(tl, tr)")
+%|- ((then (inst "goal" "g") (assert)) (then (hide "goal") (lemma "lateral_AC_values" ("c" "cp" "gamma" "g" "tl" "tl" "tr" "tr")) (replace -1 1) (hide -1) (skolem 1 "e")
+%|- (flatten) (lemma "member_car_cdr" ("laut" "cp`unsolved" "aut" "e")) (lemma "member_car_cdr" ("laut" "cdr(cp`unsolved)" "aut" "e")) (replace "hd") (lemma "AUT_member_AUT_label_in_labels"
+%|- ("laut" "cdr(c`unsolved)" "aut" "e")) (inst "gz" "e`label") (inst "lat" "e") (spread (case "e = car(cp`unsolved)") ((then (replace -1 :hide? t) (replace "gy1") (ground))
+%|- (spread (case "e = car(cdr(cp`unsolved))") ((then (replace -1 :hide? t) (replace "gy2") (ground)) (spread (split "gz") ((then (replace -1) (ground)) (ground)))))))))))
+%|- (propax))))
+%|- QED
+
+% DecP, variable case
+lat_DecP_var : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c)), tl, tr : AC_sub,
+          Y1, Y2 : variable) :
+    cons?(c`unsolved) AND pair?(car(c`unsolved)`lhs) AND pair?(car(c`unsolved)`rhs) AND
+    avoids_var?(gamma, Y1) AND avoids_var?(gamma, Y2) AND
+    var?(subs(gamma)(car(c`unsolved)`label)) AND
+    lateral_subs_AC?(c)(gamma)(tl, tr) IMPLIES
+      EXISTS (gamma1 : (generalizer_AC_conf?(c)), tl1, tr1 : AC_sub) :
+        avoids_var?(gamma1, Y1) AND avoids_var?(gamma1, Y2) AND
+        pair?(subs(gamma1)(car(c`unsolved)`label)) AND
+        lateral_subs_AC?(c)(gamma1)(tl1, tr1) AND
+        lat_above?(labels(c`unsolved))(gamma, tl, tr)(gamma1, tl1, tr1)
+%|- lat_DecP_var : PROOF
+%|- (then (skeep) (label "goal" 1) (spread (case "FORALL (s : Term) : eq_AC(s, car(c`unsolved)`lhs) OR eq_AC(s, car(c`unsolved)`rhs) IMPLIES EXISTS (a1, a2 : Term) : s = pair(a1, a2)")
+%|- ((spread (lemma "lat_var2" ("c" "c" "gamma" "gamma" "tl" "tl" "tr" "tr" "F" "LAMBDA (s1, s2 : first_order_term) : pair(s1, s2)" "V" "sets[variable].add(Y1, singleton[variable](Y2))"))
+%|- ((spread (split -1) ((then (skolem -1 ("g1" "W1" "W2" "t1" "r1")) (flatten -1) (label "gx" -1) (label "gy" -2) (inst-cp "gy" "Y1") (inst "gy" "Y2") (inst "goal" "g1" "t1" "r1")
+%|- (expand "add") (expand "singleton") (expand "member") (replace "gx") (ground)) (propax) (propax) (then (beta) (propax)) (propax))) (then (lemma "AC_shape2_pair")
+%|- (propax)))) (then (hide "goal") (skolem 1 "s") (flatten) (lemma "eq_AC_same_kind" ("s" "s" "t" "car(c`unsolved)`lhs")) (lemma "eq_AC_same_kind" ("s" "s" "t" "car(c`unsolved)`rhs"))
+%|- (spread (case "pair?(s)") ((spread (lemma "first_order_term_pair_eta" ("pair?_var" "s")) ((then (lemma "AC_term_unfold" ("t" "s")) (typepred "s") (assert) (flatten)
+%|- (inst 1 "term1(s)" "term2(s)") (assert)) (propax))) (ground)))))))
+%|- QED
+
+% DecP, pair case: the successor generalizer
+lat_DecP_gen : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecP_conf?(car(plc`1)),
+          gamma : (generalizer_AC_conf?(car(plc`1))), tl, tr : AC_sub) :
+    LET c = car(plc`1), cp = car(DecP(plc)`1),
+        X = car(c`unsolved)`label, Y1 = car(cp`unsolved)`label,
+        Y2 = car(cdr(cp`unsolved))`label IN
+      avoids_var?(gamma, Y1) AND avoids_var?(gamma, Y2) AND pair?(subs(gamma)(X)) AND
+      lateral_subs_AC?(c)(gamma)(tl, tr) IMPLIES
+        EXISTS (gamma2 : (generalizer_AC_conf?(cp))) :
+          subs(gamma2)(Y1) = term1(subs(gamma)(X)) AND
+          subs(gamma2)(Y2) = term2(subs(gamma)(X)) AND
+          (FORALL (Z : variable) : member(Z, labels(cdr(c`unsolved))) IMPLIES
+             subs(gamma2)(Z) = subs(gamma)(Z)) AND
+          lateral_subs_AC?(cp)(gamma2)(tl, tr)
+%|- lat_DecP_gen : PROOF
+%|- (then (skeep) (beta) (flatten) (label "pp" -3) (label "LT" -4) (label "goal" 1) (typepred "plc") (lemma "DecP_facts" ("c" "car(plc`1)")) (lemma "DecP_fresh_label"
+%|- ("plc" "plc")) (beta) (assert) (flatten) (lemma "gen_AC_elim" ("c" "car(plc`1)" "gamma" "gamma")) (flatten) (hide -2) (label "ld" -1) (lemma "lateral_AC_values"
+%|- ("c" "car(plc`1)" "gamma" "gamma" "tl" "tl" "tr" "tr")) (label "tt" -1) (assert) (spread (case "AC_term?(subs(gamma)(car(car(plc`1)`unsolved)`label)) AND AC_term?(term1(subs(gamma)(car(car(plc`1)`unsolved)`label))) AND AC_term?(term2(subs(gamma)(car(car(plc`1)`unsolved)`label)))")
+%|- ((then (flatten) (inst-cp "tt" "car(car(plc`1)`unsolved)") (lemma "member_car_AUT" ("laut" "car(plc`1)`unsolved")) (spread (lemma "DecP_head_aut" ("tau" "tl" "u" "subs(gamma)(car(car(plc`1)`unsolved)`label)" "t" "car(car(plc`1)`unsolved)`lhs"))
+%|- ((then (lemma "DecP_head_aut" ("tau" "tr" "u" "subs(gamma)(car(car(plc`1)`unsolved)`label)" "t" "car(car(plc`1)`unsolved)`rhs")) (assert) (flatten) (spread (case "subset?(vars(term1(subs(gamma)(car(car(plc`1)`unsolved)`label))), vars(subs(gamma)(car(car(plc`1)`unsolved)`label))) AND subset?(vars(term2(subs(gamma)(car(car(plc`1)`unsolved)`label))), vars(subs(gamma)(car(car(plc`1)`unsolved)`label)))")
+%|- ((then (flatten) (lemma "lat_gen2" ("c" "car(plc`1)" "cp" "car(DecP(plc)`1)" "gamma" "gamma" "tl" "tl" "tr" "tr" "A1" "term1(subs(gamma)(car(car(plc`1)`unsolved)`label))" "A2" "term2(subs(gamma)(car(car(plc`1)`unsolved)`label))"))
+%|- (spread (split -1) ((propax) (propax) (ground) (ground) (propax) (then (skolem 1 "e") (flatten) (inst "tt" "e") (lemma "member_cdr_AUT" ("laut" "car(plc`1)`unsolved" "aut" "e"))
+%|- (ground)) (propax) (propax) (ground) (ground) (propax) (propax) (propax) (propax) (ground) (ground) (ground) (ground)))) (then (lemma "vars_pair_term" ("u" "subs(gamma)(car(car(plc`1)`unsolved)`label)"))
+%|- (assert) (replace -1 1) (hide-all-but 1) (expand "subset?") (expand "union") (expand "member") (spread (ground) ((skosimp*) (skosimp*))))))) (propax)))) (then (hide "goal")
+%|- (lemma "AC_term_unfold" ("t" "subs(gamma)(car(car(plc`1)`unsolved)`label)")) (lemma "subs_AC_var" ("sigma" "gamma" "X" "car(car(plc`1)`unsolved)`label")) (ground)))))
+%|- QED
+
+% DecP, pair case
+lat_DecP_pair : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecP_conf?(car(plc`1)),
+          gamma : (generalizer_AC_conf?(car(plc`1))), tl, tr : AC_sub) :
+    LET c = car(plc`1), cp = car(DecP(plc)`1),
+        X = car(c`unsolved)`label, Y1 = car(cp`unsolved)`label,
+        Y2 = car(cdr(cp`unsolved))`label IN
+      NOT match_DecFC_conf?(c) AND NOT match_DecF_conf?(c) AND
+      avoids_var?(gamma, Y1) AND avoids_var?(gamma, Y2) AND pair?(subs(gamma)(X)) AND
+      lateral_subs_AC?(c)(gamma)(tl, tr) AND
+      complete_AC_lat?(DecP(plc))(cp) IMPLIES
+        EXISTS (nc : qs_normal_conf, delta : AC_sub) :
+          member(nc, antiunifyAC(plc)`2) AND ancestor?(c, nc) AND gen_conf?(c, nc) AND
+          lat_witness?(labels(c`unsolved), gamma, tl, tr, nc, delta)
+%|- lat_DecP_pair : PROOF
+%|- (then (skeep) (beta) (flatten) (label "pp" -3) (label "LT" -4) (label "cc" -5) (label "goal" 3) (hide "goal") (lemma "lat_DecP_gen" ("plc" "plc" "gamma" "gamma" "tl" "tl" "tr" "tr"))
+%|- (beta) (assert) (skolem -1 "gamma2") (flatten -1) (label "gy1" -1) (label "gy2" -2) (label "gz" -3) (label "L2" -4) (expand "complete_AC_lat?" "cc") (inst "cc" "gamma2" "tl" "tr")
+%|- (assert) (skolem "cc" ("nc" "delta")) (flatten "cc") (reveal "goal") (inst "goal" "nc" "delta") (lemma "antiunifyAC_DecP_step" ("plc" "plc")) (lemma "DecP_ancestor"
+%|- ("plc" "plc" "nc" "nc")) (lemma "gen_step_DecP" ("plc" "plc" "nc" "nc")) (typepred "plc") (lemma "DecP_facts" ("c" "car(plc`1)")) (lemma "DecP_fresh_label" ("plc" "plc"))
+%|- (beta) (assert) (flatten) (lemma "DecP_nc_value" ("plc" "plc" "nc" "nc")) (label "ns" -1) (beta) (assert) (lemma "labels_car_cdr" ("laut" "car(plc`1)`unsolved"))
+%|- (lemma "labels_car_cdr" ("laut" "car(DecP(plc)`1)`unsolved")) (lemma "labels_car_cdr" ("laut" "cdr(car(DecP(plc)`1)`unsolved)")) (assert) (lemma "lat_dec2" ("gamma" "gamma" "gamma2" "gamma2" "tl" "tl" "tr" "tr" "delta" "delta" "nc" "nc" "X" "car(car(plc`1)`unsolved)`label" "Y1" "car(car(DecP(plc)`1)`unsolved)`label" "Y2" "car(cdr(car(DecP(plc)`1)`unsolved))`label" "D" "labels(cdr(car(plc`1)`unsolved))"))
+%|- (spread (split -1) ((ground) (then (hide "goal") (skolem 1 "W") (flatten) (lemma "vars_pair_term" ("u" "subs(gamma)(car(car(plc`1)`unsolved)`label)")) (assert) (replace "gy1")
+%|- (replace "gy2") (replace -1) (expand "union") (expand "member") (ground)) (then (hide "goal") (flatten) (replace "gy1") (replace "gy2") (lemma "subs_pair" ("sigma" "delta" "t" "term1(subs(gamma)(car(car(plc`1)`unsolved)`label))" "s" "term2(subs(gamma)(car(car(plc`1)`unsolved)`label))"))
+%|- (label "sp" -1) (lemma "first_order_term_pair_eta" ("pair?_var" "subs(gamma)(car(car(plc`1)`unsolved)`label)")) (replace -1 "sp") (lemma "eq_AC_compatible_pair"
+%|- ("s1" "subs(nc`substitution)(car(car(DecP(plc)`1)`unsolved)`label)" "t1" "subs(delta)(term1(subs(gamma)(car(car(plc`1)`unsolved)`label)))" "s2" "subs(nc`substitution)(car(cdr(car(DecP(plc)`1)`unsolved))`label)" "t2" "subs(delta)(term2(subs(gamma)(car(car(plc`1)`unsolved)`label)))"))
+%|- (replace "ns") (replace "sp") (ground)) (propax) (ground))))
+%|- QED
+
+AC_compl_lat_DecP : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecP_conf?(car(plc`1))) :
+    NOT match_DecFC_conf?(car(plc`1)) AND NOT match_DecF_conf?(car(plc`1)) AND
+    complete_AC_lat?(DecP(plc))(car(DecP(plc)`1)) IMPLIES
+      complete_AC_lat?(plc)(car(plc`1))
+%|- AC_compl_lat_DecP : PROOF
+%|- (then (skeep) (label "cc" -1) (label "n1" 1) (label "n2" 2) (label "goal" 3) (expand "complete_AC_lat?" "goal") (skolem "goal" ("gamma" "tl" "tr")) (flatten) (hide 3 "cc")
+%|- (typepred "plc") (lemma "DecP_facts" ("c" "car(plc`1)")) (lemma "DecP_fresh_label" ("plc" "plc")) (beta) (assert) (flatten) (lemma "lat_ren" ("c" "car(plc`1)" "gamma" "gamma" "tl" "tl" "tr" "tr" "V" "sets[variable].add(car(car(DecP(plc)`1)`unsolved)`label, singleton[variable](car(cdr(car(DecP(plc)`1)`unsolved))`label))"))
+%|- (label "LR" -1) (assert) (skolem "LR" ("g1" "t1" "r1")) (flatten "LR") (label "dj" -1) (spread (case "avoids_var?(g1, car(car(DecP(plc)`1)`unsolved)`label) AND avoids_var?(g1, car(cdr(car(DecP(plc)`1)`unsolved))`label)")
+%|- ((then (flatten) (spread (case "EXISTS (g2 : (generalizer_AC_conf?(car(plc`1))), t2, r2 : AC_sub) : avoids_var?(g2, car(car(DecP(plc)`1)`unsolved)`label) AND avoids_var?(g2, car(cdr(car(DecP(plc)`1)`unsolved))`label) AND pair?(subs(g2)(car(car(plc`1)`unsolved)`label)) AND lateral_subs_AC?(car(plc`1))(g2)(t2, r2) AND lat_above?(labels(car(plc`1)`unsolved))(g1, t1, r1)(g2, t2, r2)")
+%|- ((then (skolem -1 ("g2" "t2" "r2")) (flatten) (reveal "goal" "cc") (lemma "lat_DecP_pair" ("plc" "plc" "gamma" "g2" "tl" "t2" "tr" "r2")) (label "AC" -1) (beta)
+%|- (assert) (skolem "AC" ("nc" "d2")) (flatten "AC") (spread (case "(EXISTS (d : AC_sub) : lat_witness?(labels(car(plc`1)`unsolved), g1, t1, r1, nc, d))") ((then (skolem -1 "d1")
+%|- (expand "lat_above?" "LR") (inst "LR" "nc" "d1") (assert) (skolem "LR" "d") (inst "goal" "nc" "d") (assert)) (then (hide "goal" "LR") (expand "lat_above?") (inst - "nc" "d2")
+%|- (assert))))) (spread (case "pair?(subs(g1)(car(car(plc`1)`unsolved)`label))") ((then (inst 1 "g1" "t1" "r1") (assert) (expand "lat_above?" 1) (skolem 1 ("nc" "d1"))
+%|- (flatten) (inst 1 "d1")) (then (lemma "DecP_AC_classification" ("c" "car(plc`1)" "gamma" "g1")) (lemma "lat_DecP_var" ("c" "car(plc`1)" "gamma" "g1" "tl" "t1" "tr" "r1" "Y1" "car(car(DecP(plc)`1)`unsolved)`label" "Y2" "car(cdr(car(DecP(plc)`1)`unsolved))`label"))
+%|- (beta) (assert) (ground))))))) (spread (split 1) ((then (lemma "avoids_var_disjoint" ("gamma" "g1" "Y" "car(car(DecP(plc)`1)`unsolved)`label")) (spread (split -1)
+%|- ((propax) (then (hide-all-but ("dj" 1)) (expand "disjoint?") (expand "intersection") (expand "empty?") (expand "add") (expand "singleton") (expand "member") (skosimp*)
+%|- (inst "dj" "x!1") (ground))))) (then (lemma "avoids_var_disjoint" ("gamma" "g1" "Y" "car(cdr(car(DecP(plc)`1)`unsolved))`label")) (spread (split -1) ((propax) (then
+%|- (hide-all-but ("dj" 1)) (expand "disjoint?") (expand "intersection") (expand "empty?") (expand "add") (expand "singleton") (expand "member") (skosimp*) (inst "dj" "x!1")
+%|- (ground))))))))))
+%|- QED
+
+% the labels of both successors
+DecFC_labels(plc : (valid_plc?) | cons?(plc`1) AND match_DecFC_conf?(car(plc`1))) :
+  finite_set[variable] =
+  union(labels(car(DecFC(plc)`1)`unsolved), labels(car(cdr(DecFC(plc)`1))`unsolved))
+%|- DecFC_labels_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+
+% variable case
+lat_DecFC_var : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c)), tl, tr : AC_sub,
+          V : finite_set[variable]) :
+    match_DecFC_conf?(c) AND cons?(c`unsolved) AND
+    var?(subs(gamma)(car(c`unsolved)`label)) AND
+    lateral_subs_AC?(c)(gamma)(tl, tr) IMPLIES
+      EXISTS (gamma1 : (generalizer_AC_conf?(c)), tl1, tr1 : AC_sub) :
+        app?(subs(gamma1)(car(c`unsolved)`label)) AND
+        (FORALL (Y : variable) : member(Y, V) AND avoids_var?(gamma, Y) IMPLIES
+           avoids_var?(gamma1, Y)) AND
+        lateral_subs_AC?(c)(gamma1)(tl1, tr1) AND
+        lat_above?(labels(c`unsolved))(gamma, tl, tr)(gamma1, tl1, tr1)
+%|- lat_DecFC_var : PROOF
+%|- (then (skeep) (label "goal" 1) (lemma "DecFC_facts" ("c" "c")) (assert) (flatten) (spread (case "FORALL (s : Term) : eq_AC(s, car(c`unsolved)`lhs) OR eq_AC(s, car(c`unsolved)`rhs) IMPLIES EXISTS (a1, a2 : Term) : s = app(f_sym(car(c`unsolved)`lhs), pair(a1, a2))")
+%|- ((then (lemma "AC_shape2_app" ("f" "f_sym(car(c`unsolved)`lhs)")) (spread (lemma "lat_var2" ("c" "c" "gamma" "gamma" "tl" "tl" "tr" "tr" "F" "LAMBDA (s1, s2 : first_order_term) : app(f_sym(car(c`unsolved)`lhs), pair(s1, s2))" "V" "V"))
+%|- ((spread (split -1) ((then (skolem -1 ("g1" "W1" "W2" "t1" "r1")) (flatten -1) (inst "goal" "g1" "t1" "r1") (replace -1 "goal") (ground)) (propax) (propax) (then
+%|- (beta) (propax)) (propax))) (propax)))) (then (hide "goal") (skolem 1 "s") (flatten)
+%|-  (spread (split -1)
+%|-   ((then (lemma "bin_eq_shape" ("s" "s" "t" "car(c`unsolved)`lhs")) (expand "bin_symbol?" -1) (assert)
+%|-          (skolem -1 ("a1" "a2")) (inst 1 "a1" "a2") (assert))
+%|-    (then (lemma "bin_eq_shape" ("s" "s" "t" "car(c`unsolved)`rhs")) (expand "bin_symbol?" -1) (assert)
+%|-          (skolem -1 ("a1" "a2")) (inst 1 "a1" "a2") (assert))))))))
+%|- QED
+
+% application case: the selected successor cp and its generalizer, with the
+% same lateral substitutions
+lat_DecFC_gen : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecFC_conf?(car(plc`1)),
+          gamma : (generalizer_AC_conf?(car(plc`1))), tl, tr : AC_sub,
+          f : f_symbol, u1, u2 : Term) :
+    C_symbol(f) AND
+    subs(gamma)(car(car(plc`1)`unsolved)`label) = app(f, pair(u1, u2)) AND
+    (FORALL (Y : variable) : member(Y, DecFC_labels(plc)) IMPLIES avoids_var?(gamma, Y)) AND
+    lateral_subs_AC?(car(plc`1))(gamma)(tl, tr) IMPLIES
+      EXISTS (cp : (validConfiguration?), gamma2 : nice_AC_sub) :
+        (cp = car(DecFC(plc)`1) OR cp = car(cdr(DecFC(plc)`1))) AND
+        cons?(cp`unsolved) AND cons?(cdr(cp`unsolved)) AND
+        cdr(cdr(cp`unsolved)) = cdr(car(plc`1)`unsolved) AND
+        generalizer_AC_conf?(cp)(gamma2) AND
+        ((subs(gamma2)(car(cp`unsolved)`label) = u1 AND
+          subs(gamma2)(car(cdr(cp`unsolved))`label) = u2) OR
+         (subs(gamma2)(car(cp`unsolved)`label) = u2 AND
+          subs(gamma2)(car(cdr(cp`unsolved))`label) = u1)) AND
+        (FORALL (Z : variable) : member(Z, labels(cdr(car(plc`1)`unsolved))) IMPLIES
+           subs(gamma2)(Z) = subs(gamma)(Z)) AND
+        lateral_subs_AC?(cp)(gamma2)(tl, tr)
+%|- lat_DecFC_gen : PROOF
+%|- (then (skeep) (label "cf" -1) (label "gx" -2) (label "av" -3) (label "LT" -4) (label "goal" 1) (typepred "plc") (lemma "DecFC_facts" ("c" "car(plc`1)")) (lemma "DecFC_fresh_label_x"
+%|- ("plc" "plc")) (lemma "DecFC_fresh_label_d" ("plc" "plc")) (beta) (assert) (flatten) (lemma "gen_AC_elim" ("c" "car(plc`1)" "gamma" "gamma")) (flatten) (hide -2)
+%|- (label "ld" -1) (lemma "lateral_AC_values" ("c" "car(plc`1)" "gamma" "gamma" "tl" "tl" "tr" "tr")) (label "tt" -1) (assert) (spread (case "avoids_var?(gamma, car(car(DecFC(plc)`1)`unsolved)`label) AND avoids_var?(gamma, car(cdr(car(DecFC(plc)`1)`unsolved))`label) AND avoids_var?(gamma, car(car(cdr(DecFC(plc)`1))`unsolved)`label) AND avoids_var?(gamma, car(cdr(car(cdr(DecFC(plc)`1))`unsolved))`label)")
+%|- ((then (flatten) (hide "av") (spread (case "AC_term?(subs(gamma)(car(car(plc`1)`unsolved)`label)) AND subset?(vars(u1), vars(subs(gamma)(car(car(plc`1)`unsolved)`label))) AND subset?(vars(u2), vars(subs(gamma)(car(car(plc`1)`unsolved)`label)))")
+%|- ((then (flatten) (inst-cp "tt" "car(car(plc`1)`unsolved)") (lemma "member_car_AUT" ("laut" "car(plc`1)`unsolved")) (assert) (lemma "DecFC_head_aut" ("tau" "tl" "u" "subs(gamma)(car(car(plc`1)`unsolved)`label)" "t" "car(car(plc`1)`unsolved)`lhs"))
+%|- (label "HL" -1) (lemma "DecFC_head_aut" ("tau" "tr" "u" "subs(gamma)(car(car(plc`1)`unsolved)`label)" "t" "car(car(plc`1)`unsolved)`rhs")) (label "HR" -1) (label "avs"
+%|- (-7 -8 -9 -10)) (label "eqd" (-14 -15 -16 -17 -18 -19 -20)) (label "eqx" (-21 -22 -23 -24)) (label "fr" (1 2 3 4 5 6)) (hide "avs" "eqd" "eqx" "fr" "goal" "LT" "ld" -11)
+%|- (lemma "DecFC_notA" ("plc" "plc")) (replace "gx" "HL") (replace "gx" "HR") (replace "gx" "tt") (assert) (flatten) (assert) (spread (split "HL") ((spread (split "HR") ((then (reveal "avs" "eqd" "fr" "goal" "ld" "tt")
+%|- (lemma "lat_gen2" ("c" "car(plc`1)" "cp" "car(cdr(DecFC(plc)`1))" "gamma" "gamma" "tl" "tl" "tr" "tr" "A1" "u1" "A2" "u2")) (spread (split -1) ((then (skolem -1 "g")
+%|- (flatten -1) (hide "tt" "HL" "HR" "avs" "fr" "ld" "gx") (typepred "g") (inst "goal" "car(cdr(DecFC(plc)`1))" "g") (ground)) (propax) (propax) (propax) (propax) (then
+%|- (hide "goal") (skolem 1 "e") (flatten) (inst "tt" "e") (lemma "member_cdr_AUT" ("laut" "car(plc`1)`unsolved" "aut" "e")) (ground)) (propax) (propax) (ground) (propax)
+%|- (propax) (propax) (propax) (propax) (ground) (ground) (ground) (ground)))) (then (reveal "avs" "eqx" "fr" "goal" "ld" "tt") (lemma "lat_gen2" ("c" "car(plc`1)" "cp" "car(DecFC(plc)`1)" "gamma" "gamma" "tl" "tl" "tr" "tr" "A1" "u1" "A2" "u2"))
+%|- (spread (split -1) ((then (skolem -1 "g") (flatten -1) (hide "tt" "HL" "HR" "avs" "fr" "ld" "gx") (typepred "g") (inst "goal" "car(DecFC(plc)`1)" "g") (ground))
+%|- (propax) (ground) (ground) (propax) (then (hide "goal") (skolem 1 "e") (flatten) (inst "tt" "e") (lemma "member_cdr_AUT" ("laut" "car(plc`1)`unsolved" "aut" "e"))
+%|- (ground)) (propax) (propax) (ground) (ground) (propax) (propax) (propax) (propax) (ground) (ground) (ground) (ground)))))) (spread (split "HR") ((then (reveal "avs" "eqx" "fr" "goal" "ld" "tt")
+%|- (lemma "lat_gen2" ("c" "car(plc`1)" "cp" "car(DecFC(plc)`1)" "gamma" "gamma" "tl" "tl" "tr" "tr" "A1" "u2" "A2" "u1")) (spread (split -1) ((then (skolem -1 "g")
+%|- (flatten -1) (hide "tt" "HL" "HR" "avs" "fr" "ld" "gx") (typepred "g") (inst "goal" "car(DecFC(plc)`1)" "g") (ground)) (propax) (ground) (ground) (propax) (then
+%|- (hide "goal") (skolem 1 "e") (flatten) (inst "tt" "e") (lemma "member_cdr_AUT" ("laut" "car(plc`1)`unsolved" "aut" "e")) (ground)) (propax) (propax) (ground) (ground)
+%|- (propax) (propax) (propax) (propax) (ground) (ground) (ground) (ground)))) (then (reveal "avs" "eqd" "fr" "goal" "ld" "tt") (lemma "lat_gen2" ("c" "car(plc`1)" "cp" "car(cdr(DecFC(plc)`1))" "gamma" "gamma" "tl" "tl" "tr" "tr" "A1" "u2" "A2" "u1"))
+%|- (spread (split -1) ((then (skolem -1 "g") (flatten -1) (hide "tt" "HL" "HR" "avs" "fr" "ld" "gx") (typepred "g") (inst "goal" "car(cdr(DecFC(plc)`1))" "g") (ground))
+%|- (propax) (propax) (propax) (propax) (then (hide "goal") (skolem 1 "e") (flatten) (inst "tt" "e") (lemma "member_cdr_AUT" ("laut" "car(plc`1)`unsolved" "aut" "e"))
+%|- (ground)) (propax) (propax) (ground) (propax) (propax) (propax) (propax) (propax) (ground) (ground) (ground) (ground))))))))) (then (hide-all-but (1 "gx")) (lemma "subs_AC_var"
+%|- ("sigma" "gamma" "X" "car(car(plc`1)`unsolved)`label")) (label "ct" -1) (lemma "AC_shape2_app" ("f" "f")) (expand "AC_shape2?" -1) (flatten -1) (inst -2 "u1" "u2")
+%|- (hide -1 -3) (label "vv" -1) (replace "gx" "ct") (replace "gx" 1) (replace "vv" 1) (expand "subset?") (expand "union") (expand "member") (spread (ground) ((skosimp*)
+%|- (skosimp*))))))) (then (hide "goal" "tt" "ld" "LT") (label "g" 1) (lemma "DecFC_fresh_label_x" ("plc" "plc")) (beta -1) (assert -1) (flatten -1) (spread (split "g")
+%|- ((then (inst "av" "car(car(DecFC(plc)`1)`unsolved)`label") (expand "DecFC_labels" "av") (lemma "labels_car_cdr" ("laut" "car(DecFC(plc)`1)`unsolved")) (label "l1" -1)
+%|- (assert "l1") (replace "l1" "av") (hide "l1") (expand "union" "av") (expand "add" "av") (expand "member" "av") (propax)) (then (inst "av" "car(cdr(car(DecFC(plc)`1)`unsolved))`label")
+%|- (expand "DecFC_labels" "av") (lemma "labels_car_cdr" ("laut" "car(DecFC(plc)`1)`unsolved")) (label "l1" -1) (lemma "labels_car_cdr" ("laut" "cdr(car(DecFC(plc)`1)`unsolved)"))
+%|- (label "l2" -1) (assert "l1") (assert "l2") (replace "l1" "av") (replace "l2" "av") (hide "l1") (hide "l2") (expand "union" "av") (expand "add" "av") (expand "member" "av")
+%|- (propax)) (then (inst "av" "car(car(cdr(DecFC(plc)`1))`unsolved)`label") (expand "DecFC_labels" "av") (lemma "labels_car_cdr" ("laut" "car(cdr(DecFC(plc)`1))`unsolved"))
+%|- (label "l1" -1) (assert "l1") (replace "l1" "av") (hide "l1") (expand "union" "av") (expand "add" "av") (expand "member" "av") (propax)) (then (inst "av" "car(cdr(car(cdr(DecFC(plc)`1))`unsolved))`label")
+%|- (expand "DecFC_labels" "av") (lemma "labels_car_cdr" ("laut" "car(cdr(DecFC(plc)`1))`unsolved")) (label "l1" -1) (lemma "labels_car_cdr" ("laut" "cdr(car(cdr(DecFC(plc)`1))`unsolved)"))
+%|- (label "l2" -1) (assert "l1") (assert "l2") (replace "l1" "av") (replace "l2" "av") (hide "l1") (hide "l2") (expand "union" "av") (expand "add" "av") (expand "member" "av")
+%|- (propax))))))))
+%|- QED
+%|- lat_DecFC_gen_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+
+% application case
+lat_DecFC_app : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecFC_conf?(car(plc`1)),
+          gamma : (generalizer_AC_conf?(car(plc`1))), tl, tr : AC_sub) :
+    app?(subs(gamma)(car(car(plc`1)`unsolved)`label)) AND
+    (FORALL (Y : variable) : member(Y, DecFC_labels(plc)) IMPLIES avoids_var?(gamma, Y)) AND
+    lateral_subs_AC?(car(plc`1))(gamma)(tl, tr) AND
+    complete_AC_lat?(DecFC(plc))(car(DecFC(plc)`1)) AND
+    complete_AC_lat?(DecFC(plc))(car(cdr(DecFC(plc)`1))) IMPLIES
+      EXISTS (nc : qs_normal_conf, delta : AC_sub) :
+        member(nc, antiunifyAC(plc)`2) AND ancestor?(car(plc`1), nc) AND
+        gen_conf?(car(plc`1), nc) AND
+        lat_witness?(labels(car(plc`1)`unsolved), gamma, tl, tr, nc, delta)
+%|- lat_DecFC_app : PROOF
+%|- (then (skeep) (label "au" -1) (label "av" -2) (label "LT" -3) (label "ccx" -4) (label "ccd" -5) (label "goal" 1) (lemma "DecFC_facts" ("c" "car(plc`1)")) (lemma "DecFC_AC_classification"
+%|- ("c" "car(plc`1)" "gamma" "gamma")) (beta) (assert) (flatten) (spread (case "EXISTS (a, b : Term) : subs(gamma)(car(car(plc`1)`unsolved)`label) = app(f_sym(car(car(plc`1)`unsolved)`lhs), pair(a, b))")
+%|- ((then (skolem -1 ("a" "b")) (label "gx" -1) (hide -2 -3) (lemma "lat_DecFC_gen" ("plc" "plc" "gamma" "gamma" "tl" "tl" "tr" "tr" "f" "f_sym(car(car(plc`1)`unsolved)`lhs)" "u1" "a" "u2" "b"))
+%|- (spread (split -1) ((then (skolem -1 ("cp" "g2")) (flatten -1) (label "cpc" -1) (label "k1" -2) (label "k2" -3) (label "k3" -4) (label "g2g" -5) (label "gy" -6)
+%|- (label "gz" -7) (label "L2" -8) (hide "av" "LT") (spread (case "complete_AC_lat?(DecFC(plc))(cp)") ((then (hide "ccx" "ccd") (expand "complete_AC_lat?" -1) (inst -1 "g2" "tl" "tr")
+%|- (assert) (skolem -1 ("nc" "delta")) (flatten -1) (label "m1" -1) (label "m2" -2) (label "m3" -3) (label "m4" -4) (inst "goal" "nc" "delta") (hide "L2" "g2g" "au")
+%|- (spread (split "goal") ((then (hide-all-but ("m1" "goal")) (lemma "antiunifyAC_DecFC_step" ("plc" "plc")) (replace -1) (propax)) (then (lemma "DecFC_ancestor" ("plc" "plc" "cp" "cp" "nc" "nc"))
+%|- (hide "m1" "m3" "m4" "gx" "gy" "gz") (assert)) (then (lemma "gen_step_DecFC" ("plc" "plc" "nc" "nc")) (lemma "gen_step_DecFC2" ("plc" "plc" "nc" "nc")) (hide "m1" "m4" "gx" "gy" "gz")
+%|- (spread (split "cpc") ((then (replace "cpc") (assert)) (then (replace "cpc") (assert))))) (then (hide "m1" "m3") (lemma "DecFC_nc_value" ("plc" "plc" "cp" "cp" "nc" "nc"))
+%|- (label "ns" -1) (assert "ns") (lemma "labels_car_cdr" ("laut" "car(plc`1)`unsolved")) (label "l0" -1) (lemma "labels_car_cdr" ("laut" "cp`unsolved")) (label "l1" -1)
+%|- (lemma "labels_car_cdr" ("laut" "cdr(cp`unsolved)")) (label "l2" -1) (assert "l0") (assert "l1") (assert "l2") (replace "k3" "l2") (replace "l2" "l1") (replace "l1" "m4")
+%|- (replace "l0" "goal") (hide "l0" "l1" "l2") (lemma "AC_shape2_app" ("f" "f_sym(car(car(plc`1)`unsolved)`lhs)")) (expand "AC_shape2?" -1) (flatten -1) (inst -1 "delta" "a" "b")
+%|- (inst -2 "a" "b") (hide -3) (label "sh" -1) (label "vv" -2) (lemma "lat_dec2" ("gamma" "gamma" "gamma2" "g2" "tl" "tl" "tr" "tr" "delta" "delta" "nc" "nc" "X" "car(car(plc`1)`unsolved)`label" "Y1" "car(cp`unsolved)`label" "Y2" "car(cdr(cp`unsolved))`label" "D" "labels(cdr(car(plc`1)`unsolved))"))
+%|- (spread (split -1) ((propax) (then (hide-all-but ("gx" "vv" "gy" 1)) (skolem 1 "W") (flatten) (replace "gx") (replace "vv") (expand "union") (expand "member") (ground))
+%|- (then (hide "goal" "m4" "gz" "vv") (flatten) (label "e1" -1) (label "e2" -2) (spread (split "ns") ((then (label "nv" -1) (lemma "eq_AC_app_C_intro" ("f" "f_sym(car(car(plc`1)`unsolved)`lhs)" "s" "subs(nc`substitution)(car(car(plc`1)`unsolved)`label)" "t" "subs(delta)(subs(gamma)(car(car(plc`1)`unsolved)`label))" "s1" "subs(nc`substitution)(car(cp`unsolved)`label)" "s2" "subs(nc`substitution)(car(cdr(cp`unsolved))`label)" "t1" "(subs(delta)(a) :: first_order_term)" "t2" "(subs(delta)(b) :: first_order_term)"))
+%|- (spread (split -1) ((propax) (propax) (then (lemma "DecFC_notA" ("plc" "plc")) (assert)) (propax) (then (hide-all-but ("gx" "sh" 1)) (replace "gx" 1) (propax)) (then (hide-all-but ("gy" "e1" "e2" 1)) (spread (split "gy")
+%|- ((then (flatten) (replace -1) (replace -2) (ground)) (then (flatten) (replace -1) (replace -2) (ground)))))))) (propax) (propax)))) (propax) (propax))))))) (then
+%|- (hide-all-but ("cpc" "ccx" "ccd" 1)) (spread (split "cpc") ((then (replace "cpc") (propax)) (then (replace "cpc") (propax)))))))) (propax) (propax) (propax) (propax))))
+%|- (then (hide "goal" "av" "LT" "ccx" "ccd") (lemma "subs_AC_var" ("sigma" "gamma" "X" "car(car(plc`1)`unsolved)`label")) (lemma "AC_term_unfold" ("t" "subs(gamma)(car(car(plc`1)`unsolved)`label)"))
+%|- (ground) (lemma "AC_term_unfold" ("t" "arg(subs(gamma)(car(car(plc`1)`unsolved)`label))")) (ground) (spread (inst 1 "term1(arg(subs(gamma)(car(car(plc`1)`unsolved)`label)))" "term2(arg(subs(gamma)(car(car(plc`1)`unsolved)`label)))")
+%|- ((then (lemma "first_order_term_app_eta" ("app?_var" "subs(gamma)(car(car(plc`1)`unsolved)`label)")) (lemma "first_order_term_pair_eta" ("pair?_var" "arg(subs(gamma)(car(car(plc`1)`unsolved)`label))"))
+%|- (assert)) (then (lemma "first_order_term_app_eta" ("app?_var" "subs(gamma)(car(car(plc`1)`unsolved)`label)")) (lemma "first_order_term_pair_eta" ("pair?_var" "arg(subs(gamma)(car(car(plc`1)`unsolved)`label))"))
+%|- (assert)) (then (lemma "first_order_term_app_eta" ("app?_var" "subs(gamma)(car(car(plc`1)`unsolved)`label)")) (lemma "first_order_term_pair_eta" ("pair?_var" "arg(subs(gamma)(car(car(plc`1)`unsolved)`label))"))
+%|- (assert))))))))
+%|- QED
+%|- lat_DecFC_app_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+
+AC_compl_lat_DecFC : LEMMA
+  FORALL (plc : (valid_plc?) | cons?(plc`1) AND match_DecFC_conf?(car(plc`1))) :
+    complete_AC_lat?(DecFC(plc))(car(DecFC(plc)`1)) AND
+    complete_AC_lat?(DecFC(plc))(car(cdr(DecFC(plc)`1))) IMPLIES
+      complete_AC_lat?(plc)(car(plc`1))
+%|- AC_compl_lat_DecFC : PROOF
+%|- (then (skeep) (label "ccx" -1) (label "ccd" -2) (expand "complete_AC_lat?" 1) (skolem 1 ("gamma" "tl" "tr")) (flatten 1) (label "LT" -3) (label "fin" 1) (hide "ccx" "ccd" "fin")
+%|- (lemma "DecFC_facts" ("c" "car(plc`1)")) (assert) (flatten -1) (lemma "lat_ren" ("c" "car(plc`1)" "gamma" "gamma" "tl" "tl" "tr" "tr" "V" "DecFC_labels(plc)")) (assert)
+%|- (skolem -1 ("g1" "t1" "r1")) (flatten -1) (label "dj" -1) (label "L1" -2) (label "A1" -3) (spread (case "FORALL (Y : variable) : member(Y, DecFC_labels(plc)) IMPLIES avoids_var?(g1, Y)")
+%|- ((then (label "avs" -1) (hide "dj" "LT") (lemma "DecFC_AC_classification" ("c" "car(plc`1)" "gamma" "g1")) (beta -1) (spread (split -1) ((then (lemma "lat_DecFC_var"
+%|- ("c" "car(plc`1)" "gamma" "g1" "tl" "t1" "tr" "r1" "V" "DecFC_labels(plc)")) (assert) (skolem -1 ("g2" "t2" "r2")) (flatten -1) (label "ap" -1) (label "av2" -2)
+%|- (label "L2" -3) (label "A2" -4) (reveal "ccx" "ccd" "fin") (lemma "lat_DecFC_app" ("plc" "plc" "gamma" "g2" "tl" "t2" "tr" "r2")) (spread (split -1) ((then (skolem -1
+%|- ("nc" "d2")) (flatten -1) (expand "lat_above?" "A2") (inst "A2" "nc" "d2") (assert) (skolem "A2" "d1") (expand "lat_above?" "A1") (inst "A1" "nc" "d1") (assert)
+%|- (skolem "A1" "d") (inst "fin" "nc" "d") (assert)) (propax) (then (skolem 1 "Y") (flatten) (inst "avs" "Y") (inst "av2" "Y") (assert)) (propax) (propax) (propax))))
+%|- (then (flatten -1) (reveal "ccx" "ccd" "fin") (lemma "lat_DecFC_app" ("plc" "plc" "gamma" "g1" "tl" "t1" "tr" "r1")) (spread (split -1) ((then (skolem -1 ("nc" "d1"))
+%|- (flatten -1) (expand "lat_above?" "A1") (inst "A1" "nc" "d1") (assert) (skolem "A1" "d") (inst "fin" "nc" "d") (assert)) (propax) (propax) (propax) (propax) (propax))))
+%|- (then (typepred "plc") (propax))))) (then (hide-all-but ("dj" 1)) (skolem 1 "Y") (flatten) (lemma "avoids_var_disjoint" ("gamma" "g1" "Y" "Y")) (spread (split -1)
+%|- ((propax) (then (hide 2) (expand "disjoint?") (expand "intersection") (expand "empty?") (expand "singleton") (expand "member") (skosimp*) (inst "dj" "x!1") (assert))))))))
+%|- QED
+
+
+END antiunif_AC_compl_lat

@@ -1,0 +1,535 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%  Verification of Anti-unification modulo A, C, AC  %%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Mariano Miguel Moscato      AMA/NASA LaRC Formal Methods
+% Maria Julia Dias Lima       Universidade de Brasilia
+% Marcos Mercandeli Rodrigues Universidade de Brasilia
+% Temur Kutsia                RISC/Johannes Kepler Universitaet Linz
+% Thaynara Arielly de Lima    Universidade Federal de Goias
+% Mauricio Ayala-Rincon       Universidade Federal de Goias,
+%                             Universidade de Brasilia
+%
+%    Last modified 20th December, 2026
+%
+% Development theory (to be merged into antiunif_AC before antiunifyAC).
+% Generic binary decomposition of the first unsolved AUT  X: s =? t  of a
+% configuration: X is bound to f(Y1, Y2) and the AUT is replaced by
+% Y1: l1 =? r1 and Y2: l2 =? r2. The rules DecA (splittings of the
+% flattened arguments), DecAC (partitions) and both branches of DecFC
+% are instances: they differ only in the choice of l1, l2, r1, r2.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+antiunif_AC_dec2[(IMPORTING first_order_substitution)
+                 A_symbol, C_symbol: PRED[f_symbol]]: THEORY
+BEGIN
+
+  IMPORTING antiunif_AC[A_symbol, C_symbol]
+
+  c : VAR (validConfiguration?)
+
+% Data of a binary decomposition: the symbol f, the sides of the two new
+% AUTs and their labels
+  dec2_data: TYPE = [# sym: f_symbol, l1, l2, r1, r2: Term, lbl1, lbl2: variable #]
+
+  d : VAR dec2_data
+
+% The sides of the new AUTs have together the variables of the sides of the
+% decomposed AUT, and the new labels are distinct and fresh for c
+  dec2_ok?(c, d): bool =
+    cons?(c`unsolved) AND
+    union(vars(d`l1), vars(d`l2)) = vars(car(c`unsolved)`lhs) AND
+    union(vars(d`r1), vars(d`r2)) = vars(car(c`unsolved)`rhs) AND
+    d`lbl1 /= d`lbl2 AND NOT member(d`lbl1, vars(c)) AND NOT member(d`lbl2, vars(c))
+
+% the term to which the label of the decomposed AUT is bound
+  dec2_bind(d): first_order_term = app(d`sym, pair(variable(d`lbl1), variable(d`lbl2)))
+
+  vars_dec2_bind: LEMMA vars(dec2_bind(d)) = add(d`lbl1, singleton(d`lbl2))
+%|- vars_dec2_bind : PROOF
+%|- (then (skeep) (expand "dec2_bind") (grind-with-ext))
+%|- QED
+
+  AC_term_dec2_bind: LEMMA AC_term?(dec2_bind(d))
+%|- AC_term_dec2_bind : PROOF
+%|- (then (skeep) (expand "dec2_bind") (grind))
+%|- QED
+
+% sets of variables of a configuration
+  vars_conf_parts: LEMMA
+    subset?(vars(append(c`unsolved, c`solved)), vars(c)) AND
+    subset?(labels(append(c`unsolved, c`solved)), vars(c)) AND
+    subset?(supset_dom(c`substitution), vars(c)) AND
+    subset?(vars(img(c`substitution)), vars(c))
+%|- vars_conf_parts : PROOF
+%|- (then (skeep) (split)
+%|-       (then (expand "subset?") (skeep) (expand "member") (expand "vars" 1)
+%|-             (grind :exclude ("eq_AC" "vars" "labels" "supset_dom" "img"))))
+%|- QED
+
+  x : VAR variable
+  laut1, laut2 : VAR list[AUT]
+
+  vars_conf_member: LEMMA
+    member(x, vars(append(c`unsolved, c`solved))) OR
+    member(x, labels(append(c`unsolved, c`solved))) OR
+    member(x, supset_dom(c`substitution)) OR member(x, vars(img(c`substitution)))
+    IMPLIES member(x, vars(c))
+%|- vars_conf_member : PROOF
+%|- (then (skeep) (use "vars_conf_parts" ("c" "c")) (expand "subset?") (flatten)
+%|-       (inst - "x") (inst - "x") (inst - "x") (inst - "x") (ground))
+%|- QED
+
+  append_cons_AUT: LEMMA
+    cons?(laut1) IMPLIES append(laut1, laut2) = cons(car(laut1), append(cdr(laut1), laut2))
+%|- append_cons_AUT : PROOF
+%|- (then (skeep) (expand "append" 1 1) (assert))
+%|- QED
+
+% facts on the label of the first unsolved AUT of a valid configuration
+  conf_first_label: LEMMA
+    cons?(c`unsolved) IMPLIES
+      LET X = car(c`unsolved)`label, rest = append(cdr(c`unsolved), c`solved) IN
+        append(c`unsolved, c`solved) = cons(car(c`unsolved), rest) AND
+        NOT member(X, labels(rest)) AND member(X, labels(append(c`unsolved, c`solved))) AND
+        member(X, vars(c)) AND
+        NOT member(X, vars(append(c`unsolved, c`solved))) AND
+        NOT member(X, supset_dom(c`substitution))
+%|- conf_first_label : PROOF
+%|- (then (skeep) (use "append_cons_AUT" ("laut1" "c`unsolved" "laut2" "c`solved")) (assert)
+%|-       (label "app" -1) (typepred "c") (expand "validConfiguration?" -1) (flatten)
+%|-       (use "vars_conf_member" ("c" "c" "x" "car(c`unsolved)`label"))
+%|-       (replace "app" (-1 -2 -3 -5) :hide? nil)
+%|-       (lemma "non_member_label_valid_AUTs")
+%|-       (inst - "cons(car(c`unsolved), append(cdr(c`unsolved), c`solved))")
+%|-       (assert) (replace "app" 2)
+%|-       (expand "valid_AUTs?" -2) (flatten) (hide -3)
+%|-       (repeat (rewrite "labels_cons"))
+%|-       (grind :exclude ("labels" "vars" "append" "supset_dom" "img" "validSolvedAUTs?"
+%|-                        "valid_AUTs?" "length" "card")))
+%|- QED
+
+% pointwise consequences of the validity of a configuration
+  valid_conf_pt: LEMMA
+    member(x, supset_dom(c`substitution)) IMPLIES
+      NOT member(x, labels(append(c`unsolved, c`solved))) AND
+      NOT member(x, vars(append(c`unsolved, c`solved))) AND member(x, vars(c))
+%|- valid_conf_pt : PROOF
+%|- (then (skeep) (typepred "c") (expand "validConfiguration?" -1) (flatten)
+%|-       (expand "empty?" -2) (expand "empty?" -4) (inst -2 "x") (inst -4 "x")
+%|-       (use "vars_conf_member" ("c" "c" "x" "x"))
+%|-       (grind :exclude ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img"
+%|-                        "validSolvedAUTs?")))
+%|- QED
+
+  supset_dom_cons: LEMMA
+    FORALL (t: first_order_term, sigma: sub):
+      supset_dom(cons((x, t), sigma)) = add(x, supset_dom(sigma))
+%|- supset_dom_cons : PROOF
+%|- (then (skeep) (expand "supset_dom" 1 1) (assert))
+%|- QED
+
+% the substitution after the decomposition is a nice AC-substitution
+  dec2_sub_nice: LEMMA
+    dec2_ok?(c, d) IMPLIES
+      AC_sub?(cons((car(c`unsolved)`label, dec2_bind(d)), c`substitution)) AND
+      nice?(cons((car(c`unsolved)`label, dec2_bind(d)), c`substitution))
+%|- dec2_sub_nice : PROOF
+%|- (then (skeep) (label "g" 1) (expand "dec2_ok?") (flatten)
+%|-       (typepred "c`substitution")
+%|-       (use "conf_first_label" ("c" "c")) (assert) (flatten)
+%|-       (use "vars_conf_member" ("c" "c" "x" "d`lbl1"))
+%|-       (use "vars_conf_member" ("c" "c" "x" "d`lbl2"))
+%|-       (assert) (flatten)
+%|-       (spread (split "g")
+%|-        ((then (use "AC_term_dec2_bind" ("d" "d")) (use "AC_sub_cons") (assert))
+%|-         (then (expand "nice?" "g") (assert) (rewrite "vars_dec2_bind")
+%|-               (grind :exclude ("eq_AC" "vars" "labels" "supset_dom" "img" "nice?"
+%|-                                "append"))))))
+%|- QED
+%|- dec2_raw_TCC2 : PROOF
+%|- (then (skosimp*) (lemma "dec2_sub_nice") (inst - "c!1" "d!1") (assert) (flatten) (assert))
+%|- QED
+
+  dec2_raw(c, (d | dec2_ok?(c, d))): Configuration =
+    (# unsolved := cons(makeAUT(d`l1, d`r1, d`lbl1),
+                        cons(makeAUT(d`l2, d`r2, d`lbl2), cdr(c`unsolved))),
+       solved := c`solved,
+       substitution := cons((car(c`unsolved)`label, dec2_bind(d)), c`substitution) #)
+
+% replacing the head AUT of a valid list by two AUTs with distinct fresh labels
+% and the same variables gives a valid list
+  aut, aut1, aut2 : VAR AUT
+
+  subs_label: LEMMA FORALL (sigma: sub): subs(sigma)(x) = subs(sigma)(variable(x))
+%|- subs_label : PROOF
+%|- (then (skeep) (expand "subs" 1 1) (propax))
+%|- QED
+
+  size_makeAUT: LEMMA FORALL (l, r: Term): size(makeAUT(l, r, x)) = size(l) + size(r)
+%|- size_makeAUT : PROOF
+%|- (then (skeep) (expand "size" 1 1) (expand "makeAUT") (assert))
+%|- QED
+
+  size_AUT_sides: LEMMA size(aut) = size(aut`lhs) + size(aut`rhs)
+%|- size_AUT_sides : PROOF
+%|- (then (skeep) (expand "size" 1 1) (propax))
+%|- QED
+
+  labels_makeAUT_cons: LEMMA
+    FORALL (l, r: Term): labels(cons(makeAUT(l, r, x), laut1)) = add(x, labels(laut1))
+%|- labels_makeAUT_cons : PROOF
+%|- (then (skeep) (rewrite "labels_cons") (expand "makeAUT") (propax))
+%|- QED
+
+  cons_car_cdr_AUT: LEMMA cons?(laut1) IMPLIES cons(car(laut1), cdr(laut1)) = laut1
+%|- cons_car_cdr_AUT : PROOF
+%|- (then (skeep) (lemma "list_cons_eta[AUT]") (inst - "laut1") (assert))
+%|- QED
+
+  member_cdr_iff: LEMMA
+    cons?(laut1) IMPLIES (member(aut, laut1) IFF (aut = car(laut1) OR member(aut, cdr(laut1))))
+%|- member_cdr_iff : PROOF
+%|- (then (skeep) (expand "member" 1 1) (assert))
+%|- QED
+
+  vars_cons_AUT: LEMMA vars(cons(aut, laut1)) = union(vars(aut), vars(laut1))
+%|- vars_cons_AUT : PROOF
+%|- (then (skeep) (expand "vars" 1 1) (assert) (apply-extensionality 1 :hide? t)
+%|-       (grind :exclude ("vars")))
+%|- QED
+
+  member_cons1: LEMMA member(aut, cons(aut, laut1))
+%|- member_cons1 : PROOF
+%|- (then (skeep) (expand "member") (propax))
+%|- QED
+
+  member_cons2: LEMMA member(aut2, cons(aut1, cons(aut2, laut1)))
+%|- member_cons2 : PROOF
+%|- (then (skeep) (expand "member" 1) (expand "member" 1) (assert))
+%|- QED
+
+% a member of a nonempty list other than its head is a member of any list
+% obtained by replacing the head by two elements
+  member_replace_head: LEMMA
+    cons?(laut1) AND member(aut, laut1) AND aut /= car(laut1) IMPLIES
+      member(aut, cons(aut1, cons(aut2, cdr(laut1))))
+%|- member_replace_head : PROOF
+%|- (then (skeep) (use "member_cdr_iff" ("laut1" "laut1" "aut" "aut")) (assert)
+%|-       (expand "member" 2) (expand "member" 2) (assert))
+%|- QED
+
+% members of a list obtained by replacing the head by two elements
+  member_replace_head_inv: LEMMA
+    cons?(laut1) AND member(aut, cons(aut1, cons(aut2, cdr(laut1)))) IMPLIES
+      aut = aut1 OR aut = aut2 OR member(aut, laut1)
+%|- member_replace_head_inv : PROOF
+%|- (then (skeep) (use "member_cdr_iff" ("laut1" "laut1" "aut" "aut")) (assert)
+%|-       (expand "member" -2) (expand "member" -2) (ground))
+%|- QED
+
+
+  disjoint_union_add: LEMMA
+    FORALL (A, B, C: set[variable]):
+      disjoint?(union(A, B), C) AND NOT member(x, A) IMPLIES disjoint?(A, add(x, C))
+%|- disjoint_union_add : PROOF
+%|- (then (skeep) (expand "disjoint?") (expand "empty?") (skolem 2 "y") (inst - "y") (grind))
+%|- QED
+
+  disjoint_union_right: LEMMA
+    FORALL (A, B, C: set[variable]): disjoint?(union(A, B), C) IMPLIES disjoint?(B, C)
+%|- disjoint_union_right : PROOF
+%|- (then (skeep) (expand "disjoint?") (expand "empty?") (skolem 1 "y") (inst - "y") (grind))
+%|- QED
+
+  valid_AUTs_dec2: LEMMA
+    valid_AUTs?(cons(aut, laut1)) AND aut1`label /= aut2`label AND
+    NOT member(aut1`label, union(vars(cons(aut, laut1)), labels(cons(aut, laut1)))) AND
+    NOT member(aut2`label, union(vars(cons(aut, laut1)), labels(cons(aut, laut1)))) AND
+    union(vars(aut1), vars(aut2)) = vars(aut)
+    IMPLIES valid_AUTs?(cons(aut1, cons(aut2, laut1)))
+%|- valid_AUTs_dec2 : PROOF
+%|- (then (skeep) (label "veq" -2) (label "g" 4) (rewrite "recursive_valid_AUTs_equivalence")
+%|-       (expand "recursive_valid_AUTs?" -1) (flatten)
+%|-       (expand "recursive_valid_AUTs?" "g") (expand "recursive_valid_AUTs?" "g")
+%|-       (rewrite "labels_cons") (rewrite "labels_cons") (rewrite "labels_cons")
+%|-       (rewrite "vars_cons_AUT") (rewrite "vars_cons_AUT") (rewrite "vars_cons_AUT")
+%|-       (expand "validAUT?") (replace "veq" :dir rl)
+%|-       (spread (split "g")
+%|-         ((grind :exclude ("vars" "labels" "recursive_valid_AUTs?")) (grind :exclude ("vars" "labels" "recursive_valid_AUTs?")) (grind :exclude ("vars" "labels" "recursive_valid_AUTs?"))
+%|-         (then (use "disjoint_union_add" ("A" "vars(aut1)" "B" "vars(aut2)"
+%|-                                         "C" "labels(laut1)" "x" "aut2`label"))
+%|-               (assert) (grind :exclude ("vars" "labels" "recursive_valid_AUTs?")))
+%|-         (grind :exclude ("vars" "labels" "recursive_valid_AUTs?")) (grind :exclude ("vars" "labels" "recursive_valid_AUTs?")) (grind :exclude ("vars" "labels" "recursive_valid_AUTs?"))
+%|-         (then (use "disjoint_union_right" ("A" "vars(aut1)" "B" "vars(aut2)" "C" "labels(laut1)"))
+%|-               (assert) (grind :exclude ("vars" "labels" "recursive_valid_AUTs?")))
+%|-         (grind :exclude ("vars" "labels" "recursive_valid_AUTs?")))))
+%|- QED
+
+  dec2_raw_fields: LEMMA
+    dec2_ok?(c, d) IMPLIES
+      dec2_raw(c, d)`solved = c`solved AND
+      dec2_raw(c, d)`substitution = cons((car(c`unsolved)`label, dec2_bind(d)), c`substitution) AND
+      append(dec2_raw(c, d)`unsolved, dec2_raw(c, d)`solved) =
+        cons(makeAUT(d`l1, d`r1, d`lbl1),
+             cons(makeAUT(d`l2, d`r2, d`lbl2), append(cdr(c`unsolved), c`solved)))
+%|- dec2_raw_fields : PROOF
+%|- (then (skeep) (expand "dec2_raw") (assert)
+%|-       (rewrite "append_cons_AUT") (rewrite "append_cons_AUT"))
+%|- QED
+
+  vars_cons2_eq: LEMMA
+    union(vars(aut1), vars(aut2)) = vars(aut) IMPLIES
+      vars(cons(aut1, cons(aut2, laut1))) = vars(cons(aut, laut1))
+%|- vars_cons2_eq : PROOF
+%|- (then (skeep) (repeat (rewrite "vars_cons")) (replace -1 :dir rl)
+%|-       (apply-extensionality :hide? t) (grind :exclude ("vars")))
+%|- QED
+
+  vars_dec2_AUTs: LEMMA
+    dec2_ok?(c, d) IMPLIES
+      union(vars(makeAUT(d`l1, d`r1, d`lbl1)), vars(makeAUT(d`l2, d`r2, d`lbl2))) =
+        vars(car(c`unsolved))
+%|- vars_dec2_AUTs : PROOF
+%|- (then (skeep) (label "g" 1) (expand "dec2_ok?") (flatten)
+%|-       (rewrite "vars_makeAUT" "g") (rewrite "vars_makeAUT" "g") (rewrite "vars_AUT" "g")
+%|-       (replace -2 "g" :dir rl) (replace -3 "g" :dir rl)
+%|-       (apply-extensionality "g" :hide? t) (grind :exclude ("vars")))
+%|- QED
+
+  dec2_valid: LEMMA
+    dec2_ok?(c, d) IMPLIES validConfiguration?(dec2_raw(c, d))
+%|- dec2_valid : PROOF
+%|- (then (skeep) (label "ok" -1) (label "g" 1)
+%|-       (expand "validConfiguration?" "g")
+%|-       (use "dec2_raw_fields") (assert) (flatten)
+%|-       (replace -3 "g") (replace -1 "g") (replace -2 "g")
+%|-       (copy "ok") (expand "dec2_ok?" -1) (flatten)
+%|-       (use "conf_first_label" ("c" "c")) (assert) (flatten) (label "app" -1)
+%|-       (use "vars_dec2_AUTs") (assert)
+%|-       (use "vars_cons2_eq" ("aut" "car(c`unsolved)" "laut1" "append(cdr(c`unsolved), c`solved)"
+%|-                             "aut1" "makeAUT(d`l1, d`r1, d`lbl1)"
+%|-                             "aut2" "makeAUT(d`l2, d`r2, d`lbl2)"))
+%|-       (assert) (replace -1 "g")
+%|-       (use "vars_conf_member" ("c" "c" "x" "d`lbl1"))
+%|-       (use "vars_conf_member" ("c" "c" "x" "d`lbl2"))
+%|-       (assert) (flatten)
+%|-       (typepred "c") (expand "validConfiguration?" -1) (flatten)
+%|-       (replace "app")
+%|-       (use "valid_AUTs_dec2" ("aut" "car(c`unsolved)"
+%|-             "laut1" "append(cdr(c`unsolved), c`solved)"
+%|-             "aut1" "makeAUT(d`l1, d`r1, d`lbl1)" "aut2" "makeAUT(d`l2, d`r2, d`lbl2)"))
+%|-       (rewrite "supset_dom_cons" "g")
+%|-       (rewrite "labels_makeAUT_cons") (rewrite "labels_makeAUT_cons")
+%|-       (rewrite "labels_cons") (rewrite "labels_cons")
+%|-       (spread (split "g")
+%|-        ((then (expand "makeAUT") (grind :exclude ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img" "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs" "match_Sol?" "nice?" "validConfiguration?")))
+%|-         (then (expand "empty?" 1) (skolem 1 "y")
+%|-               (use "valid_conf_pt" ("c" "c" "x" "y")) (replace "app" -1)
+%|-               (rewrite "labels_cons" -1)
+%|-               (grind :exclude ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img" "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs" "match_Sol?" "nice?" "validConfiguration?")))
+%|-         (propax)
+%|-         (then (expand "empty?" 1) (skolem 1 "y")
+%|-               (use "valid_conf_pt" ("c" "c" "x" "y")) (replace "app" -1)
+%|-               (grind :exclude ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img" "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs" "match_Sol?" "nice?" "validConfiguration?"))))))
+%|- QED
+
+  dec2(c, (d | dec2_ok?(c, d))): (validConfiguration?) = dec2_raw(c, d)
+%|- dec2_TCC1 : PROOF
+%|- (then (skosimp*) (lemma "dec2_valid") (inst - "c!1" "d!1") (assert))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Properties of the configuration built by a binary decomposition
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+  dec2_fields: LEMMA
+    dec2_ok?(c, d) IMPLIES
+      dec2(c, d)`unsolved = cons(makeAUT(d`l1, d`r1, d`lbl1),
+                                 cons(makeAUT(d`l2, d`r2, d`lbl2), cdr(c`unsolved))) AND
+      dec2(c, d)`solved = c`solved AND
+      dec2(c, d)`substitution = cons((car(c`unsolved)`label, dec2_bind(d)), c`substitution) AND
+      append(dec2(c, d)`unsolved, dec2(c, d)`solved) =
+        cons(makeAUT(d`l1, d`r1, d`lbl1),
+             cons(makeAUT(d`l2, d`r2, d`lbl2), append(cdr(c`unsolved), c`solved)))
+%|- dec2_fields : PROOF
+%|- (then (skeep) (use "dec2_raw_fields") (expand "dec2") (expand "dec2_raw") (assert))
+%|- QED
+
+  dec2_uns: LEMMA
+    dec2_ok?(c, d) IMPLIES
+      dec2(c, d)`unsolved = cons(makeAUT(d`l1, d`r1, d`lbl1),
+                                 cons(makeAUT(d`l2, d`r2, d`lbl2), cdr(c`unsolved)))
+%|- dec2_uns : PROOF
+%|- (then (skeep) (use "dec2_fields") (assert) (flatten) (assert))
+%|- QED
+
+  dec2_sol: LEMMA dec2_ok?(c, d) IMPLIES dec2(c, d)`solved = c`solved
+%|- dec2_sol : PROOF
+%|- (then (skeep) (use "dec2_fields") (assert) (flatten) (assert))
+%|- QED
+
+  dec2_sub: LEMMA
+    dec2_ok?(c, d) IMPLIES
+      dec2(c, d)`substitution = cons((car(c`unsolved)`label, dec2_bind(d)), c`substitution)
+%|- dec2_sub : PROOF
+%|- (then (skeep) (use "dec2_fields") (assert) (flatten) (assert))
+%|- QED
+
+  dec2_all: LEMMA
+    dec2_ok?(c, d) IMPLIES
+      append(dec2(c, d)`unsolved, dec2(c, d)`solved) =
+        cons(makeAUT(d`l1, d`r1, d`lbl1),
+             cons(makeAUT(d`l2, d`r2, d`lbl2), append(cdr(c`unsolved), c`solved)))
+%|- dec2_all : PROOF
+%|- (then (skeep) (use "dec2_fields") (assert) (flatten) (assert))
+%|- QED
+
+% the unsolved part decreases when the new sides are smaller
+  dec2_size: LEMMA
+    dec2_ok?(c, d) AND
+    size(d`l1) + size(d`l2) + size(d`r1) + size(d`r2) <
+      size(car(c`unsolved)`lhs) + size(car(c`unsolved)`rhs)
+    IMPLIES size(dec2(c, d)`unsolved) < size(c`unsolved)
+%|- dec2_size : PROOF
+%|- (then (skeep) (use "dec2_fields") (assert) (flatten) (replace -1 1)
+%|-       (rewrite "size_cons_List_AUT" 1) (rewrite "size_cons_List_AUT" 1)
+%|-       (rewrite "size_makeAUT") (rewrite "size_makeAUT")
+%|-       (expand "dec2_ok?") (flatten)
+%|-       (use "size_cons_List_AUT" ("aut" "car(c`unsolved)" "laut" "cdr(c`unsolved)"))
+%|-       (use "cons_car_cdr_AUT" ("laut1" "c`unsolved")) (assert) (replace -1)
+%|-       (use "size_AUT_sides" ("aut" "car(c`unsolved)")) (assert))
+%|- QED
+
+% the configuration built is a new configuration that keeps the labels
+  dec2_new_conf: LEMMA
+    FORALL (plc: pair_lc | cons?(plc`1)):
+      dec2_ok?(car(plc`1), d) AND
+      NOT member(d`lbl1, vars(plc)) AND NOT member(d`lbl2, vars(plc)) AND
+      NOT match_Sol?(car(car(plc`1)`unsolved))
+      IMPLIES new_conf?(plc, car(plc`1), dec2(car(plc`1), d)) AND
+              keep_lbls?(car(plc`1), dec2(car(plc`1), d))
+%|- dec2_new_conf : PROOF
+%|- (then (skeep) (label "ok" -1) (label "g" +)
+%|-       (copy "ok") (expand "dec2_ok?" -1) (flatten)
+%|-       (use "dec2_fields" ("c" "car(plc`1)" "d" "d")) (assert) (flatten)
+%|-       (use "conf_first_label" ("c" "car(plc`1)")) (assert) (flatten)
+%|-       (spread (split "g")
+%|-        ((then (expand "new_conf?" "g")
+%|-               (spread (split "g")
+%|-                ((then (skolem "g" "aut1") (flatten) (replace*)
+%|-                       (use "all_AUTs_car" ("plc" "plc" "aut" "aut1"))
+%|-                       (use "member_replace_head_inv"
+%|-                            ("laut1" "car(plc`1)`unsolved" "aut" "aut1"
+%|-                             "aut1" "makeAUT(d`l1, d`r1, d`lbl1)"
+%|-                             "aut2" "makeAUT(d`l2, d`r2, d`lbl2)"))
+%|-                       (expand "makeAUT") (ground))
+%|-                 (then (skolem "g" "aut1") (flatten) (replace*) (assert))
+%|-                 (then (flatten) (inst + "dec2_bind(d)") (replace*) (assert)))))
+%|-         (then (expand "keep_lbls?" "g") (skolem "g" "x") (flatten) (replace*)
+%|-               (rewrite "labels_makeAUT_cons") (rewrite "labels_makeAUT_cons")
+%|-               (rewrite "labels_cons") (rewrite "supset_dom_cons")
+%|-               (grind :exclude ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img" "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs" "match_Sol?" "nice?" "validConfiguration?"))))))
+%|- QED
+
+  dec2_lbls_new: LEMMA dec2_ok?(c, d) IMPLIES lbls_new?(c, dec2(c, d))
+%|- dec2_lbls_new : PROOF
+%|- (then (skeep) (label "ok" -1) (label "g" 1) (expand "lbls_new?" "g") (rewrite "dec2_uns" "g")
+%|-       (copy "ok") (expand "dec2_ok?" -1) (flatten)
+%|-       (use "cons_car_cdr_AUT" ("laut1" "c`unsolved")) (assert)
+%|-       (use "labels_cons" ("aut" "car(c`unsolved)" "laut" "cdr(c`unsolved)")) (replace -2 -1)
+%|-       (skolem "g" "x") (flatten)
+%|-       (rewrite "labels_makeAUT_cons") (rewrite "labels_makeAUT_cons") (replace -2)
+%|-       (grind :exclude ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img" "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs" "match_Sol?" "nice?" "validConfiguration?")))
+%|- QED
+
+  dec2_vars_kept: LEMMA dec2_ok?(c, d) IMPLIES vars_kept?(c, dec2(c, d))
+%|- dec2_vars_kept : PROOF
+%|- (then (skeep) (label "ok" -1) (label "g" 1)
+%|-       (use "vars_dec2_AUTs") (assert) (label "vd" -1)
+%|-       (use "dec2_fields") (assert) (flatten)
+%|-       (copy "ok") (expand "dec2_ok?" -1) (flatten)
+%|-       (use "vars_kept_suff" ("c" "c" "n" "dec2(c, d)"))
+%|-       (spread (split -1)
+%|-        ((propax)
+%|-         (then (replace*) (grind :exclude ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img" "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs" "match_Sol?" "nice?" "validConfiguration?")))
+%|-         (then (replace*) (grind :exclude ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img" "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs" "match_Sol?" "nice?" "validConfiguration?")))
+%|-         (then (replace*) (rewrite "vars_cons_AUT") (rewrite "vars_cons_AUT")
+%|-               (grind :exclude ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img" "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs" "match_Sol?" "nice?" "validConfiguration?")))
+%|-         (then (hide "g") (replace*) (replace "vd" :dir rl)
+%|-               (rewrite "vars_cons_AUT") (rewrite "vars_cons_AUT")
+%|-               (grind :exclude ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img" "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs" "match_Sol?" "nice?" "validConfiguration?")))
+%|-         (then (flatten) (inst + "dec2_bind(d)") (replace*) (assert)))))
+%|- QED
+
+  dec2_sol_lbls: LEMMA dec2_ok?(c, d) IMPLIES sol_lbls?(c, dec2(c, d))
+%|- dec2_sol_lbls : PROOF
+%|- (then (skeep) (use "dec2_fields") (assert) (flatten)
+%|-       (expand "sol_lbls?") (skeep) (replace*)
+%|-       (rewrite "append_labels_is_union_labels") (grind :exclude ("labels")))
+%|- QED
+
+% generalization step: if the new AUTs are generalized by the final
+% configuration nc and the lifting conditions hold (f applied to terms
+% equal modulo AC to the new left (right) sides is equal modulo AC to the
+% left (right) side of the decomposed AUT), the decomposed AUT is generalized
+  dec2_gen_step: LEMMA
+    FORALL (nc: (validConfiguration?)):
+      dec2_ok?(c, d) AND ancestor?(dec2(c, d), nc) AND gen_conf?(dec2(c, d), nc) AND
+      (FORALL (u1, u2: first_order_term):
+         eq_AC(u1, d`l1) AND eq_AC(u2, d`l2) IMPLIES
+           eq_AC(app(d`sym, pair(u1, u2)), car(c`unsolved)`lhs)) AND
+      (FORALL (u1, u2: first_order_term):
+         eq_AC(u1, d`r1) AND eq_AC(u2, d`r2) IMPLIES
+           eq_AC(app(d`sym, pair(u1, u2)), car(c`unsolved)`rhs))
+      IMPLIES gen_conf?(c, nc)
+%|- dec2_gen_step : PROOF
+%|- (then (skeep) (label "ok" -1) (label "anc" -2) (label "gn" -3) (label "liftl" -4)
+%|-       (label "liftr" -5) (label "g" +)
+%|-       (expand "ancestor?" "anc") (skolem "anc" "theta1") (flatten "anc")
+%|-       (copy "ok") (expand "dec2_ok?" -1) (flatten)
+%|-       (use "dec2_sub") (assert) (label "dsub" -1)
+%|-       (use "subs_bind" ("n" "dec2(c, d)" "nc" "nc" "theta1" "theta1"
+%|-                         "X" "car(c`unsolved)`label" "t" "dec2_bind(d)" "s" "c`substitution"))
+%|-       (spread (split -1)
+%|-        ((then (label "sb" -1) (rewrite "subs_label" "sb") (rewrite "subs_label" "sb")
+%|-          (expand "gen_conf?" "gn")
+%|-          (inst-cp "gn" "makeAUT(d`l1, d`r1, d`lbl1)")
+%|-          (inst "gn" "makeAUT(d`l2, d`r2, d`lbl2)")
+%|-          (rewrite "dec2_uns") (rewrite "dec2_sol")
+%|-          (use "member_cons1" ("aut" "makeAUT(d`l1, d`r1, d`lbl1)"
+%|-               "laut1" "cons(makeAUT(d`l2, d`r2, d`lbl2), cdr(c`unsolved))"))
+%|-          (use "member_cons2" ("aut1" "makeAUT(d`l1, d`r1, d`lbl1)"
+%|-               "aut2" "makeAUT(d`l2, d`r2, d`lbl2)" "laut1" "cdr(c`unsolved)"))
+%|-          (assert) (flatten) (expand "makeAUT") (assert)
+%|-          (rewrite "subs_label") (rewrite "subs_label") (rewrite "subs_label") (rewrite "subs_label")
+%|-          (spread (case "FORALL (aut: AUT): (member(aut, c`unsolved) OR member(aut, c`solved)) AND aut /= car(c`unsolved) IMPLIES (member(aut, dec2(c, d)`unsolved) OR member(aut, dec2(c, d)`solved))")
+%|-           ((spread (case "eq_AC(subs(append(build_subs_left(nc`solved), nc`substitution))(car(c`unsolved)`label), car(c`unsolved)`lhs)")
+%|-             ((spread (case "eq_AC(subs(append(build_subs_right(nc`solved), nc`substitution))(car(c`unsolved)`label), car(c`unsolved)`rhs)")
+%|-               ((then (use "gen_conf_step" ("c" "c" "n" "dec2(c, d)" "nc" "nc")) (assert))
+%|-                (then (rewrite "subs_label" 1) (rewrite "subs_append2" 1) (replace "sb" 1)
+%|-                      (expand "dec2_bind" 1)
+%|-                      (rewrite "subs_app" 1) (rewrite "subs_pair" 1) (rewrite "subs_app" 1)
+%|-                      (rewrite "subs_pair" 1)
+%|-                      (rewrite "subs_append2" 1 :dir rl) (rewrite "subs_append2" 1 :dir rl)
+%|-                      (inst "liftr" "subs(append(build_subs_right(nc`solved), nc`substitution))(variable(d`lbl1))"
+%|-                            "subs(append(build_subs_right(nc`solved), nc`substitution))(variable(d`lbl2))")
+%|-                      (assert))))
+%|-              (then (rewrite "subs_label" 1) (rewrite "subs_append2" 1) (replace "sb" 1)
+%|-                    (expand "dec2_bind" 1)
+%|-                    (rewrite "subs_app" 1) (rewrite "subs_pair" 1) (rewrite "subs_app" 1)
+%|-                    (rewrite "subs_pair" 1)
+%|-                    (rewrite "subs_append2" 1 :dir rl) (rewrite "subs_append2" 1 :dir rl)
+%|-                    (inst "liftl" "subs(append(build_subs_left(nc`solved), nc`substitution))(variable(d`lbl1))"
+%|-                          "subs(append(build_subs_left(nc`solved), nc`substitution))(variable(d`lbl2))")
+%|-                    (assert))))
+%|-            (then (hide-all-but (1 "ok")) (skolem 1 "aut") (flatten)
+%|-                  (rewrite "dec2_uns") (rewrite "dec2_sol")
+%|-                  (expand "dec2_ok?") (flatten)
+%|-                  (use "member_replace_head" ("laut1" "c`unsolved" "aut" "aut"
+%|-                       "aut1" "makeAUT(d`l1, d`r1, d`lbl1)" "aut2" "makeAUT(d`l2, d`r2, d`lbl2)"))
+%|-                  (ground)))))
+%|-         (then (replace "dsub" 1) (assert)))))
+%|- QED
+
+END antiunif_AC_dec2

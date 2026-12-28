@@ -1,0 +1,625 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%  Verification of Anti-unification modulo A, C, AC  %%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Mariano Miguel Moscato      AMA/NASA LaRC Formal Methods
+% Maria Julia Dias Lima       Universidade de Brasilia
+% Marcos Mercandeli Rodrigues Universidade de Brasilia
+% Temur Kutsia                RISC/Johannes Kepler Universitaet Linz
+% Thaynara Arielly de Lima    Universidade Federal de Goias
+% Mauricio Ayala-Rincon       Universidade Federal de Goias,
+%                             Universidade de Brasilia
+%
+%    Last modified 20th December, 2026
+%
+% Generation of all the configurations of the decomposition rules DecFA and
+% DecFAC. For the first unsolved AUT  X: s =? t  of a configuration c, with
+% s and t rooted by the same A (AC) symbol f, every pair of choices
+% ((L1, L2), (R1, R2)) of the flattened arguments of s and t gives the
+% configuration in which X is bound to f(Y1, Y2) and the AUT is replaced by
+%   Y1: build(f)(L1) =? build(f)(R1)  and  Y2: build(f)(L2) =? build(f)(R2).
+% For A symbols the choices are the splittings of the flattened arguments
+% (AC_choices.splits), for AC symbols their bipartitions
+% (AC_choices.bipartitions). The fresh labels are threaded along the list of
+% generated configurations, so that different configurations use different
+% fresh labels.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+antiunif_AC_decl[(IMPORTING first_order_substitution)
+                 A_symbol, C_symbol: PRED[f_symbol]]: THEORY
+BEGIN
+
+  IMPORTING antiunif_AC_dec2[A_symbol, C_symbol], AC_choices[A_symbol, C_symbol]
+
+  c : VAR (validConfiguration?)
+  n, n1, n2 : VAR (validConfiguration?)
+  d : VAR dec2_data
+  f : VAR f_symbol
+  q : VAR [choice, choice]
+  Q : VAR list[[choice, choice]]
+  W : VAR finite_set[variable]
+  tl, tl1, tl2 : VAR list[first_order_term]
+  aut, aut1, aut2 : VAR AUT
+  lbl1, lbl2 : VAR variable
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Auxiliary facts
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+  vars_tl_append: LEMMA vars(append(tl1, tl2)) = union(vars(tl1), vars(tl2))
+%|- vars_tl_append : PROOF
+%|- (spread (induct "tl1")
+%|-  ((then (skeep) (expand "append") (use "vars_list_null" ("l" "null[first_order_term]"))
+%|-         (assert) (replace -1) (apply-extensionality 1 :hide? t) (grind :exclude ("vars")))
+%|-   (then (skeep) (skeep) (inst -1 "tl2") (expand "append" 1 1)
+%|-         (use "vars_list_cons" ("l" "cons(cons1_var, append(cons2_var, tl2))"))
+%|-         (use "vars_list_cons" ("l" "cons(cons1_var, cons2_var)"))
+%|-         (assert) (replace -1 1) (replace -2 1) (replace -3 1)
+%|-         (apply-extensionality 1 :hide? t) (grind :exclude ("vars")))))
+%|- QED
+
+% the AUTs of a configuration
+  in_conf?(aut, n): bool = member(aut, n`unsolved) OR member(aut, n`solved)
+
+% the AUTs of a configuration built by a binary decomposition are the two
+% new AUTs and AUTs of the decomposed configuration
+  dec2_AUTs: LEMMA
+    dec2_ok?(c, d) AND in_conf?(aut, dec2(c, d)) IMPLIES
+      aut = makeAUT(d`l1, d`r1, d`lbl1) OR aut = makeAUT(d`l2, d`r2, d`lbl2) OR in_conf?(aut, c)
+%|- dec2_AUTs : PROOF
+%|- (then (skeep) (expand "in_conf?") (use "dec2_uns") (use "dec2_sol") (assert)
+%|-       (replace -1) (replace -2)
+%|-       (use "member_replace_head_inv" ("laut1" "c`unsolved" "aut" "aut"
+%|-                                       "aut1" "makeAUT(d`l1, d`r1, d`lbl1)"
+%|-                                       "aut2" "makeAUT(d`l2, d`r2, d`lbl2)"))
+%|-       (expand "dec2_ok?" -4) (flatten) (ground))
+%|- QED
+
+% labels of the AUTs of a configuration are variables of the configuration
+  in_conf_label: LEMMA in_conf?(aut, n) IMPLIES member(aut`label, vars(n))
+%|- in_conf_label : PROOF
+%|- (then (skeep) (expand "in_conf?") (use "AUT_label_in_vars_conf" ("c" "n" "aut" "aut")) (assert))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Admissible pairs of choices for the first unsolved AUT of c
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% nonempty lists of AC-terms
+  AC_list?(tl): bool = cons?(tl) AND (FORALL (u: first_order_term): member(u, tl) IMPLIES AC_term?(u))
+
+% A pair of choices q = ((L1, L2), (R1, R2)) is admissible for c and f when the
+% lists are nonempty lists of AC-terms, the new sides have together the
+% variables of the old ones and are smaller, and the lifting conditions hold
+  quad_ok?(c, f)(q): bool =
+    cons?(c`unsolved) AND bin_symbol?(f) AND
+    AC_list?(q`1`1) AND AC_list?(q`1`2) AND AC_list?(q`2`1) AND AC_list?(q`2`2) AND
+    union(vars(q`1`1), vars(q`1`2)) = vars(car(c`unsolved)`lhs) AND
+    union(vars(q`2`1), vars(q`2`2)) = vars(car(c`unsolved)`rhs) AND
+    size(build(f)(q`1`1)) + size(build(f)(q`1`2)) < size(car(c`unsolved)`lhs) AND
+    size(build(f)(q`2`1)) + size(build(f)(q`2`2)) < size(car(c`unsolved)`rhs) AND
+    (FORALL (u1, u2: first_order_term):
+       eq_AC(u1, build(f)(q`1`1)) AND eq_AC(u2, build(f)(q`1`2)) IMPLIES
+         eq_AC(app(f, pair(u1, u2)), car(c`unsolved)`lhs)) AND
+    (FORALL (u1, u2: first_order_term):
+       eq_AC(u1, build(f)(q`2`1)) AND eq_AC(u2, build(f)(q`2`2)) IMPLIES
+         eq_AC(app(f, pair(u1, u2)), car(c`unsolved)`rhs))
+
+  AC_list_build: LEMMA bin_symbol?(f) AND AC_list?(tl) IMPLIES AC_term?(build(f)(tl))
+%|- AC_list_build : PROOF
+%|- (then (skeep) (expand "AC_list?") (flatten) (use "build_AC_term" ("f" "f" "nel" "tl")) (assert))
+%|- QED
+
+% the data of the binary decomposition given by an admissible pair of choices
+  quad_data(c, f, (q | quad_ok?(c, f)(q)), lbl1, lbl2): dec2_data =
+    (# sym := f, l1 := build(f)(q`1`1), l2 := build(f)(q`1`2),
+       r1 := build(f)(q`2`1), r2 := build(f)(q`2`2), lbl1 := lbl1, lbl2 := lbl2 #)
+%|- quad_data_TCC* : PROOF
+%|- (then (skeep*) (typepred "q") (expand "quad_ok?") (flatten)
+%|-       (rewrite "AC_list_build") (expand "AC_list?") (flatten) (assert))
+%|- QED
+
+  quad_data_ok: LEMMA
+    quad_ok?(c, f)(q) AND lbl1 /= lbl2 AND
+    NOT member(lbl1, vars(c)) AND NOT member(lbl2, vars(c)) IMPLIES
+      dec2_ok?(c, quad_data(c, f, q, lbl1, lbl2))
+%|- quad_data_ok : PROOF
+%|- (then (skeep) (expand "quad_ok?") (flatten) (expand "dec2_ok?") (expand "quad_data")
+%|-       (expand "AC_list?") (flatten) (assert)
+%|-       (rewrite "vars_build") (rewrite "vars_build") (rewrite "vars_build") (rewrite "vars_build")
+%|-       (assert))
+%|- QED
+
+
+  quad_data_lbls: LEMMA
+    quad_ok?(c, f)(q) IMPLIES
+      quad_data(c, f, q, lbl1, lbl2)`lbl1 = lbl1 AND quad_data(c, f, q, lbl1, lbl2)`lbl2 = lbl2
+%|- quad_data_lbls : PROOF
+%|- (then (skeep) (expand "quad_data") (assert))
+%|- QED
+
+% the new AUTs of a binary decomposition are the only AUTs whose labels are
+% not variables of the decomposed configuration
+  dec2_new_labels: LEMMA
+    dec2_ok?(c, d) AND in_conf?(aut, dec2(c, d)) AND NOT member(aut`label, vars(c)) IMPLIES
+      (aut = makeAUT(d`l1, d`r1, d`lbl1) AND aut`label = d`lbl1) OR
+      (aut = makeAUT(d`l2, d`r2, d`lbl2) AND aut`label = d`lbl2)
+%|- dec2_new_labels : PROOF
+%|- (then (skeep) (use "dec2_AUTs" ("c" "c" "d" "d" "aut" "aut")) (assert)
+%|-       (use "in_conf_label" ("aut" "aut" "n" "c")) (expand "makeAUT") (ground))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% The list of configurations generated from a list of pairs of choices
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% W collects the labels already used: the labels dl1(c, W) and dl2(c, W) of
+% the configuration generated by the first pair of choices are fresh for
+% vars(c) and W, and they are added to W (dW(c, W)) for the rest of the list.
+% Inadmissible pairs are skipped (DecFA and DecFAC only use admissible ones).
+
+  z : VAR variable
+
+  dl1(c, W): variable = freshLabel(union[variable](vars(c), W))
+
+  dl2(c, W): variable = freshLabel(add[variable](dl1(c, W), union[variable](vars(c), W)))
+
+  dW(c, W): finite_set[variable] = add[variable](dl2(c, W), add[variable](dl1(c, W), W))
+
+  dl_fresh: LEMMA
+    NOT member(dl1(c, W), vars(c)) AND NOT member(dl1(c, W), W) AND
+    NOT member(dl2(c, W), vars(c)) AND NOT member(dl2(c, W), W) AND
+    dl1(c, W) /= dl2(c, W) AND member(dl1(c, W), dW(c, W)) AND member(dl2(c, W), dW(c, W))
+%|- dl_fresh : PROOF
+%|- (then (skeep) (use "freshness_membship" ("V" "union[variable](vars(c), W)"))
+%|-       (use "freshness_membship" ("V" "add[variable](dl1(c, W), union[variable](vars(c), W))"))
+%|-       (expand "dW") (expand "dl2") (expand "dl1") (grind :exclude ("vars" "freshLabel")))
+%|- QED
+
+  dW_sub: LEMMA member(z, W) IMPLIES member(z, dW(c, W))
+%|- dW_sub : PROOF
+%|- (then (skeep) (expand "dW") (grind :exclude ("vars" "freshLabel" "dl1" "dl2")))
+%|- QED
+
+  decl(c, f, Q, W): RECURSIVE list[(validConfiguration?)] =
+    IF null?(Q) THEN null
+    ELSIF quad_ok?(c, f)(car(Q))
+    THEN cons(dec2(c, quad_data(c, f, car(Q), dl1(c, W), dl2(c, W))), decl(c, f, cdr(Q), dW(c, W)))
+    ELSE decl(c, f, cdr(Q), dW(c, W))
+    ENDIF
+  MEASURE length(Q)
+%|- decl_TCC1 : PROOF
+%|- (then (skeep*) (use "length_cdr_q" ("lq" "Q")) (assert))
+%|- QED
+%|- decl_TCC3 : PROOF
+%|- (then (skeep*) (use "length_cdr_q" ("lq" "Q")) (assert))
+%|- QED
+%|- decl_TCC4 : PROOF
+%|- (then (skeep*) (use "length_cdr_q" ("lq" "Q")) (assert))
+%|- QED
+%|- decl_TCC2 : PROOF
+%|- (then (skeep*) (use "length_cdr_q" ("lq" "Q")) (use "dl_fresh" ("c" "c" "W" "W")) (flatten) (assert)
+%|-       (use "quad_data_ok" ("c" "c" "f" "f" "q" "car(Q)" "lbl1" "dl1(c, W)" "lbl2" "dl2(c, W)"))
+%|-       (assert))
+%|- QED
+
+  decl_null: LEMMA null?(Q) IMPLIES NOT member(n, decl(c, f, Q, W))
+%|- decl_null : PROOF
+%|- (then (skeep) (expand "decl") (assert) (expand "member") (propax))
+%|- QED
+
+% a list with an admissible first pair of choices generates configurations
+  decl_nonempty: LEMMA cons?(Q) AND quad_ok?(c, f)(car(Q)) IMPLIES cons?(decl(c, f, Q, W))
+%|- decl_nonempty : PROOF
+%|- (then (skeep) (expand "decl") (assert))
+%|- QED
+
+% members of the list generated from a nonempty list of pairs of choices
+  decl_member_cons: LEMMA
+    cons?(Q) AND member(n, decl(c, f, Q, W)) IMPLIES
+      (quad_ok?(c, f)(car(Q)) AND n = dec2(c, quad_data(c, f, car(Q), dl1(c, W), dl2(c, W)))) OR
+      member(n, decl(c, f, cdr(Q), dW(c, W)))
+%|- decl_member_cons_TCC* : PROOF
+%|- (then (skeep*) (use "dl_fresh" ("c" "c" "W" "W")) (flatten)
+%|-       (use "quad_data_ok" ("c" "c" "f" "f" "q" "car(Q)" "lbl1" "dl1(c, W)" "lbl2" "dl2(c, W)"))
+%|-       (assert))
+%|- QED
+%|- decl_member_cons : PROOF
+%|- (then (skeep) (expand "decl" -2) (assert)
+%|-  (spread (case "quad_ok?(c, f)(car(Q))")
+%|-   ((then (assert) (expand "member" -3) (ground))
+%|-    (then (assert)))))
+%|- QED
+
+% every generated configuration comes from an admissible pair of choices of
+% the list and two distinct labels fresh for vars(c) and W
+  decl_member: LEMMA
+    member(n, decl(c, f, Q, W)) IMPLIES
+      EXISTS q, lbl1, lbl2:
+        member(q, Q) AND quad_ok?(c, f)(q) AND lbl1 /= lbl2 AND
+        NOT member(lbl1, vars(c)) AND NOT member(lbl1, W) AND
+        NOT member(lbl2, vars(c)) AND NOT member(lbl2, W) AND
+        n = dec2(c, quad_data(c, f, q, lbl1, lbl2))
+%|- decl_member_TCC* : PROOF
+%|- (then (skeep*) (use "quad_data_ok" ("c" "c" "f" "f" "q" "q" "lbl1" "lbl1" "lbl2" "lbl2")) (assert))
+%|- QED
+%|- decl_member : PROOF
+%|- (spread (measure-induct+ "length(Q)" ("Q"))
+%|-  ((then (label "ih" -1) (skeep) (label "m" -2) (label "g" 1)
+%|-    (spread (case "null?(x!1)")
+%|-     ((then (use "decl_null" ("Q" "x!1" "c" "c" "f" "f" "W" "W" "n" "n")) (assert))
+%|-      (then (use "decl_member_cons" ("Q" "x!1" "c" "c" "f" "f" "W" "W" "n" "n")) (assert)
+%|-            (label "mc" -1) (use "dl_fresh" ("c" "c" "W" "W")) (flatten)
+%|-            (spread (split "mc")
+%|-             ((then (flatten) (inst "g" "car(x!1)" "dl1(c, W)" "dl2(c, W)")
+%|-                    (expand "member" "g" 1) (ground))
+%|-              (then (inst "ih" "cdr(x!1)") (use "length_cdr_q" ("lq" "x!1")) (assert)
+%|-                    (inst "ih" "dW(c, W)" "c" "f" "n") (assert) (skosimp*)
+%|-                    (use "dW_sub" ("z" "lbl1!1" "c" "c" "W" "W"))
+%|-                    (use "dW_sub" ("z" "lbl2!1" "c" "c" "W" "W"))
+%|-                    (inst "g" "q!1" "lbl1!1" "lbl2!1") (expand "member" "g" 1) (ground))))))))
+%|-   (then (skeep 1) (use "quad_data_ok" ("c" "c!1" "f" "f!1" "q" "q" "lbl1" "lbl1" "lbl2" "lbl2")) (assert))
+%|-   (then (skeep 1) (use "quad_data_ok" ("c" "c!1" "f" "f!1" "q" "q" "lbl1" "lbl1" "lbl2" "lbl2")) (assert))))
+%|- QED
+
+% a generated AUT whose label is not a variable of c has a label not in W
+  decl_rest_label: LEMMA
+    member(n, decl(c, f, Q, W)) AND in_conf?(aut, n) AND NOT member(aut`label, vars(c)) IMPLIES
+      NOT member(aut`label, W)
+%|- decl_rest_label : PROOF
+%|- (then (skeep) (use "decl_member" ("n" "n" "c" "c" "f" "f" "Q" "Q" "W" "W")) (assert) (skosimp*)
+%|-       (use "quad_data_ok" ("c" "c" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1")) (assert)
+%|-       (use "dec2_new_labels" ("c" "c" "d" "quad_data(c, f, q!1, lbl1!1, lbl2!1)" "aut" "aut"))
+%|-       (use "quad_data_lbls" ("c" "c" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1"))
+%|-       (ground))
+%|- QED
+
+% AUTs of the generated configurations with the same label that is not a
+% variable of c (nor in W) are equal: different configurations use different
+% fresh labels
+  decl_fresh_unique: LEMMA
+    member(n1, decl(c, f, Q, W)) AND member(n2, decl(c, f, Q, W)) AND
+    in_conf?(aut1, n1) AND in_conf?(aut2, n2) AND aut1`label = aut2`label AND
+    NOT member(aut1`label, vars(c)) AND NOT member(aut1`label, W) IMPLIES aut1 = aut2
+%|- decl_fresh_unique : PROOF
+%|- (spread (measure-induct+ "length(Q)" ("Q"))
+%|-  ((then (label "ih" -1) (skeep)
+%|-    (spread (case "null?(x!1)")
+%|-     ((then (use "decl_null" ("Q" "x!1" "c" "c" "f" "f" "W" "W" "n" "n1")) (assert))
+%|-      (then (use "decl_member_cons" ("Q" "x!1" "c" "c" "f" "f" "W" "W" "n" "n1")) (assert)
+%|-            (use "decl_member_cons" ("Q" "x!1" "c" "c" "f" "f" "W" "W" "n" "n2")) (assert)
+%|-            (use "dl_fresh" ("c" "c" "W" "W")) (flatten)
+%|-            (use "decl_rest_label" ("c" "c" "f" "f" "Q" "cdr(x!1)" "W" "dW(c, W)" "n" "n1" "aut" "aut1"))
+%|-            (use "decl_rest_label" ("c" "c" "f" "f" "Q" "cdr(x!1)" "W" "dW(c, W)" "n" "n2" "aut" "aut2"))
+%|-            (inst "ih" "cdr(x!1)") (use "length_cdr_q" ("lq" "x!1")) (assert)
+%|-            (inst "ih" "dW(c, W)" "aut1" "aut2" "c" "f" "n1" "n2")
+%|-            (spread (case "quad_ok?(c, f)(car(x!1))")
+%|-             ((then (use "quad_data_ok" ("c" "c" "f" "f" "q" "car(x!1)"
+%|-                                         "lbl1" "dl1(c, W)" "lbl2" "dl2(c, W)"))
+%|-                    (assert)
+%|-                    (use "dec2_new_labels" ("c" "c" "d" "quad_data(c, f, car(x!1), dl1(c, W), dl2(c, W))"
+%|-                                            "aut" "aut1"))
+%|-                    (use "dec2_new_labels" ("c" "c" "d" "quad_data(c, f, car(x!1), dl1(c, W), dl2(c, W))"
+%|-                                            "aut" "aut2"))
+%|-                    (use "quad_data_lbls" ("c" "c" "f" "f" "q" "car(x!1)"
+%|-                                           "lbl1" "dl1(c, W)" "lbl2" "dl2(c, W)"))
+%|-                    (ground))
+%|-              (ground)))))))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Properties of the generated configurations (one step of DecFA/DecFAC)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+  nc : VAR (validConfiguration?)
+
+  decl_quad_size: LEMMA
+    quad_ok?(c, f)(q) IMPLIES
+      LET d = quad_data(c, f, q, lbl1, lbl2) IN
+        size(d`l1) + size(d`l2) + size(d`r1) + size(d`r2) <
+          size(car(c`unsolved)`lhs) + size(car(c`unsolved)`rhs)
+%|- decl_quad_size : PROOF
+%|- (then (skeep) (expand "quad_data") (expand "quad_ok?") (flatten) (assert))
+%|- QED
+
+  decl_quad_lift: LEMMA
+    quad_ok?(c, f)(q) IMPLIES
+      LET d = quad_data(c, f, q, lbl1, lbl2) IN
+      (FORALL (u1, u2: first_order_term):
+         eq_AC(u1, d`l1) AND eq_AC(u2, d`l2) IMPLIES
+           eq_AC(app(d`sym, pair(u1, u2)), car(c`unsolved)`lhs)) AND
+      (FORALL (u1, u2: first_order_term):
+         eq_AC(u1, d`r1) AND eq_AC(u2, d`r2) IMPLIES
+           eq_AC(app(d`sym, pair(u1, u2)), car(c`unsolved)`rhs))
+%|- decl_quad_lift : PROOF
+%|- (then (skeep) (expand "quad_data") (expand "quad_ok?") (flatten) (assert)
+%|-       (label "h1" -11) (label "h2" -12) (split 1)
+%|-       (skeep) (inst "h1" "u1" "u2") (inst "h2" "u1" "u2") (ground))
+%|- QED
+
+% the generated configurations are new configurations that keep the labels
+  decl_new_conf: LEMMA
+    FORALL (plc: pair_lc | cons?(plc`1)):
+      cons?(car(plc`1)`unsolved) AND NOT match_Sol?(car(car(plc`1)`unsolved)) AND
+      member(n, decl(car(plc`1), f, Q, vars(plc))) IMPLIES
+        new_conf?(plc, car(plc`1), n) AND keep_lbls?(car(plc`1), n)
+%|- decl_new_conf : PROOF
+%|- (then (skeep) (use "decl_member" ("n" "n" "c" "car(plc`1)" "f" "f" "Q" "Q" "W" "vars(plc)")) (assert) (skosimp*)
+%|-       (use "quad_data_ok" ("c" "car(plc`1)" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1")) (assert)
+%|-       (use "dec2_new_conf" ("plc" "plc" "d" "quad_data(car(plc`1), f, q!1, lbl1!1, lbl2!1)"))
+%|-       (use "quad_data_lbls" ("c" "car(plc`1)" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1"))
+%|-       (ground))
+%|- QED
+
+  decl_lvs: LEMMA
+    member(n, decl(c, f, Q, W)) IMPLIES lbls_new?(c, n) AND vars_kept?(c, n) AND sol_lbls?(c, n)
+%|- decl_lvs : PROOF
+%|- (then (skeep) (use "decl_member" ("n" "n" "c" "c" "f" "f" "Q" "Q" "W" "W")) (assert) (skosimp*)
+%|-       (use "quad_data_ok" ("c" "c" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1")) (assert)
+%|-       (use "dec2_lbls_new" ("c" "c" "d" "quad_data(c, f, q!1, lbl1!1, lbl2!1)"))
+%|-       (use "dec2_vars_kept" ("c" "c" "d" "quad_data(c, f, q!1, lbl1!1, lbl2!1)"))
+%|-       (use "dec2_sol_lbls" ("c" "c" "d" "quad_data(c, f, q!1, lbl1!1, lbl2!1)"))
+%|-       (ground))
+%|- QED
+
+  decl_size: LEMMA member(n, decl(c, f, Q, W)) IMPLIES size(n`unsolved) < size(c`unsolved)
+%|- decl_size : PROOF
+%|- (then (skeep) (use "decl_member" ("n" "n" "c" "c" "f" "f" "Q" "Q" "W" "W")) (assert) (skosimp*)
+%|-       (use "quad_data_ok" ("c" "c" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1")) (assert)
+%|-       (use "decl_quad_size" ("c" "c" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1")) (assert)
+%|-       (use "dec2_size" ("c" "c" "d" "quad_data(c, f, q!1, lbl1!1, lbl2!1)"))
+%|-       (ground))
+%|- QED
+
+  decl_gen: LEMMA
+    member(n, decl(c, f, Q, W)) AND ancestor?(n, nc) AND gen_conf?(n, nc) IMPLIES gen_conf?(c, nc)
+%|- decl_gen : PROOF
+%|- (then (skeep) (use "decl_member" ("n" "n" "c" "c" "f" "f" "Q" "Q" "W" "W")) (assert) (skosimp*)
+%|-       (use "quad_data_ok" ("c" "c" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1")) (assert)
+%|-       (use "decl_quad_lift" ("c" "c" "f" "f" "q" "q!1" "lbl1" "lbl1!1" "lbl2" "lbl2!1")) (assert)
+%|-       (use "dec2_gen_step" ("c" "c" "d" "quad_data(c, f, q!1, lbl1!1, lbl2!1)" "nc" "nc"))
+%|-       (ground))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Admissibility of the splittings (A) and bipartitions (AC)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+  s, t : VAR first_order_term
+  cs : VAR choice
+
+% conditions on one side t of the decomposed AUT for the choice (tl1, tl2)
+  side_ok?(f, t)(tl1, tl2): bool =
+    AC_list?(tl1) AND AC_list?(tl2) AND
+    union(vars(tl1), vars(tl2)) = vars(t) AND
+    size(build(f)(tl1)) + size(build(f)(tl2)) < size(t) AND
+    (FORALL (u1, u2: first_order_term):
+       eq_AC(u1, build(f)(tl1)) AND eq_AC(u2, build(f)(tl2)) IMPLIES eq_AC(app(f, pair(u1, u2)), t))
+%|- side_ok?_TCC* : PROOF
+%|- (then (skeep*) (expand "AC_list?") (flatten) (assert))
+%|- QED
+
+  quad_ok_sides: LEMMA
+    cons?(c`unsolved) AND bin_symbol?(f) AND
+    side_ok?(f, car(c`unsolved)`lhs)(q`1`1, q`1`2) AND side_ok?(f, car(c`unsolved)`rhs)(q`2`1, q`2`2)
+    IMPLIES quad_ok?(c, f)(q)
+%|- quad_ok_sides : PROOF
+%|- (then (skeep) (expand "side_ok?") (flatten) (expand "quad_ok?") (split 1) (assert))
+%|- QED
+
+% the parts of a choice of the flattened arguments of an AC-term are lists of AC-terms
+  members_part_AC_list: LEMMA
+    AC_term?(t) AND cons?(tl1) AND cons?(tl2) AND
+    (FORALL (u: first_order_term): member(u, tl1) OR member(u, tl2) IMPLIES member(u, flat(f)(t)))
+    IMPLIES AC_list?(tl1) AND AC_list?(tl2)
+%|- members_part_AC_list : PROOF
+%|- (then (skeep) (label "hm" -4) (expand "AC_list?") (assert) (split 1)
+%|-       (skeep) (inst "hm" "u") (use "flat_AC_term" ("f" "f" "t" "t" "u" "u")) (assert))
+%|- QED
+
+% the two parts are smaller than t
+  side_size: LEMMA
+    cons?(tl1) AND cons?(tl2) AND
+    length(append(tl1, tl2)) = length(flat(f)(t)) AND size_sum(append(tl1, tl2)) = size_sum(flat(f)(t))
+    IMPLIES size(build(f)(tl1)) + size(build(f)(tl2)) < size(t)
+%|- side_size : PROOF
+%|- (then (skeep) (use "build_size" ("f" "f" "nel" "tl1")) (use "build_size" ("f" "f" "nel" "tl2"))
+%|-       (use "flat_size" ("f" "f" "t" "t"))
+%|-       (rewrite "length_append[first_order_term]") (rewrite "size_sum_append") (assert))
+%|- QED
+
+% lists equal up to permutation (modulo AC) have equal length, size and variables
+  perm_AC_sv: LEMMA
+    perm_AC(tl1, tl2) IMPLIES
+      length(tl1) = length(tl2) AND size_sum(tl1) = size_sum(tl2) AND vars(tl1) = vars(tl2)
+%|- perm_AC_sv : PROOF
+%|- (then (skeep) (use "perm_AC_length" ("l1" "tl1" "l2" "tl2"))
+%|-       (use "perm_AC_size_vars" ("l1" "tl1" "l2" "tl2")) (assert)
+%|-       (spread (split -1)
+%|-        ((then (flatten) (ground))
+%|-         (then (skeep) (use "eq_AC_size_vars" ("s" "u" "t" "v")) (ground)))))
+%|- QED
+
+% a splitting of the flattened arguments of an AC-term rooted by an A symbol is admissible
+  split_side_ok: LEMMA
+    A_symbol(f) AND AC_term?(t) AND member(cs, splits(flat(f)(t))) IMPLIES side_ok?(f, t)(cs`1, cs`2)
+%|- split_side_ok : PROOF
+%|- (then (skeep)
+%|-  (spread (case "cons?(cs`1) AND cons?(cs`2) AND append(cs`1, cs`2) = flat(f)(t)")
+%|-   ((then (flatten) (label "ha" -3)
+%|-     (spread (case "FORALL (u: first_order_term): member(u, cs`1) OR member(u, cs`2) IMPLIES member(u, flat(f)(t))")
+%|-      ((then (use "members_part_AC_list" ("f" "f" "t" "t" "tl1" "cs`1" "tl2" "cs`2")) (ground)
+%|-             (use "vars_tl_append" ("tl1" "cs`1" "tl2" "cs`2")) (use "vars_flat" ("f" "f" "t" "t"))
+%|-             (use "side_size" ("f" "f" "t" "t" "tl1" "cs`1" "tl2" "cs`2")) (ground)
+%|-             (expand "side_ok?") (split 1) (assert)
+%|-             (skeep) (use "eq_AC_lift_A" ("f" "f" "u1" "u1" "u2" "u2" "nel1" "cs`1" "nel2" "cs`2" "t" "t"))
+%|-             (assert))
+%|-       (then (skeep) (replace "ha" 1 rl) (rewrite "member_append_iff" 1) (ground)))))
+%|-    (then (use "splits_prop" ("ch" "cs" "tl" "flat(f)(t)")) (ground)))))
+%|- QED
+
+% two nonempty lists whose append has the length of the flattened arguments of t
+% are possible only if t is a binary application of f
+  flat_two_parts: LEMMA
+    cons?(tl1) AND cons?(tl2) AND length(append(tl1, tl2)) = length(flat(f)(t)) IMPLIES f_app?(f)(t)
+%|- flat_two_parts : PROOF
+%|- (then (skeep) (use "flat_not_f_app" ("f" "f" "t" "t"))
+%|-       (spread (split -1)
+%|-        ((then (replace -1) (rewrite "length_append[first_order_term]")
+%|-               (use "length_cons" ("l" "tl1")) (use "length_cons" ("l" "tl2"))
+%|-               (typepred "length(cdr(tl1))") (typepred "length(cdr(tl2))") (assert))
+%|-         (then (flatten) (assert)))))
+%|- QED
+
+% a bipartition of the flattened arguments of an AC-term rooted by an AC symbol is admissible
+  bip_side_ok: LEMMA
+    A_symbol(f) AND C_symbol(f) AND AC_term?(t) AND member(cs, bipartitions(flat(f)(t))) IMPLIES
+      side_ok?(f, t)(cs`1, cs`2)
+%|- bip_side_ok : PROOF
+%|- (then (skeep)
+%|-  (spread (case "cons?(cs`1) AND cons?(cs`2) AND perm_AC(append(cs`1, cs`2), flat(f)(t)) AND (FORALL (u: first_order_term): member(u, cs`1) OR member(u, cs`2) IMPLIES member(u, flat(f)(t)))")
+%|-   ((then (flatten)
+%|-     (use "members_part_AC_list" ("f" "f" "t" "t" "tl1" "cs`1" "tl2" "cs`2")) (ground)
+%|-     (use "perm_AC_sv" ("tl1" "append(cs`1, cs`2)" "tl2" "flat(f)(t)")) (ground)
+%|-     (use "vars_tl_append" ("tl1" "cs`1" "tl2" "cs`2")) (use "vars_flat" ("f" "f" "t" "t"))
+%|-     (use "side_size" ("f" "f" "t" "t" "tl1" "cs`1" "tl2" "cs`2")) (ground)
+%|-     (use "flat_two_parts" ("f" "f" "t" "t" "tl1" "cs`1" "tl2" "cs`2")) (ground)
+%|-     (expand "side_ok?") (split 1) (assert)
+%|-     (skeep) (use "eq_AC_lift_AC" ("f" "f" "u1" "u1" "u2" "u2" "nel1" "cs`1" "nel2" "cs`2" "t" "t"))
+%|-     (assert))
+%|-    (then (use "bipartitions_prop" ("ch" "cs" "tl" "flat(f)(t)")) (ground)))))
+%|- QED
+
+% a binary application of f (with a pair argument) has at least two flattened arguments
+  flat_two: LEMMA f_app?(f)(t) IMPLIES cons?(cdr(flat(f)(t)))
+%|- flat_two : PROOF
+%|- (then (skeep) (use "flat_f_app_t" ("f" "f" "t" "t")) (assert)
+%|-       (use "flat_cons" ("f" "f" "t" "term1(arg(t))")) (use "flat_cons" ("f" "f" "t" "term2(arg(t))"))
+%|-       (use "length_cons" ("l" "flat(f)(term1(arg(t)))")) (use "length_cons" ("l" "flat(f)(term2(arg(t)))"))
+%|-       (use "length_cons" ("l" "flat(f)(t)"))
+%|-       (use "length_append[first_order_term]" ("l1" "flat(f)(term1(arg(t)))" "l2" "flat(f)(term2(arg(t)))"))
+%|-       (use "length_null_l" ("l" "cdr(flat(f)(t))"))
+%|-       (ground))
+%|- QED
+
+% an AC-term rooted by a binary symbol is a binary application of its symbol
+  AC_app_f_app: LEMMA AC_term?(t) AND app?(t) AND bin_symbol?(f_sym(t)) IMPLIES f_app?(f_sym(t))(t)
+%|- AC_app_f_app : PROOF
+%|- (then (skeep) (use "AC_term_unfold" ("t" "t")) (expand "f_app?") (ground))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% All the pairs of choices of rules DecFA (splittings) and DecFAC (bipartitions)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+  choicesA(f, s, t): list[quad] = prod(splits(flat(f)(s)), splits(flat(f)(t)))
+
+  choicesAC(f, s, t): list[quad] = prod(bipartitions(flat(f)(s)), bipartitions(flat(f)(t)))
+
+  choicesA_ok: LEMMA
+    cons?(c`unsolved) AND A_symbol(f) AND
+    member(q, choicesA(f, car(c`unsolved)`lhs, car(c`unsolved)`rhs)) IMPLIES quad_ok?(c, f)(q)
+%|- choicesA_ok : PROOF
+%|- (then (skeep) (expand "choicesA")
+%|-       (use "member_prod" ("q" "q" "lch1" "splits(flat(f)(car(c`unsolved)`lhs))"
+%|-                           "lch2" "splits(flat(f)(car(c`unsolved)`rhs))"))
+%|-       (assert) (flatten)
+%|-       (typepred "car(c`unsolved)`lhs") (typepred "car(c`unsolved)`rhs")
+%|-       (use "split_side_ok" ("f" "f" "t" "car(c`unsolved)`lhs" "cs" "q`1"))
+%|-       (use "split_side_ok" ("f" "f" "t" "car(c`unsolved)`rhs" "cs" "q`2"))
+%|-       (use "quad_ok_sides" ("c" "c" "f" "f" "q" "q"))
+%|-       (expand "bin_symbol?") (ground))
+%|- QED
+
+  choicesAC_ok: LEMMA
+    cons?(c`unsolved) AND A_symbol(f) AND C_symbol(f) AND
+    member(q, choicesAC(f, car(c`unsolved)`lhs, car(c`unsolved)`rhs)) IMPLIES quad_ok?(c, f)(q)
+%|- choicesAC_ok : PROOF
+%|- (then (skeep) (expand "choicesAC")
+%|-       (use "member_prod" ("q" "q" "lch1" "bipartitions(flat(f)(car(c`unsolved)`lhs))"
+%|-                           "lch2" "bipartitions(flat(f)(car(c`unsolved)`rhs))"))
+%|-       (assert) (flatten)
+%|-       (typepred "car(c`unsolved)`lhs") (typepred "car(c`unsolved)`rhs")
+%|-       (use "bip_side_ok" ("f" "f" "t" "car(c`unsolved)`lhs" "cs" "q`1"))
+%|-       (use "bip_side_ok" ("f" "f" "t" "car(c`unsolved)`rhs" "cs" "q`2"))
+%|-       (use "quad_ok_sides" ("c" "c" "f" "f" "q" "q"))
+%|-       (expand "bin_symbol?") (ground))
+%|- QED
+
+  choicesA_nonempty: LEMMA f_app?(f)(s) AND f_app?(f)(t) IMPLIES cons?(choicesA(f, s, t))
+%|- choicesA_nonempty : PROOF
+%|- (then (skeep) (expand "choicesA")
+%|-       (use "flat_two" ("f" "f" "t" "s")) (use "flat_two" ("f" "f" "t" "t"))
+%|-       (use "flat_cons" ("f" "f" "t" "s")) (use "flat_cons" ("f" "f" "t" "t"))
+%|-       (use "splits_nonempty" ("tl" "flat(f)(s)")) (use "splits_nonempty" ("tl" "flat(f)(t)"))
+%|-       (use "prod_nonempty" ("lch1" "splits(flat(f)(s))" "lch2" "splits(flat(f)(t))"))
+%|-       (ground))
+%|- QED
+
+  choicesAC_nonempty: LEMMA f_app?(f)(s) AND f_app?(f)(t) IMPLIES cons?(choicesAC(f, s, t))
+%|- choicesAC_nonempty : PROOF
+%|- (then (skeep) (expand "choicesAC")
+%|-       (use "flat_two" ("f" "f" "t" "s")) (use "flat_two" ("f" "f" "t" "t"))
+%|-       (use "flat_cons" ("f" "f" "t" "s")) (use "flat_cons" ("f" "f" "t" "t"))
+%|-       (use "bipartitions_nonempty" ("tl" "flat(f)(s)")) (use "bipartitions_nonempty" ("tl" "flat(f)(t)"))
+%|-       (use "prod_nonempty" ("lch1" "bipartitions(flat(f)(s))" "lch2" "bipartitions(flat(f)(t))"))
+%|-       (ground))
+%|- QED
+
+% a list of admissible pairs of choices generates a nonempty list of configurations
+  decl_all_ok_nonempty: LEMMA
+    cons?(Q) AND (FORALL q: member(q, Q) IMPLIES quad_ok?(c, f)(q)) IMPLIES cons?(decl(c, f, Q, W))
+%|- decl_all_ok_nonempty : PROOF
+%|- (then (skeep) (label "h" -2) (inst "h" "car(Q)") (expand "member" "h") (assert)
+%|-       (use "decl_nonempty" ("c" "c" "f" "f" "Q" "Q" "W" "W")) (assert))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% The lists of configurations generated by DecFA and DecFAC
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+  DecFA_list(c: (match_DecFA_conf?), W): list[(validConfiguration?)] =
+    LET aut = car(c`unsolved), f = f_sym(aut`lhs) IN decl(c, f, choicesA(f, aut`lhs, aut`rhs), W)
+
+  DecFAC_list(c: (match_DecFAC_conf?), W): list[(validConfiguration?)] =
+    LET aut = car(c`unsolved), f = f_sym(aut`lhs) IN decl(c, f, choicesAC(f, aut`lhs, aut`rhs), W)
+
+% the head of the AUT decomposed by DecFA or DecFAC: both sides are binary
+% applications of the same binary symbol
+  match_bin_f_app: LEMMA
+    cons?(c`unsolved) AND match_DecF?(car(c`unsolved)) AND bin_symbol?(f_sym(car(c`unsolved)`lhs)) IMPLIES
+      f_app?(f_sym(car(c`unsolved)`lhs))(car(c`unsolved)`lhs) AND
+      f_app?(f_sym(car(c`unsolved)`lhs))(car(c`unsolved)`rhs)
+%|- match_bin_f_app : PROOF
+%|- (then (skeep) (expand "match_DecF?") (flatten) (expand "sym") (assert)
+%|-       (typepred "car(c`unsolved)`lhs") (typepred "car(c`unsolved)`rhs")
+%|-       (use "AC_app_f_app" ("t" "car(c`unsolved)`lhs")) (use "AC_app_f_app" ("t" "car(c`unsolved)`rhs"))
+%|-       (ground))
+%|- QED
+
+  DecFA_list_nonempty: LEMMA FORALL (c: (match_DecFA_conf?)): cons?(DecFA_list(c, W))
+%|- DecFA_list_nonempty : PROOF
+%|- (then (skeep) (typepred "c") (expand "match_DecFA_conf?") (expand "match_DecFA?") (flatten)
+%|-       (expand "match_DecFA?") (expand "DecFA_list")
+%|-       (use "match_bin_f_app" ("c" "c")) (expand "bin_symbol?") (expand "match_DecF?") (expand "sym")
+%|-       (ground)
+%|-       (use "choicesA_nonempty" ("f" "f_sym(car(c`unsolved)`lhs)" "s" "car(c`unsolved)`lhs"
+%|-                                 "t" "car(c`unsolved)`rhs"))
+%|-       (use "decl_all_ok_nonempty" ("c" "c" "f" "f_sym(car(c`unsolved)`lhs)" "W" "W"
+%|-            "Q" "choicesA(f_sym(car(c`unsolved)`lhs), car(c`unsolved)`lhs, car(c`unsolved)`rhs)"))
+%|-       (ground) (skeep) (use "choicesA_ok" ("c" "c" "f" "f_sym(car(c`unsolved)`lhs)" "q" "q")) (ground))
+%|- QED
+
+  DecFAC_list_nonempty: LEMMA FORALL (c: (match_DecFAC_conf?)): cons?(DecFAC_list(c, W))
+%|- DecFAC_list_nonempty : PROOF
+%|- (then (skeep) (typepred "c") (expand "match_DecFAC_conf?") (expand "match_DecFAC?") (flatten)
+%|-       (expand "match_DecFAC?") (expand "DecFAC_list")
+%|-       (use "match_bin_f_app" ("c" "c")) (expand "bin_symbol?") (expand "match_DecF?") (expand "sym")
+%|-       (ground)
+%|-       (use "choicesAC_nonempty" ("f" "f_sym(car(c`unsolved)`lhs)" "s" "car(c`unsolved)`lhs"
+%|-                                  "t" "car(c`unsolved)`rhs"))
+%|-       (use "decl_all_ok_nonempty" ("c" "c" "f" "f_sym(car(c`unsolved)`lhs)" "W" "W"
+%|-            "Q" "choicesAC(f_sym(car(c`unsolved)`lhs), car(c`unsolved)`lhs, car(c`unsolved)`rhs)"))
+%|-       (ground) (skeep) (use "choicesAC_ok" ("c" "c" "f" "f_sym(car(c`unsolved)`lhs)" "q" "q")) (ground))
+%|- QED
+
+END antiunif_AC_decl

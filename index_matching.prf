@@ -1,0 +1,628 @@
+(|index_matching|
+ (|unskip_TCC1| 0
+  (|unskip_TCC1-1| NIL 4006684045 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|unskip| SUBTYPE "j - 1" "nat" (48 42 48 47))))
+ (|skip_neq| 0 (|skip_neq-1| NIL 4006684045 ("" (GRIND) NIL) NIL SHOSTAK))
+ (|skip_inj| 0 (|skip_inj-1| NIL 4006684045 ("" (GRIND) NIL) NIL SHOSTAK))
+ (|unskip_skip| 0
+  (|unskip_skip-1| NIL 4006684045 ("" (GRIND) NIL) NIL SHOSTAK))
+ (|skip_unskip| 0
+  (|skip_unskip-1| NIL 4006684045 ("" (GRIND) NIL) NIL SHOSTAK))
+ (|skip_bound| 0 (|skip_bound-1| NIL 4006684045 ("" (GRIND) NIL) NIL SHOSTAK))
+ (|unskip_bound| 0
+  (|unskip_bound-1| NIL 4006684045 ("" (GRIND) NIL) NIL SHOSTAK))
+ (|unskip_inj| 0 (|unskip_inj-1| NIL 4006684045 ("" (GRIND) NIL) NIL SHOSTAK))
+ (|length_cons_l| 0
+  (|length_cons_l-1| NIL 4006685487
+   ("" (THEN (SKEEP) (EXPAND "length" 1 1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|length_cdr| 0
+  (|length_cdr-1| NIL 4006685526
+   ("" (THEN (SKEEP) (EXPAND "length" 1 1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|length_zero| 0
+  (|length_zero-1| NIL 4006685834
+   (""
+    (THEN (SKEEP)
+     (SPREAD (CASE "null?(js)")
+      ((THEN (EXPAND "length") (ASSERT))
+       (THEN (USE "length_cdr") (TYPEPRED "length(cdr(js))") (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|nth_cons_0_TCC1| 0
+  (|nth_cons_0_TCC1-1| NIL 4006685487
+   ("" (THEN (SKEEP) (REWRITE "length_cons_l") (ASSERT)) NIL) NIL NIL
+   (|nth_cons_0| SUBTYPE "0" "below[length[nat](cons[nat](a, js))]"
+    (108 35 108 36))))
+ (|nth_cons_0| 0
+  (|nth_cons_0-1| NIL 4006685487
+   ("" (THEN (SKEEP) (EXPAND "nth" 1 1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|nth_cons_succ_TCC1| 0
+  (|nth_cons_succ_TCC1-1| NIL 4006685487
+   ("" (THEN (SKEEP) (REWRITE "length_cons_l") (ASSERT)) NIL) NIL NIL
+   (|nth_cons_succ| SUBTYPE "i + 1" "below[length[nat](cons[nat](a, js))]"
+    (117 52 117 57))))
+ (|nth_cons_succ| 0
+  (|nth_cons_succ-1| NIL 4006685487
+   ("" (THEN (SKEEP) (EXPAND "nth" 1 1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|drop_nth_TCC1| 0
+  (|drop_nth_TCC1-1| NIL 4006684045
+   (""
+    (THEN (SKEEP) (TYPEPRED "k")
+     (SPREAD (CASE "null?(js)")
+      ((THEN (EXPAND "length" -2) (ASSERT)) (ASSERT))))
+    NIL)
+   NIL NIL (|drop_nth| SUBTYPE "js" "(list_adt[nat].cons?)" (126 22 126 24))))
+ (|drop_nth_TCC2| 0
+  (|drop_nth_TCC2-1| NIL 4006684045
+   (""
+    (THEN (SKEEP) (TYPEPRED "k")
+     (SPREAD (CASE "null?(js)")
+      ((THEN (EXPAND "length" -2) (ASSERT)) (ASSERT))))
+    NIL)
+   NIL NIL (|drop_nth| SUBTYPE "js" "(list_adt[nat].cons?)" (126 40 126 42))))
+ (|drop_nth_TCC3| 0
+  (|drop_nth_TCC3-1| NIL 4006684045
+   (""
+    (THEN (SKEEP) (TYPEPRED "k")
+     (SPREAD (CASE "null?(js)")
+      ((THEN (EXPAND "length" -2) (ASSERT))
+       (THEN (USE "length_cdr") (ASSERT)))))
+    NIL)
+   NIL NIL
+   (|drop_nth| SUBTYPE "k - 1"
+    "below(list_props[nat].length(list_adt[nat].cdr(index_matching.js)))"
+    (126 63 126 68))))
+ (|drop_nth_TCC4| 0
+  (|drop_nth_TCC4-1| NIL 4006684045
+   (""
+    (THEN (SKEEP) (TYPEPRED "k")
+     (SPREAD (CASE "null?(js)")
+      ((THEN (EXPAND "length" -2) (ASSERT))
+       (THEN (USE "length_cdr") (ASSERT)))))
+    NIL)
+   NIL NIL
+   (|drop_nth| TERMINATION "drop_nth(cdr[nat](js), k - 1)"
+    #A((3) BASE-CHAR . "NIL") (126 45 126 69))))
+ (|length_drop_nth| 0
+  (|length_drop_nth-1| NIL 4006684045
+   (""
+    (THEN (AUTO-REWRITE "length_cons_l")
+     (SPREAD (INDUCT "js")
+      ((THEN (SKEEP) (TYPEPRED "k") (EXPAND "length" -1) (ASSERT))
+       (THEN (SKOSIMP) (SKOLEM 1 "k") (TYPEPRED "k") (EXPAND "drop_nth" 1)
+        (ASSERT)
+        (SPREAD (CASE "k = 0")
+         ((ASSERT) (THEN (ASSERT) (INST - "k - 1") (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|nth_drop_nth_TCC1| 0
+  (|nth_drop_nth_TCC1-1| NIL 4006684045
+   ("" (THEN (SKEEP) (USE "length_drop_nth") (ASSERT)) NIL) NIL NIL
+   (|nth_drop_nth| SUBTYPE "j" "below[length[nat](drop_nth(js, k))]"
+    (155 27 155 28))))
+ (|nth_drop_nth_TCC2| 0
+  (|nth_drop_nth_TCC2-1| NIL 4006684045
+   ("" (THEN (SKEEP) (USE "skip_bound" ("n" "length(js)")) (ASSERT)) NIL) NIL
+   NIL
+   (|nth_drop_nth| SUBTYPE "skip(k)(j)" "below[length[nat](js)]"
+    (155 40 155 50))))
+ (|nth_drop_nth| 0
+  (|nth_drop_nth-1| NIL 4006684045
+   (""
+    (THEN (AUTO-REWRITE "length_cons_l" "nth_cons_0" "nth_cons_succ")
+     (SPREAD (INDUCT "js")
+      ((THEN (SKEEP) (TYPEPRED "k") (EXPAND "length" -1) (ASSERT))
+       (THEN (SKOSIMP) (SKOLEM 1 ("k" "j")) (TYPEPRED "k" "j")
+        (EXPAND "drop_nth" 1) (ASSERT)
+        (SPREAD (CASE "k = 0")
+         ((THEN (ASSERT) (EXPAND "skip") (ASSERT)
+           (USE "nth_cons_succ" ("a" "cons1_var!1" "js" "cons2_var!1" "i" "j"))
+           (ASSERT))
+          (THEN (ASSERT)
+           (SPREAD (CASE "j = 0")
+            ((THEN (EXPAND "skip") (ASSERT) (REPLACE -1) (ASSERT))
+             (THEN (INST - "k - 1" "j - 1") (ASSERT)
+              (SPREAD (CASE "skip(k)(j) = skip(k - 1)(j - 1) + 1")
+               ((THEN (REPLACE -1)
+                 (USE "nth_cons_succ"
+                      ("a" "cons1_var!1" "js" "drop_nth(cons2_var!1, k - 1)"
+                       "i" "j - 1"))
+                 (USE "nth_cons_succ"
+                      ("a" "cons1_var!1" "js" "cons2_var!1" "i"
+                       "skip(k - 1)(j - 1)"))
+                 (USE "length_drop_nth" ("js" "cons2_var!1" "k" "k - 1"))
+                 (USE "skip_bound"
+                      ("n" "length(cons2_var!1)" "k" "k - 1" "j" "j - 1"))
+                 (ASSERT))
+                (THEN (EXPAND "skip") (LIFT-IF) (GROUND)))))))))))))
+     (THEN (SKEEP) (TYPEPRED "k" "j") (USE "skip_bound" ("n" "length(js)"))
+      (ASSERT))
+     (THEN (SKEEP) (TYPEPRED "k" "j")
+      (USE "length_drop_nth" ("js" "js" "k" "k")) (ASSERT)))
+    NIL)
+   NIL SHOSTAK))
+ (|idx_from_TCC1| 0
+  (|idx_from_TCC1-1| NIL 4006684045 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|idx_from| SUBTYPE "n - 1" "nat" (192 52 192 57))))
+ (|idx_from_TCC2| 0
+  (|idx_from_TCC2-1| NIL 4006684045 ("" (TERMINATION-TCC) NIL NIL) NIL NIL
+   (|idx_from| TERMINATION "idx_from(a + 1, n - 1)" #A((3) BASE-CHAR . "NIL")
+    (192 36 192 58))))
+ (|length_idx_from| 0
+  (|length_idx_from-1| NIL 4006684045
+   (""
+    (SPREAD (INDUCT "n")
+     ((THEN (SKEEP) (EXPAND "idx_from") (EXPAND "length") (PROPAX))
+      (THEN (SKOSIMP) (SKOLEM 1 "a") (EXPAND "idx_from" 1) (ASSERT)
+       (EXPAND "length" 1) (INST - "1 + a") (ASSERT))))
+    NIL)
+   NIL SHOSTAK))
+ (|nth_idx_from_TCC1| 0
+  (|nth_idx_from_TCC1-1| NIL 4006684045
+   ("" (THEN (SKEEP) (USE "length_idx_from") (ASSERT)) NIL) NIL NIL
+   (|nth_idx_from| SUBTYPE "i" "below[length[nat](idx_from(a, n))]"
+    (206 46 206 47))))
+ (|nth_idx_from| 0
+  (|nth_idx_from-1| NIL 4006684045
+   (""
+    (THEN (AUTO-REWRITE "length_idx_from" "nth_cons_0")
+     (SPREAD (INDUCT "n")
+      ((THEN (SKEEP) (TYPEPRED "i") (ASSERT))
+       (THEN (SKOSIMP) (SKOLEM 1 ("a" "i")) (EXPAND "idx_from" 1) (ASSERT)
+        (SPREAD (CASE "i = 0")
+         ((THEN (REPLACE -1) (ASSERT))
+          (THEN (INST - "1 + a" "i - 1")
+           (USE "nth_cons_succ"
+                ("a" "a" "js" "idx_from(1 + a, j!1)" "i" "i - 1"))
+           (ASSERT)))))
+       (THEN (SKEEP) (USE "length_idx_from") (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|length_idx| 0
+  (|length_idx-1| NIL 4006684045
+   ("" (THEN (SKEEP) (EXPAND "idx") (REWRITE "length_idx_from")) NIL) NIL
+   SHOSTAK))
+ (|nth_idx_TCC1| 0
+  (|nth_idx_TCC1-1| NIL 4006684045
+   ("" (THEN (SKEEP) (USE "length_idx") (ASSERT)) NIL) NIL NIL
+   (|nth_idx| SUBTYPE "i" "below[length[nat](idx(n))]" (228 49 228 50))))
+ (|nth_idx| 0
+  (|nth_idx-1| NIL 4006684045
+   ("" (THEN (SKEEP) (EXPAND "idx") (REWRITE "nth_idx_from")) NIL) NIL
+   SHOSTAK))
+ (|nth_head_TCC1| 0
+  (|nth_head_TCC1-1| NIL 4006685709
+   (""
+    (THEN (SKEEP) (USE "length_cdr" ("js" "is")) (TYPEPRED "length(cdr(is))")
+     (ASSERT))
+    NIL)
+   NIL NIL (|nth_head| SUBTYPE "0" "below[length[nat](is)]" (236 42 236 43))))
+ (|nth_head| 0
+  (|nth_head-1| NIL 4006685709
+   ("" (THEN (SKEEP) (EXPAND "nth" 1 1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|nth_tail_TCC1| 0
+  (|nth_tail_TCC1-1| NIL 4006685709
+   (""
+    (THEN (SKEEP) (TYPEPRED "i") (USE "length_cdr" ("js" "is")) (ASSERT)
+     (SPREAD (CASE "null?(is)")
+      ((THEN (EXPAND "length" -3) (ASSERT)) (ASSERT))))
+    NIL)
+   NIL NIL (|nth_tail| SUBTYPE "is" "(list_adt[nat].cons?)" (245 70 245 72))))
+ (|nth_tail_TCC2| 0
+  (|nth_tail_TCC2-1| NIL 4006685709
+   (""
+    (THEN (SKEEP) (TYPEPRED "i") (USE "length_cdr" ("js" "is")) (ASSERT)
+     (SPREAD (CASE "null?(is)")
+      ((THEN (EXPAND "length" -3) (ASSERT)) (ASSERT))))
+    NIL)
+   NIL NIL
+   (|nth_tail| SUBTYPE "i - 1" "below[length[nat](cdr[nat](is))]"
+    (245 75 245 80))))
+ (|nth_tail| 0
+  (|nth_tail-1| NIL 4006685709
+   ("" (THEN (SKEEP) (EXPAND "nth" 1 1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|ext_TCC1| 0
+  (|ext_TCC1-1| NIL 4006685709
+   (""
+    (THEN (SKEEP) (TYPEPRED "q(i - 1)")
+     (USE "skip_bound" ("n" "m + 1" "j" "q(i - 1)" "k" "k")) (ASSERT))
+    NIL)
+   NIL NIL (|ext| SUBTYPE "i - 1" "below(index_matching.n)" (264 61 264 66))))
+ (|ext_TCC2| 0
+  (|ext_TCC2-1| NIL 4006685709
+   (""
+    (THEN (SKEEP) (TYPEPRED "q(i - 1)")
+     (USE "skip_bound" ("n" "m + 1" "j" "q(i - 1)" "k" "k")) (ASSERT))
+    NIL)
+   NIL NIL
+   (|ext| SUBTYPE "skip(k)(q(i - 1))"
+    "below((number_fields.+)(1, index_matching.m))" (264 51 264 68))))
+ (|ext_bij| 0
+  (|ext_bij-1| NIL 4006685709
+   (""
+    (THEN (SKEEP) (EXPAND "bijective?") (FLATTEN) (LABEL "qinj" -1)
+     (LABEL "qsurj" -2)
+     (SPREAD (SPLIT)
+      ((THEN (EXPAND "injective?" 1) (SKOLEM 1 ("x1" "x2"))
+        (TYPEPRED "x1" "x2") (FLATTEN) (EXPAND "ext")
+        (SPREAD (CASE "x1 = 0")
+         ((SPREAD (CASE "x2 = 0")
+           ((ASSERT)
+            (THEN (ASSERT) (USE "skip_neq" ("k" "k" "j" "q(x2 - 1)"))
+             (ASSERT))))
+          (SPREAD (CASE "x2 = 0")
+           ((THEN (ASSERT) (USE "skip_neq" ("k" "k" "j" "q(x1 - 1)")) (ASSERT))
+            (THEN (ASSERT)
+             (USE "skip_inj" ("k" "k" "i" "q(x1 - 1)" "j" "q(x2 - 1)"))
+             (ASSERT) (EXPAND "injective?" "qinj")
+             (INST "qinj" "x1 - 1" "x2 - 1") (ASSERT)))))))
+       (THEN (EXPAND "surjective?" 1) (SKOLEM 1 "y") (TYPEPRED "y" "k")
+        (SPREAD (CASE "y = k")
+         ((THEN (INST + "0") (EXPAND "ext") (ASSERT))
+          (THEN (USE "unskip_bound" ("n" "m + 1" "j" "y" "k" "k")) (ASSERT)
+           (EXPAND "surjective?" "qsurj") (INST "qsurj" "unskip(k)(y)")
+           (SKOLEM "qsurj" "x") (TYPEPRED "x") (INST + "x + 1") (EXPAND "ext")
+           (USE "skip_unskip" ("k" "k" "j" "y")) (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|ext_zero_TCC1| 0
+  (|ext_zero_TCC1-1| NIL 4006685709 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|ext_zero| SUBTYPE "0" "below((number_fields.+)(1, index_matching.n))"
+    (301 73 301 74))))
+ (|ext_zero| 0
+  (|ext_zero-1| NIL 4006685709 ("" (THEN (SKEEP) (EXPAND "ext") (PROPAX)) NIL)
+   NIL SHOSTAK))
+ (|ext_succ_TCC1| 0
+  (|ext_succ_TCC1-1| NIL 4006685709 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|ext_succ| SUBTYPE "i + 1" "below((number_fields.+)(1, index_matching.n))"
+    (308 22 308 27))))
+ (|ext_succ| 0
+  (|ext_succ-1| NIL 4006685709 ("" (THEN (SKEEP) (EXPAND "ext") (ASSERT)) NIL)
+   NIL SHOSTAK))
+ (|unext_TCC1| 0
+  (|unext_TCC1-1| NIL 4006685709
+   (""
+    (THEN (SKEEP) (TYPEPRED "p") (EXPAND "injective?") (INST - "i + 1" "0")
+     (USE "unskip_bound" ("n" "m + 1" "j" "p(i + 1)" "k" "p(0)")) (ASSERT))
+    NIL)
+   NIL NIL
+   (|unext| SUBTYPE "i + 1" "below((number_fields.+)(1, index_matching.n))"
+    (315 41 315 46))))
+ (|unext_TCC2| 0
+  (|unext_TCC2-1| NIL 4006685709 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|unext| SUBTYPE "0" "below((number_fields.+)(1, index_matching.n))"
+    (315 35 315 36))))
+ (|unext_TCC3| 0
+  (|unext_TCC3-1| NIL 4006685709
+   (""
+    (THEN (SKEEP) (TYPEPRED "p") (EXPAND "injective?") (INST - "i + 1" "0")
+     (USE "unskip_bound" ("n" "m + 1" "j" "p(i + 1)" "k" "p(0)")) (ASSERT))
+    NIL)
+   NIL NIL
+   (|unext| SUBTYPE "unskip(p(0))(p(i + 1))" "below(index_matching.m)"
+    (315 26 315 48))))
+ (|unext_bij| 0
+  (|unext_bij-1| NIL 4006685709
+   (""
+    (THEN (SKEEP) (TYPEPRED "p") (EXPAND "bijective?") (FLATTEN)
+     (LABEL "pinj" -1) (LABEL "psurj" -2)
+     (SPREAD (SPLIT)
+      ((THEN (EXPAND "injective?" 1) (SKOLEM 1 ("x1" "x2"))
+        (TYPEPRED "x1" "x2") (FLATTEN) (EXPAND "unext")
+        (EXPAND "injective?" "pinj") (INST-CP "pinj" "x1 + 1" "0")
+        (INST-CP "pinj" "x2 + 1" "0") (INST "pinj" "x1 + 1" "x2 + 1")
+        (USE "unskip_inj" ("k" "p(0)" "i" "p(x1 + 1)" "j" "p(x2 + 1)"))
+        (GROUND))
+       (THEN (EXPAND "surjective?" 1) (SKOLEM 1 "y") (TYPEPRED "y")
+        (TYPEPRED "p(0)") (USE "skip_bound" ("n" "m + 1" "j" "y" "k" "p(0)"))
+        (ASSERT) (EXPAND "surjective?" "psurj") (INST "psurj" "skip(p(0))(y)")
+        (SKOLEM "psurj" "x") (TYPEPRED "x")
+        (USE "skip_neq" ("k" "p(0)" "j" "y")) (ASSERT) (INST + "x - 1")
+        (EXPAND "unext") (USE "unskip_skip" ("k" "p(0)" "j" "y")) (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|skip_unext| 0
+  (|skip_unext-1| NIL 4006685709
+   (""
+    (THEN (SKEEP) (TYPEPRED "p") (EXPAND "injective?") (INST - "i + 1" "0")
+     (EXPAND "unext") (USE "skip_unskip" ("k" "p(0)" "j" "p(i + 1)")) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|match?_TCC1| 0
+  (|match?_TCC1-1| NIL 4006684045 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|match?| SUBTYPE "is" "(list_adt[nat].cons?)" (359 17 359 19))))
+ (|match?_TCC2| 0
+  (|match?_TCC2-1| NIL 4006684045 ("" (TERMINATION-TCC) NIL NIL) NIL NIL
+   (|match?| TERMINATION "match?(R)(cdr[nat](is), drop_nth(js, k))"
+    #A((3) BASE-CHAR . "NIL") (359 38 359 73))))
+ (|match_null| 0
+  (|match_null-1| NIL 4006684045
+   ("" (THEN (SKEEP) (EXPAND "match?") (ASSERT)) NIL) NIL SHOSTAK))
+ (|match_cons| 0
+  (|match_cons-1| NIL 4006684045
+   ("" (THEN (SKEEP) (EXPAND "match?" 1 1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|bij_eq_dims_TCC1| 0
+  (|bij_eq_dims_TCC1-1| NIL 4006685989 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|bij_eq_dims| SUBTYPE "p"
+    "[below(index_matching.n) -> below(index_matching.n)]" (380 69 380 70))))
+ (|bij_eq_dims| 0
+  (|bij_eq_dims-1| NIL 4006685989
+   (""
+    (THEN (SKEEP) (EXPAND "bijective?") (FLATTEN)
+     (SPREAD (SPLIT)
+      ((THEN (EXPAND "injective?") (SKEEP) (INST - "x1" "x2") (ASSERT))
+       (THEN (EXPAND "surjective?") (SKEEP) (INST - "y") (SKEEP) (INST + "x")
+        (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|match_bij_fwd_TCC1| 0
+  (|match_bij_fwd_TCC1-1| NIL 4006684045 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|match_bij_fwd| SUBTYPE "i" "below[length[nat](is)]" (393 58 393 59))))
+ (|match_bij_fwd_TCC2| 0
+  (|match_bij_fwd_TCC2-1| NIL 4006684045 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|match_bij_fwd| SUBTYPE "p(i)" "below[length[nat](js)]" (393 70 393 74))))
+ (|match_bij_fwd| 0
+  (|match_bij_fwd-1| NIL 4006684045
+   (""
+    (SPREAD (INDUCT "n")
+     ((THEN (SKEEP) (FLATTEN) (USE "length_zero" ("js" "is")) (ASSERT)
+       (USE "match_null" ("R" "R" "is" "is" "js" "js")) (ASSERT)
+       (USE "length_zero" ("js" "js")) (ASSERT) (SPLIT +)
+       (INST + "LAMBDA (i: below(0)): i") (GRIND))
+      (THEN (SKOSIMP) (LABEL "ih" -1) (SKEEP) (FLATTEN)
+       (USE "length_zero" ("js" "is")) (ASSERT) (REWRITE "match_cons")
+       (SKOSIMP*) (TYPEPRED "k!1") (USE "length_cdr" ("js" "is"))
+       (USE "length_drop_nth" ("js" "js" "k" "k!1")) (ASSERT)
+       (INST "ih" "R" "cdr(is)" "drop_nth(js, k!1)" "m - 1") (ASSERT)
+       (SKOSIMP*)
+       (SPREAD (CASE "1 + j!1 = m")
+        ((THEN (ASSERT) (INST + "ext(j!1, m - 1, k!1, p!1)")
+          (SPREAD (SPLIT +)
+           ((THEN (USE "ext_bij" ("m" "m - 1" "n" "j!1" "k" "k!1" "q" "p!1"))
+             (ASSERT))
+            (THEN (SKOLEM 1 "i") (TYPEPRED "i")
+             (SPREAD (CASE "i = 0")
+              ((THEN (REPLACE -1) (REWRITE "ext_zero")
+                (USE "nth_head" ("is" "is")) (ASSERT))
+               (THEN (INST - "i - 1")
+                (USE "ext_succ"
+                     ("m" "m - 1" "n" "j!1" "k" "k!1" "q" "p!1" "i" "i - 1"))
+                (USE "nth_tail" ("is" "is" "i" "i"))
+                (USE "nth_drop_nth" ("js" "js" "k" "k!1" "j" "p!1(i - 1)"))
+                (ASSERT))))))))
+         (ASSERT))))
+      (THEN (SKEEP) (SKEEP) (SKEEP) (TYPEPRED "p(i)") (ASSERT))
+      (THEN (SKEEP) (SKEEP) (SKEEP) (ASSERT))))
+    NIL)
+   NIL SHOSTAK))
+ (|match_bij_bwd_TCC1| 0
+  (|match_bij_bwd_TCC1-1| NIL 4006684045 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|match_bij_bwd| SUBTYPE "i" "below[length[nat](is)]" (429 39 429 40))))
+ (|match_bij_bwd_TCC2| 0
+  (|match_bij_bwd_TCC2-1| NIL 4006684045 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|match_bij_bwd| SUBTYPE "p(i)" "below[length[nat](js)]" (429 51 429 55))))
+ (|match_bij_bwd| 0
+  (|match_bij_bwd-1| NIL 4006684045
+   (""
+    (SPREAD (INDUCT "n")
+     ((THEN (SKEEP) (SKEEP) (FLATTEN) (USE "length_zero" ("js" "is"))
+       (USE "length_zero" ("js" "js")) (ASSERT)
+       (USE "match_null" ("R" "R" "is" "is" "js" "js")) (ASSERT))
+      (THEN (SKOSIMP) (LABEL "ih" -1) (SKEEP) (SKEEP) (FLATTEN)
+       (LABEL "bij" -4) (LABEL "hp" -5)
+       (SPREAD (CASE "injective?(p)")
+        ((THEN (USE "length_zero" ("js" "is")) (ASSERT) (REWRITE "match_cons")
+          (TYPEPRED "p(0)") (INST + "p(0)")
+          (SPREAD (SPLIT +)
+           ((THEN (INST "hp" "0") (USE "nth_head" ("is" "is")) (ASSERT))
+            (THEN (USE "length_cdr" ("js" "is"))
+             (USE "length_drop_nth" ("js" "js" "k" "p(0)")) (ASSERT)
+             (INST "ih" "R" "cdr(is)" "drop_nth(js, p(0))"
+              "unext(j!1, j!1, p)")
+             (THEN (SPLIT "ih") (PROPAX) (SPLIT +) (ASSERT)
+              (USE "length_drop_nth" ("js" "js" "k" "p(0)")) (REPLACE -7)
+              (ASSERT) (USE "unext_bij" ("n" "j!1" "m" "j!1" "p" "p")) (ASSERT)
+              (SKOLEM 1 "i") (TYPEPRED "i") (INST "hp" "i + 1")
+              (USE "nth_tail" ("is" "is" "i" "i + 1"))
+              (USE "nth_drop_nth"
+                   ("js" "js" "k" "p(0)" "j" "unext(j!1, j!1, p)(i)"))
+              (USE "skip_unext" ("n" "j!1" "m" "j!1" "p" "p" "i" "i"))
+              (ASSERT))))))
+         (THEN (EXPAND "bijective?" "bij") (FLATTEN) (PROPAX)))))
+      (THEN (SKEEP) (SKEEP) (TYPEPRED "p(i)") (ASSERT))
+      (THEN (SKEEP) (SKEEP) (ASSERT))))
+    NIL)
+   NIL SHOSTAK))
+ (|match_bij_TCC1| 0
+  (|match_bij_TCC1-1| NIL 4006684045 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|match_bij| SUBTYPE "i" "below[length[nat](is)]" (466 61 466 62))))
+ (|match_bij_TCC2| 0
+  (|match_bij_TCC2-1| NIL 4006684045 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|match_bij| SUBTYPE "p(i)" "below[length[nat](js)]" (466 73 466 77))))
+ (|match_bij| 0
+  (|match_bij-1| NIL 4006684045
+   (""
+    (THEN (SKEEP) (IFF)
+     (SPREAD (SPLIT)
+      ((THEN (FLATTEN)
+        (USE "match_bij_fwd" ("n" "n" "m" "m" "is" "is" "js" "js" "R" "R"))
+        (ASSERT))
+       (THEN (FLATTEN) (SKOSIMP*)
+        (USE "bij_eq_dims" ("n" "n" "m" "m" "p" "p!1")) (ASSERT)
+        (USE "match_bij_bwd" ("n" "n" "is" "is" "js" "js" "R" "R" "p" "p!1"))
+        (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|match_idx| 0
+  (|match_idx-1| NIL 4006684045
+   (""
+    (THEN (SKEEP) (AUTO-REWRITE "nth_idx" "length_idx")
+     (USE "match_bij" ("n" "n" "m" "m" "is" "idx(n)" "js" "idx(m)" "R" "R"))
+     (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|bij_inverse_below| 0
+  (|bij_inverse_below-1| NIL 4006686450
+   (""
+    (THEN (SKEEP)
+     (USE "bijective_inverse_exists[below(n), below(m)]" ("f" "p"))
+     (EXPAND "exists1") (FLATTEN) (SKOLEM -1 "q") (INST + "q")
+     (USE "bij_inv_is_bij_alt[below(n), below(m)]" ("f" "p" "g" "q"))
+     (SPREAD (SPLIT +)
+      ((PROPAX)
+       (THEN (SKOLEM 1 "i")
+        (USE "comp_inverse_left_alt[below(n), below(m)]"
+             ("f" "p" "g" "q" "d" "i")))
+       (THEN (SKOLEM 1 "j")
+        (USE "comp_inverse_right_alt[below(n), below(m)]"
+             ("f" "p" "g" "q" "r" "j"))))))
+    NIL)
+   NIL SHOSTAK))
+ (|bij_compose_below| 0
+  (|bij_compose_below-1| NIL 4006686450
+   (""
+    (THEN (SKEEP) (EXPAND "bijective?") (FLATTEN)
+     (SPREAD (SPLIT +)
+      ((THEN (EXPAND "injective?") (SKEEP) (INST -4 "p(x1)" "p(x2)") (ASSERT)
+        (INST -2 "x1" "x2") (ASSERT))
+       (THEN (EXPAND "surjective?") (SKOLEM 1 "z") (INST -4 "z")
+        (SKOLEM -4 "y") (INST -2 "y") (SKOLEM -2 "x") (INST + "x") (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|bij_id_below| 0
+  (|bij_id_below-1| NIL 4006686817
+   (""
+    (THEN (SKEEP) (EXPAND "bijective?")
+     (SPREAD (SPLIT +)
+      ((THEN (EXPAND "injective?") (SKEEP) (ASSERT))
+       (THEN (EXPAND "surjective?") (SKOLEM 1 "y") (INST + "y")))))
+    NIL)
+   NIL SHOSTAK))
+ (|bij_sym_rel| 0
+  (|bij_sym_rel-1| NIL 4006686817
+   (""
+    (THEN (SKEEP) (USE "bij_inverse_below" ("n" "n" "m" "m" "p" "p")) (ASSERT)
+     (SKOLEM -1 "q") (FLATTEN) (INST + "q")
+     (SPREAD (SPLIT +)
+      ((PROPAX)
+       (THEN (SKOLEM 1 "j") (INST -3 "j") (INST -6 "q(j)")
+        (INST -5 "q(j)" "p(q(j))") (REPLACE -3) (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|bij_trans_rel| 0
+  (|bij_trans_rel-1| NIL 4006686817
+   (""
+    (THEN (SKEEP) (INST + "LAMBDA (i: below(n)): q(p(i))")
+     (SPREAD (SPLIT +)
+      ((THEN
+        (USE "bij_compose_below" ("n" "n" "m" "m" "a" "a" "p" "p" "q" "q"))
+        (ASSERT))
+       (THEN (SKOLEM 1 "i") (INST -4 "i") (INST -5 "p(i)")
+        (INST -3 "i" "p(i)" "q(p(i))") (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|match_idx_refl| 0
+  (|match_idx_refl-1| NIL 4006686817
+   (""
+    (THEN (SKEEP) (REWRITE "match_idx" 1) (ASSERT)
+     (INST + "LAMBDA (i: below(n)): i") (USE "bij_id_below" ("n" "n"))
+     (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|match_idx_sym| 0
+  (|match_idx_sym-1| NIL 4006686817
+   (""
+    (THEN (SKEEP) (REWRITE "match_idx" -2) (REWRITE "match_idx" 1) (FLATTEN)
+     (SKOSIMP*) (USE "bij_sym_rel" ("n" "n" "m" "m" "R" "R" "S" "S" "p" "p!1"))
+     (ASSERT) (SKOSIMP*) (ASSERT) (INST + "q!1") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|match_idx_trans| 0
+  (|match_idx_trans-1| NIL 4006686817
+   (""
+    (THEN (SKEEP) (REWRITE "match_idx" -2) (REWRITE "match_idx" -3)
+     (REWRITE "match_idx" 1) (FLATTEN) (SKOSIMP*)
+     (USE "bij_trans_rel"
+          ("n" "n" "m" "m" "a" "a" "R" "R" "S" "S" "T" "T" "p" "p!1" "q"
+           "p!2"))
+     (ASSERT) (SKOSIMP*) (ASSERT) (INST + "r!1") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|bsum_TCC1| 0
+  (|bsum_TCC1-1| NIL 4006690300 ("" (THEN (SKEEP) (ASSERT)) NIL) NIL NIL
+   (|bsum| SUBTYPE "N - n" "nat" (592 16 592 21))))
+ (|bsum_TCC2| 0
+  (|bsum_TCC2-1| NIL 4006690300
+   ("" (THEN (SKEEP) (TYPEPRED "p(i)") (ASSERT)) NIL) NIL NIL
+   (|bsum| SUBTYPE "p(i)" "below(index_matching.M)" (593 40 593 44))))
+ (|bsum_TCC3| 0
+  (|bsum_TCC3-1| NIL 4006690300
+   ("" (THEN (SKEEP) (TYPEPRED "q(i - n)") (ASSERT)) NIL) NIL NIL
+   (|bsum| SUBTYPE "i - n"
+    "below((number_fields.-)(index_matching.N, index_matching.n))"
+    (593 56 593 61))))
+ (|bsum_TCC4| 0
+  (|bsum_TCC4-1| NIL 4006690300 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|bsum| SUBTYPE "m + q(i - n)" "below(index_matching.M)" (593 50 593 62))))
+ (|bsum_bij| 0
+  (|bsum_bij-1| NIL 4006690301
+   (""
+    (THEN (SKEEP) (EXPAND "bijective?") (FLATTEN)
+     (SPREAD (SPLIT +)
+      ((THEN (EXPAND "injective?") (SKOLEM 1 ("x1" "x2")) (TYPEPRED "x1" "x2")
+        (FLATTEN) (EXPAND "bsum")
+        (SPREAD (CASE "x1 < n")
+         ((SPREAD (CASE "x2 < n")
+           ((THEN (ASSERT) (INST -6 "x1" "x2") (ASSERT))
+            (THEN (ASSERT) (TYPEPRED "p(x1)") (TYPEPRED "q(x2 - n)")
+             (ASSERT))))
+          (SPREAD (CASE "x2 < n")
+           ((THEN (ASSERT) (TYPEPRED "p(x2)") (TYPEPRED "q(x1 - n)") (ASSERT))
+            (THEN (ASSERT) (INST -6 "x1 - n" "x2 - n") (ASSERT)))))))
+       (THEN (EXPAND "surjective?") (SKOLEM 1 "y") (TYPEPRED "y")
+        (EXPAND "bsum")
+        (SPREAD (CASE "y < m")
+         ((THEN (INST -4 "y") (SKOLEM -4 "x") (TYPEPRED "x") (INST + "x")
+           (ASSERT))
+          (THEN (INST -5 "y - m") (ASSERT) (SKOLEM -5 "x") (TYPEPRED "x")
+           (INST + "n + x") (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|bij_retype_TCC1| 0
+  (|bij_retype_TCC1-1| NIL 4006690973 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|bij_retype| SUBTYPE "p"
+    "[below(index_matching.n2) -> below(index_matching.m2)]" (630 85 630 86))))
+ (|bij_retype| 0
+  (|bij_retype-1| NIL 4006690973
+   (""
+    (THEN (SKEEP) (EXPAND "bijective?") (FLATTEN)
+     (SPREAD (SPLIT)
+      ((THEN (EXPAND "injective?") (SKEEP) (INST - "x1" "x2") (ASSERT))
+       (THEN (EXPAND "surjective?") (SKEEP) (INST - "y") (SKEEP) (INST + "x")
+        (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|rot_TCC1| 0
+  (|rot_TCC1-1| NIL 4006694250 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|rot| SUBTYPE "k + i"
+    "below((number_fields.+)(index_matching.k, index_matching.n))"
+    (640 44 640 49))))
+ (|rot_TCC2| 0
+  (|rot_TCC2-1| NIL 4006694250 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|rot| SUBTYPE "i - n"
+    "below((number_fields.+)(index_matching.k, index_matching.n))"
+    (640 55 640 60))))
+ (|rot_bij| 0
+  (|rot_bij-1| NIL 4006694251
+   (""
+    (THEN (SKEEP) (EXPAND "bijective?")
+     (SPREAD (SPLIT +)
+      ((THEN (EXPAND "injective?") (SKOLEM 1 ("x1" "x2")) (TYPEPRED "x1" "x2")
+        (FLATTEN) (EXPAND "rot") (LIFT-IF) (GROUND) (LIFT-IF) (GROUND))
+       (THEN (EXPAND "surjective?") (SKOLEM 1 "y") (TYPEPRED "y")
+        (EXPAND "rot")
+        (SPREAD (CASE "y < k")
+         ((THEN (INST + "y + n") (ASSERT))
+          (THEN (INST + "y - k") (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK)))
+

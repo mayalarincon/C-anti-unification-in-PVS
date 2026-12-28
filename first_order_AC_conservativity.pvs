@@ -1,0 +1,150 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%  Equality modulo AC versus C and syntactic equality %%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Mariano Miguel Moscato      AMA/NASA LaRC Formal Methods
+% Maria Julia Dias Lima       Universidade de Brasilia
+% Marcos Mercandeli Rodrigues Universidade de Brasilia
+% Temur Kutsia                RISC/Johannes Kepler Universitaet Linz
+% Thaynara Arielly de Lima    Universidade Federal de Goias
+% Mauricio Ayala-Rincon       Universidade Federal de Goias,
+%                             Universidade de Brasilia
+%
+%    Last modified 19th December, 2026
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% Conservativity of the equality modulo AC (≈ of first_order_AC_equality)
+% with respect to the previous developments:
+%   - without A symbols, AC-terms are C-terms (AC_term_no_A_symbols, in
+%     first_order_AC_terms) and ≈ coincides on them with the C-equality
+%     eq_C of first_order_C_equality: eq_AC_eq_C;
+%   - without A and C symbols, ≈ is the syntactic equality on all
+%     first-order terms: eq_AC_syntactic.
+% As for C_symbol in the C development, the "no A symbols" condition is a
+% hypothesis of the lemmas, not an ASSUMPTION of the theory, so that
+% the theory stays a conservative extension.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+first_order_AC_conservativity[(IMPORTING first_order_substitution)
+                              A_symbol, C_symbol: PRED[f_symbol]]: THEORY
+BEGIN
+
+IMPORTING first_order_AC_substitution[A_symbol, C_symbol],
+          first_order_C_equality[C_symbol]
+
+f: VAR f_symbol
+s, t: VAR C_term
+u, v, s1, t1: VAR first_order_term
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%  Without A symbols: ≈ is eq_C  %%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+eq_AC_eq_C_step: LEMMA
+    (FORALL f: NOT A_symbol(f)) AND
+    (FORALL u, v: size(u) < size(s) AND C_term?(u) AND C_term?(v) IMPLIES
+                  (u ≈ v IFF eq_C(u, v)))
+    IMPLIES (s ≈ t IFF eq_C(s, t))
+%|- eq_AC_eq_C_step : PROOF
+%|- (then (skeep) (label "noA" -1) (label "ih" -2) (typepred "s") (typepred "t")
+%|-       (rewrite "eq_C_unfold" 1)
+%|-  (spread (case "app?(s)")
+%|-   ((then (assert)
+%|-     (spread (case "app?(t)")
+%|-      ((then (inst "noA" "f_sym(s)")
+%|-             (use "eq_AC_app_else" ("s" "s" "t" "t")) (assert)
+%|-             (use "size_app_lt" ("t" "s"))
+%|-             (use "C_term_arg" ("u" "s")) (use "C_term_arg" ("u" "t"))
+%|-             (assert) (flatten)
+%|-             (inst-cp "ih" "arg(s)" "arg(t)")
+%|-             (spread (case "C_symbol(f_sym(s)) AND f_sym(s) = f_sym(t)")
+%|-              ((then (flatten)
+%|-                (use "C_term_arg_pair" ("u" "s")) (use "C_term_arg_pair" ("u" "t"))
+%|-                (assert) (flatten)
+%|-                (use "C_term_term1" ("u" "arg(s)")) (use "C_term_term2" ("u" "arg(s)"))
+%|-                (use "C_term_term1" ("u" "arg(t)")) (use "C_term_term2" ("u" "arg(t)"))
+%|-                (use "size_app_pair_lt" ("t" "s"))
+%|-                (assert) (flatten)
+%|-                (inst-cp "ih" "term1(arg(s))" "term2(arg(t))")
+%|-                (inst "ih" "term2(arg(s))" "term1(arg(t))")
+%|-                (assert) (flatten) (assert) (ground))
+%|-               (then (assert) (ground)))))
+%|-       (then (use "eq_AC_app_not_app" ("s" "s" "t" "t")) (assert)))))
+%|-    (spread (case "pair?(s)")
+%|-     ((then (assert) (use "eq_AC_pair" ("s" "s" "t" "t")) (assert)
+%|-            (spread (case "pair?(t)")
+%|-             ((then (use "size_pair_lt" ("t" "s"))
+%|-                    (use "C_term_term1" ("u" "s")) (use "C_term_term2" ("u" "s"))
+%|-                    (use "C_term_term1" ("u" "t")) (use "C_term_term2" ("u" "t"))
+%|-                    (assert) (flatten)
+%|-                    (inst-cp "ih" "term1(s)" "term1(t)") (inst "ih" "term2(s)" "term2(t)")
+%|-                    (assert) (flatten) (assert) (ground))
+%|-              (assert))))
+%|-      (then (assert) (use "eq_AC_atom" ("s" "s" "t" "t")) (assert)))))))
+%|- QED
+
+% without A symbols, the equality modulo AC is the C-equality on C-terms
+eq_AC_eq_C: LEMMA
+    (FORALL f: NOT A_symbol(f)) IMPLIES (s ≈ t IFF eq_C(s, t))
+%|- eq_AC_eq_C : PROOF
+%|- (then (measure-induct+ "size(s)" ("s" "t")) (label "ih" -1) (flatten)
+%|-       (use "eq_AC_eq_C_step" ("s" "x!1`1" "t" "x!1`2"))
+%|-       (split -1) (skeep) (inst "ih" "(u, v)") (assert) (prop))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%  Without A and C symbols: ≈ is syntactic  %%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% extensionality of applications and pairs
+app_ext: LEMMA
+    app?(u) AND app?(v) IMPLIES (u = v IFF (f_sym(u) = f_sym(v) AND arg(u) = arg(v)))
+%|- app_ext : PROOF
+%|- (then (skeep) (lemma "first_order_term_app_eta")
+%|-       (inst-cp - "u") (inst - "v") (ground))
+%|- QED
+
+pair_ext: LEMMA
+    pair?(u) AND pair?(v) IMPLIES (u = v IFF (term1(u) = term1(v) AND term2(u) = term2(v)))
+%|- pair_ext : PROOF
+%|- (then (skeep) (lemma "first_order_term_pair_eta")
+%|-       (inst-cp - "u") (inst - "v") (ground))
+%|- QED
+
+eq_AC_syntactic_step: LEMMA
+    (FORALL f: NOT A_symbol(f) AND NOT C_symbol(f)) AND
+    (FORALL u, v: size(u) < size(s1) IMPLIES (u ≈ v IFF u = v))
+    IMPLIES (s1 ≈ t1 IFF s1 = t1)
+%|- eq_AC_syntactic_step : PROOF
+%|- (then (skeep) (label "noAC" -1) (label "ih" -2)
+%|-  (spread (case "app?(s1)")
+%|-   ((spread (case "app?(t1)")
+%|-     ((then (inst "noAC" "f_sym(s1)")
+%|-            (use "eq_AC_app_else" ("s" "s1" "t" "t1"))
+%|-            (use "app_ext" ("u" "s1" "v" "t1"))
+%|-            (use "size_app_lt" ("t" "s1"))
+%|-            (inst "ih" "arg(s1)" "arg(t1)")
+%|-            (assert) (flatten) (assert) (ground))
+%|-      (then (use "eq_AC_app_not_app" ("s" "s1" "t" "t1")) (assert))))
+%|-    (spread (case "pair?(s1)")
+%|-     ((then (use "eq_AC_pair" ("s" "s1" "t" "t1")) (assert)
+%|-            (spread (case "pair?(t1)")
+%|-             ((then (use "pair_ext" ("u" "s1" "v" "t1"))
+%|-                    (use "size_pair_lt" ("t" "s1")) (assert) (flatten)
+%|-                    (inst-cp "ih" "term1(s1)" "term1(t1)") (inst "ih" "term2(s1)" "term2(t1)")
+%|-                    (assert) (flatten) (assert) (ground))
+%|-              (assert))))
+%|-      (then (use "eq_AC_atom" ("s" "s1" "t" "t1")) (assert)))))))
+%|- QED
+
+% without A and C symbols, the equality modulo AC is the syntactic equality
+eq_AC_syntactic: LEMMA
+    (FORALL f: NOT A_symbol(f) AND NOT C_symbol(f)) IMPLIES (s1 ≈ t1 IFF s1 = t1)
+%|- eq_AC_syntactic : PROOF
+%|- (then (measure-induct+ "size(s1)" ("s1" "t1")) (label "ih" -1) (flatten)
+%|-       (use "eq_AC_syntactic_step" ("s1" "x!1`1" "t1" "x!1`2"))
+%|-       (split -1) (skeep) (inst "ih" "(u, v)") (assert) (prop))
+%|- QED
+
+END first_order_AC_conservativity

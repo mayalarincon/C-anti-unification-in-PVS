@@ -1,0 +1,345 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%  Soundness and completeness of antiunifyC via antiunifyAC       %%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Mariano Miguel Moscato      AMA/NASA LaRC Formal Methods
+% Maria Julia Dias Lima       Universidade de Brasilia
+% Marcos Mercandeli Rodrigues Universidade de Brasilia
+% Temur Kutsia                RISC/Johannes Kepler Universitaet Linz
+% Thaynara Arielly de Lima    Universidade Federal de Goias
+% Mauricio Ayala-Rincon       Universidade Federal de Goias,
+%                             Universidade de Brasilia
+%
+%    Last modified 27th December, 2026
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Corollaries of antiunifyAC_C_equivalence (antiunif_AC_conservativity):
+% the soundness and completeness of antiunifyC (antiunif_C,
+% antiunif_C_completeness) follow from the soundness and completeness of
+% antiunifyAC (antiunif_AC_algorithm, antiunif_AC_compl_main) for
+% signatures without associative symbols.
+%
+% Main results:
+%   - C_antiunify_is_sound_via_AC   (statement of C_antiunify_is_sound);
+%   - C_antiunif_is_complete_via_AC (statement of C_antiunif_is_complete).
+%
+% The bridging lemmas relate the notions of antiunif_AC[no_A, C_symbol]
+% and antiunif_C[C_symbol] (lists of configurations, generalizers,
+% ancestors, more general substitutions) on data of antiunif_C.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+antiunif_AC_C_corollaries[(IMPORTING first_order_substitution)
+                          C_symbol: PRED[f_symbol]]: THEORY
+BEGIN
+
+  IMPORTING antiunif_AC_conservativity[C_symbol]
+
+  cfg: VAR (antiunif_C[C_symbol].validConfiguration?)
+  lcf: VAR list[(antiunif_C[C_symbol].validConfiguration?)]
+  nconf: VAR antiunif_C[C_symbol].qs_normal_conf
+  lnc: VAR list[antiunif_C[C_symbol].qs_normal_conf]
+  ut: VAR antiunif_C[C_symbol].AUT
+  lut: VAR list[antiunif_C[C_symbol].AUT]
+  sg, rl, rr: VAR nice_C_sub[C_symbol]
+  dl, sb: VAR C_sub[C_symbol]
+  vs: VAR finite_set[variable]
+  vplc: VAR valid_plc[C_symbol]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 1. Lists of configurations
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+  length_confs_AC_C: LEMMA
+    length[(antiunif_AC[no_A, C_symbol].validConfiguration?)](lcf) =
+      length[(antiunif_C[C_symbol].validConfiguration?)](lcf)
+%|- length_confs_AC_C : PROOF
+%|- (spread (induct "lcf")
+%|-  ((then (expand "length") (assert))
+%|-   (then (skeep) (expand "length" 1) (assert))))
+%|- QED
+
+  length_nconfs_AC_C: LEMMA
+    length[antiunif_AC[no_A, C_symbol].qs_normal_conf](lnc) =
+      length[antiunif_C[C_symbol].qs_normal_conf](lnc)
+%|- length_nconfs_AC_C : PROOF
+%|- (spread (induct "lnc")
+%|-  ((then (expand "length") (assert))
+%|-   (then (skeep) (expand "length" 1) (assert))))
+%|- QED
+
+  member_nconfs_AC_C: LEMMA
+    member[antiunif_AC[no_A, C_symbol].qs_normal_conf](nconf, lnc) =
+      member[antiunif_C[C_symbol].qs_normal_conf](nconf, lnc)
+%|- member_nconfs_AC_C : PROOF
+%|- (spread (induct "lnc")
+%|-  ((then (skeep) (expand "member") (propax))
+%|-   (then (skolem 1 ("h" "t")) (flatten) (skeep) (inst -1 "nconf") (expand "member" 1) (assert))))
+%|- QED
+
+  nth_confs_AC_C: LEMMA
+    FORALL (i: below(length(lcf))):
+      nth[(antiunif_AC[no_A, C_symbol].validConfiguration?)](lcf, i) =
+        nth[(antiunif_C[C_symbol].validConfiguration?)](lcf, i)
+%|- nth_confs_AC_C_TCC* : PROOF
+%|- (then (skeep*) (rewrite "length_confs_AC_C") (assert))
+%|- QED
+%|- nth_confs_AC_C : PROOF
+%|- (spread (induct "lcf")
+%|-  ((then (skeep) (typepred "i") (expand "length") (assert))
+%|-   (then (skolem 1 ("h" "t")) (flatten) (skeep) (label "IH" -1) (typepred "i")
+%|-         (expand "length" -1) (expand "nth" 1)
+%|-         (spread (case "i = 0")
+%|-          ((assert)
+%|-           (then (assert) (inst "IH" "i - 1") (assert)))))))
+%|- QED
+
+  nth_nconfs_AC_C: LEMMA
+    FORALL (i: below(length(lnc))):
+      nth[antiunif_AC[no_A, C_symbol].qs_normal_conf](lnc, i) =
+        nth[antiunif_C[C_symbol].qs_normal_conf](lnc, i)
+%|- nth_nconfs_AC_C_TCC* : PROOF
+%|- (then (skeep*) (rewrite "length_nconfs_AC_C") (assert))
+%|- QED
+%|- nth_nconfs_AC_C : PROOF
+%|- (spread (induct "lnc")
+%|-  ((then (skeep) (typepred "i") (expand "length") (assert))
+%|-   (then (skolem 1 ("h" "t")) (flatten) (skeep) (label "IH" -1) (typepred "i")
+%|-         (expand "length" -1) (expand "nth" 1)
+%|-         (spread (case "i = 0")
+%|-          ((assert)
+%|-           (then (assert) (inst "IH" "i - 1") (assert)))))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 2. Substitutions built from solved AUTs, generalizers
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+  build_left_AC_C: LEMMA
+    FORALL (lv: (antiunif_C[C_symbol].valid_AUTs?)):
+      antiunif_AC[no_A, C_symbol].build_subs_left(lv) = antiunif_C[C_symbol].build_subs_left(lv)
+%|- build_left_AC_C_TCC* : PROOF
+%|- (then (skeep*) (rewrite "valid_AUTs_AC_C") (assert))
+%|- QED
+%|- build_left_AC_C : PROOF
+%|- (branch (measure-induct+ "length[antiunif_C[C_symbol].AUT](lv)" ("lv"))
+%|-  ((then (label "IH" -1)
+%|-       (expand "build_subs_left" 1 (1 2))
+%|-       (spread (case "null?(x!1)")
+%|-        ((assert)
+%|-         (then (lemma "antiunif_C[C_symbol].validity_cdr_valid_AUTs" ("laut" "x!1")) (assert)
+%|-          (spread (case "length[antiunif_C[C_symbol].AUT](cdr(x!1)) < length[antiunif_C[C_symbol].AUT](x!1)")
+%|-           ((spread (case "cdr[antiunif_AC[no_A, C_symbol].AUT](x!1) = cdr(x!1)")
+%|-             ((then (replace -1 :hide? t)
+%|-                    (inst "IH" "cdr(x!1)") (assert) (replace "IH" 2 :hide? t)
+%|-                    (spread (lemma "car_AUTs_AC_C" ("laut" "x!1"))
+%|-                     ((spread (split -1) ((then (replace -1 2) (assert)) (assert))))))
+%|-              (then (lemma "cdr_AUTs_AC_C" ("laut" "x!1"))
+%|-                    (assert))))
+%|-            (then (expand "length" 1 2) (assert))))))))
+%|-   (then (rewrite "valid_AUTs_AC_C") (typepred "lv!1") (assert))))
+%|- QED
+
+  build_right_AC_C: LEMMA
+    FORALL (lv: (antiunif_C[C_symbol].valid_AUTs?)):
+      antiunif_AC[no_A, C_symbol].build_subs_right(lv) = antiunif_C[C_symbol].build_subs_right(lv)
+%|- build_right_AC_C_TCC* : PROOF
+%|- (then (skeep*) (rewrite "valid_AUTs_AC_C") (assert))
+%|- QED
+%|- build_right_AC_C : PROOF
+%|- (branch (measure-induct+ "length[antiunif_C[C_symbol].AUT](lv)" ("lv"))
+%|-  ((then (label "IH" -1)
+%|-       (expand "build_subs_right" 1 (1 2))
+%|-       (spread (case "null?(x!1)")
+%|-        ((assert)
+%|-         (then (lemma "antiunif_C[C_symbol].validity_cdr_valid_AUTs" ("laut" "x!1")) (assert)
+%|-          (spread (case "length[antiunif_C[C_symbol].AUT](cdr(x!1)) < length[antiunif_C[C_symbol].AUT](x!1)")
+%|-           ((spread (case "cdr[antiunif_AC[no_A, C_symbol].AUT](x!1) = cdr(x!1)")
+%|-             ((then (replace -1 :hide? t)
+%|-                    (inst "IH" "cdr(x!1)") (assert) (replace "IH" 2 :hide? t)
+%|-                    (spread (lemma "car_AUTs_AC_C" ("laut" "x!1"))
+%|-                     ((spread (split -1) ((then (replace -1 2) (assert)) (assert))))))
+%|-              (then (lemma "cdr_AUTs_AC_C" ("laut" "x!1"))
+%|-                    (assert))))
+%|-            (then (expand "length" 1 2) (assert))))))))
+%|-   (then (rewrite "valid_AUTs_AC_C") (typepred "lv!1") (assert))))
+%|- QED
+
+  generalizer_AUT_AC_C: LEMMA
+    FORALL (uv: (antiunif_C[C_symbol].validAUT?)):
+      antiunif_AC[no_A, C_symbol].generalizer_AC?(uv, sg, rl, rr) =
+        antiunif_C[C_symbol].generalizer_C?(uv, sg, rl, rr)
+%|- generalizer_AUT_AC_C_TCC* : PROOF
+%|- (then (skeep*) (rewrite "validAUT_AC_C") (assert))
+%|- QED
+%|- generalizer_AUT_AC_C : PROOF
+%|- (then (skeep) (expand "generalizer_AC?") (expand "generalizer_C?")
+%|-       (lemma "subs_C_var" ("sigma" "append(rl, sg)" "X" "uv`label"))
+%|-       (lemma "subs_C_var" ("sigma" "append(rr, sg)" "X" "uv`label"))
+%|-       (lemma "eq_AC_C" ("s" "subs(append(rl, sg))(uv`label)" "u" "uv`lhs"))
+%|-       (lemma "eq_AC_C" ("s" "subs(append(rr, sg))(uv`label)" "u" "uv`rhs"))
+%|-       (replace -1 1) (replace -2 1) (assert))
+%|- QED
+
+  generalizer_AUTs_AC_C: LEMMA
+    FORALL (lv: (antiunif_C[C_symbol].valid_AUTs?)):
+      antiunif_AC[no_A, C_symbol].generalizer_AC?(lv, sg, rl, rr) =
+        antiunif_C[C_symbol].generalizer_C?(lv, sg, rl, rr)
+%|- generalizer_AUTs_AC_C_TCC* : PROOF
+%|- (then (skeep*) (rewrite "valid_AUTs_AC_C") (assert))
+%|- QED
+%|- generalizer_AUTs_AC_C : PROOF
+%|- (then (skeep) (expand "generalizer_AC?" 1 1) (expand "generalizer_C?" 1 1) (iff)
+%|-  (spread (split 1)
+%|-   ((then (flatten) (label "H" -1) (skolem 1 "uv") (flatten) (inst "H" "uv")
+%|-          (lemma "member_AUTs_AC_C" ("aut" "uv" "laut" "lv")) (replace -1 :hide? t)
+%|-          (lemma "generalizer_AUT_AC_C" ("uv" "uv" "sg" "sg" "rl" "rl" "rr" "rr")) (replace -1 :hide? t)
+%|-          (assert) (rewrite "validAUT_AC_C") (assert))
+%|-    (then (flatten) (label "H" -1) (skolem 1 "uv") (flatten) (inst "H" "uv")
+%|-          (lemma "member_AUTs_AC_C" ("aut" "uv" "laut" "lv")) (replace -1 :hide? t)
+%|-          (lemma "generalizer_AUT_AC_C" ("uv" "uv" "sg" "sg" "rl" "rl" "rr" "rr")) (replace -1 :hide? t)
+%|-          (assert) (typepred "uv") (rewrite "validAUT_AC_C") (assert)
+%|-          (lemma "AC_term_C_term" ("t" "uv`lhs")) (lemma "AC_term_C_term" ("t" "uv`rhs")) (assert)))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 3. Notions of the completeness proofs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+  more_general_AC_C: LEMMA
+    more_general_AC?[no_A, C_symbol](dl, sb, vs) IMPLIES more_general_C?[C_symbol](dl, sb, vs)
+%|- more_general_AC_C : PROOF
+%|- (then (skeep) (expand "more_general_AC?") (expand "more_general_C?") (skolem -1 "g")
+%|-       (inst 1 "g") (expand "eq_AC_sub?") (expand "eq_C_sub?") (skolem 1 "X") (flatten)
+%|-       (inst -1 "X") (assert)
+%|-       (lemma "subs_C_var" ("sigma" "sb" "X" "X"))
+%|-       (lemma "subs_C_var" ("sigma" "append(g, dl)" "X" "X"))
+%|-       (lemma "eq_AC_C" ("s" "subs(sb)(X)" "u" "subs(append(g, dl))(X)"))
+%|-       (assert))
+%|- QED
+
+  generalizer_conf_C_AC: LEMMA
+    FORALL (gm: nice_C_sub[C_symbol]):
+      antiunif_C_completeness[C_symbol].generalizer_C?(cfg)(gm) IMPLIES
+        antiunif_AC_completeness[no_A, C_symbol].generalizer_AC_conf?(cfg)(gm)
+%|- generalizer_conf_C_AC : PROOF
+%|- (then (skeep) (expand "generalizer_C?") (expand "generalizer_AC_conf?") (flatten)
+%|-       (rewrite "labels_AUTs_AC_C") (assert)
+%|-       (skolem -2 ("tl" "tr")) (inst 1 "tl" "tr") (skolem 1 "uv") (typepred "uv")
+%|-       (lemma "member_AUTs_AC_C" ("aut" "uv" "laut" "cfg`unsolved")) (replace -1 :hide? t)
+%|-       (inst -3 "uv") (assert)
+%|-       (lemma "subs_C_var" ("sigma" "append(tl, gm)" "X" "uv`label"))
+%|-       (lemma "subs_C_var" ("sigma" "append(tr, gm)" "X" "uv`label"))
+%|-       (lemma "eq_AC_C" ("s" "subs(append(tl, gm))(uv`label)" "u" "uv`lhs"))
+%|-       (lemma "eq_AC_C" ("s" "subs(append(tr, gm))(uv`label)" "u" "uv`rhs"))
+%|-       (replace -1 1) (replace -2 1) (assert)
+%|-       (lemma "AC_term_C_term" ("t" "uv`lhs")) (lemma "AC_term_C_term" ("t" "uv`rhs")) (assert))
+%|- QED
+
+  ancestor_AC_C: LEMMA
+    antiunif_AC[no_A, C_symbol].ancestor?(cfg, nconf) IMPLIES
+      antiunif_C[C_symbol].ancestor?(cfg, nconf)
+%|- ancestor_AC_C : PROOF
+%|- (then (skeep) (expand "ancestor?") (skolem -1 "theta") (inst 1 "theta") (flatten)
+%|-       (rewrite "vars_conf_AC_C") (rewrite "vars_conf_AC_C") (rewrite "append_AUTs_AC_C")
+%|-       (rewrite "labels_AUTs_AC_C") (rewrite "labels_AUTs_AC_C") (rewrite "labels_AUTs_AC_C")
+%|-       (rewrite "labels_AUTs_AC_C") (rewrite "labels_AUTs_AC_C")
+%|-  (spread (split 1)
+%|-   ((assert)
+%|-    (assert)
+%|-    (then (skolem 1 "x") (flatten) (inst -3 "x") (assert))
+%|-    (then (skolem 1 "uv") (flatten) (inst -5 "uv")
+%|-          (lemma "member_AUTs_AC_C" ("aut" "uv" "laut" "cfg`solved")) (replace -1 :hide? t)
+%|-          (lemma "member_AUTs_AC_C" ("aut" "uv" "laut" "nconf`solved")) (replace -1 :hide? t)
+%|-          (assert)))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 4. Corollaries
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% antiunifyAC applied to the pair of projections of vplc is antiunifyC(vplc),
+% given as the pair of its projections
+  antiunifyAC_pairs: LEMMA
+    antiunif_AC_algorithm[no_A, C_symbol].antiunifyAC((vplc`1, vplc`2)) =
+      (antiunif_C[C_symbol].antiunifyC(vplc)`1, antiunif_C[C_symbol].antiunifyC(vplc)`2)
+%|- antiunifyAC_pairs_TCC* : PROOF
+%|- (then (skeep*) (rewrite "valid_plc_AC_C") (typepred "vplc") (lemma "plc_eta_C" ("vplc" "vplc"))
+%|-       (replace -1 -2) (assert))
+%|- QED
+%|- antiunifyAC_pairs : PROOF
+%|- (then (skeep) (lemma "antiunifyAC_eta" ("vplc" "vplc")) (replace -1 1 :dir rl :hide? t)
+%|-       (lemma "antiunifyAC_C_equivalence" ("vplc" "vplc")) (replace -1 1 :hide? t)
+%|-       (lemma "plc_eta_C" ("vplc" "antiunif_C[C_symbol].antiunifyC(vplc)")) (replace -1 1 :hide? t)
+%|-       (assert))
+%|- QED
+
+  C_antiunify_is_sound_via_AC: COROLLARY
+    LET plcp = antiunif_C[C_symbol].antiunifyC(vplc) IN
+    FORALL (i : below(length(plcp`2))) :
+      LET nc = nth(plcp`2, i),
+          sigma = nc`substitution,
+          rho_l = antiunif_C[C_symbol].build_subs_left(nc`solved),
+          rho_r = antiunif_C[C_symbol].build_subs_right(nc`solved) IN
+      member(nc, vplc`2) OR
+      EXISTS (j : below(length(vplc`1))) :
+        LET ac = nth(vplc`1, j) IN generalizer_C?(ac`unsolved, sigma, rho_l, rho_r)
+%|- C_antiunify_is_sound_via_AC_TCC1 : PROOF
+%|- (then (skosimp*) (typepred "nc!1") (lemma "antiunif_C[C_symbol].validity_append_valid_AUTs")
+%|-       (inst - "nc!1`unsolved" "nc!1`solved") (expand "validConfiguration?" -2) (flatten) (assert))
+%|- QED
+%|- C_antiunify_is_sound_via_AC_TCC2 : PROOF
+%|- (then (skosimp*) (typepred "ac!1") (lemma "antiunif_C[C_symbol].validity_append_valid_AUTs")
+%|-       (inst - "ac!1`unsolved" "ac!1`solved") (expand "validConfiguration?" -2) (flatten) (assert))
+%|- QED
+%|- C_antiunify_is_sound_via_AC : PROOF
+%|- (then (skeep) (beta) (skolem 1 "i") (flatten) (label "EX" 2)
+%|-  (spread (case "antiunif_C[C_symbol].valid_AUTs?(nth(antiunif_C[C_symbol].antiunifyC(vplc)`2, i)`solved)")
+%|-  ((branch (lemma "antiunif_AC_algorithm[no_A, C_symbol].AC_antiunify_is_sound" ("plc" "(vplc`1, vplc`2)"))
+%|-   ((then (lemma "antiunifyAC_pairs" ("vplc" "vplc")) (replace -1 -2 :hide? t) (beta -1)
+%|-     (branch (inst -1 "i")
+%|-      ((then (rewrite "nth_nconfs_AC_C" -1 :subst ("lnc" "antiunif_C[C_symbol].antiunifyC(vplc)`2" "i" "i"))
+%|-        (rewrite "member_nconfs_AC_C" -1 :subst ("nconf" "nth(antiunif_C[C_symbol].antiunifyC(vplc)`2, i)" "lnc" "vplc`2"))
+%|-        (rewrite "build_left_AC_C" -1 :subst ("lv" "nth(antiunif_C[C_symbol].antiunifyC(vplc)`2, i)`solved"))
+%|-        (rewrite "build_right_AC_C" -1 :subst ("lv" "nth(antiunif_C[C_symbol].antiunifyC(vplc)`2, i)`solved"))
+%|-        (flatten)
+%|-        (branch (split -1)
+%|-         ((assert)
+%|-          (then (skolem -1 "j")
+%|-                (branch (inst "EX" "j")
+%|-                 ((then (rewrite "nth_confs_AC_C" -1 :subst ("lcf" "vplc`1" "i" "j"))
+%|-                        (rewrite "generalizer_AUTs_AC_C" -1) (assert))
+%|-                  (then (typepred "j") (rewrite "length_confs_AC_C") (assert))))))))
+%|-       (then (typepred "i") (rewrite "length_nconfs_AC_C") (assert)))))
+%|-    (then (rewrite "valid_plc_AC_C") (typepred "vplc") (lemma "plc_eta_C" ("vplc" "vplc")) (replace -1 -2) (assert))))
+%|-   (spread (case "antiunif_C[C_symbol].validConfiguration?(nth(antiunif_C[C_symbol].antiunifyC(vplc)`2, i))")
+%|-     ((then (expand "validConfiguration?" -1) (flatten)
+%|-            (lemma "antiunif_C[C_symbol].validity_append_valid_AUTs" ("laut1" "nth(antiunif_C[C_symbol].antiunifyC(vplc)`2, i)`unsolved" "laut2" "nth(antiunif_C[C_symbol].antiunifyC(vplc)`2, i)`solved"))
+%|-            (assert))
+%|-      (then (typepred "nth(antiunif_C[C_symbol].antiunifyC(vplc)`2, i)") (assert)))))))
+%|- QED
+
+  C_antiunif_is_complete_via_AC: COROLLARY
+    FORALL (gm: (antiunif_C_completeness[C_symbol].generalizer_C?(cfg))):
+      member(cfg, vplc`1) IMPLIES
+        EXISTS (nc: antiunif_C[C_symbol].qs_normal_conf):
+          member(nc, antiunif_C[C_symbol].antiunifyC(vplc)`2) AND
+          antiunif_C[C_symbol].ancestor?(cfg, nc) AND
+          more_general_C?(gm, nc`substitution, antiunif_C[C_symbol].labels(cfg`unsolved))
+%|- C_antiunif_is_complete_via_AC : PROOF
+%|- (then (skeep) (lemma "generalizer_conf_C_AC" ("cfg" "cfg" "gm" "gm")) (assert)
+%|-  (branch (lemma "antiunif_AC_compl_main[no_A, C_symbol].AC_antiunif_is_complete"
+%|-                 ("plc" "(vplc`1, vplc`2)" "c" "cfg" "gamma" "gm"))
+%|-   ((then (lemma "antiunifyAC_pairs" ("vplc" "vplc")) (replace -1 -2 :hide? t) (beta -1)
+%|-     (lemma "member_confs_AC_C" ("c" "cfg" "lc" "vplc`1")) (replace -1 :hide? t)
+%|-     (assert)
+%|-     (skolem -1 "nc") (flatten) (inst 1 "nc")
+%|-     (lemma "member_confs_AC_C" ("c" "nc" "lc" "antiunif_C[C_symbol].antiunifyC(vplc)`2")) (replace -1 :hide? t)
+%|-     (lemma "member_nconfs_AC_C" ("nconf" "nc" "lnc" "antiunif_C[C_symbol].antiunifyC(vplc)`2")) (replace -1 :hide? t)
+%|-     (lemma "labels_AUTs_AC_C" ("laut" "cfg`unsolved")) (replace -1 :hide? t)
+%|-     (lemma "ancestor_AC_C" ("cfg" "cfg" "nconf" "nc"))
+%|-     (lemma "more_general_AC_C"
+%|-            ("dl" "gm" "sb" "nc`substitution" "vs" "antiunif_C[C_symbol].labels(cfg`unsolved)"))
+%|-     (assert))
+%|-    (then (rewrite "valid_plc_AC_C") (typepred "vplc") (lemma "plc_eta_C" ("vplc" "vplc")) (replace -1 -2) (assert)))))
+%|- QED
+
+END antiunif_AC_C_corollaries

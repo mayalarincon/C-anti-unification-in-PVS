@@ -1,0 +1,324 @@
+(|AC_inversion|
+ (|length_zero_iff| 0
+  (|length_zero_iff-1| NIL 4007218704
+   ("" (THEN (SKEEP) (EXPAND "length") (LIFT-IF) (GROUND)) NIL) NIL SHOSTAK))
+ (|length_one| 0
+  (|length_one-1| NIL 4007218704
+   (""
+    (THEN (SKEEP) (TYPEPRED "nel") (USE "length_cons" ("l" "nel")) (ASSERT)
+     (USE "length_zero_iff" ("tl" "cdr(nel)")) (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|cons_append| 0
+  (|cons_append-1| NIL 4007218704
+   (""
+    (SPREAD (INDUCT "tl1")
+     ((THEN (SKEEP) (EXPAND "append") (ASSERT))
+      (THEN (SKOLEM 1 ("e0" "r")) (FLATTEN) (SKEEP) (EXPAND "append")
+       (ASSERT))))
+    NIL)
+   NIL SHOSTAK))
+ (|pw_AC_len| 0
+  (|pw_AC_len-1| NIL 4007218704
+   ("" (THEN (SKEEP) (EXPAND "pw_AC") (FLATTEN) (ASSERT)) NIL) NIL SHOSTAK))
+ (|perm_AC_len| 0
+  (|perm_AC_len-1| NIL 4007218704
+   ("" (THEN (SKEEP) (EXPAND "perm_AC") (FLATTEN) (ASSERT)) NIL) NIL SHOSTAK))
+ (|flat_rel_len| 0
+  (|flat_rel_len-1| NIL 4007218704
+   (""
+    (THEN (SKEEP) (EXPAND "flat_rel") (LIFT-IF) (USE "pw_AC_len")
+     (USE "perm_AC_len") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|drop_t_append_lo_TCC1| 0
+  (|drop_t_append_lo_TCC1-1| NIL 4007218702
+   (""
+    (THEN (SKEEP*)
+     (USE "length_append[first_order_term]" ("l1" "tl1" "l2" "tl2")) (ASSERT))
+    NIL)
+   NIL NIL
+   (|drop_t_append_lo| SUBTYPE "k"
+    "below(list_props[first_order_term[constant, variable, f_symbol]].length(list_props[first_order_term[constant, variable, f_symbol]].append(AC_inversion.tl1, AC_inversion.tl2)))"
+    (87 31 87 32))))
+ (|drop_t_append_lo| 0
+  (|drop_t_append_lo-1| NIL 4007218704
+   (""
+    (BRANCH (INDUCT "tl1")
+     ((THEN (SKEEP) (TYPEPRED "k") (EXPAND "length" -1) (ASSERT))
+      (THEN (SKOLEM 1 ("e0" "r")) (FLATTEN) (SKEEP) (LABEL "ih" -1)
+       (REWRITE "append_cons_term" 1)
+       (SPREAD (CASE "k = 0")
+        ((THEN (EXPAND "drop_t" 1) (ASSERT))
+         (THEN (EXPAND "drop_t" +) (ASSERT) (REWRITE "append_cons_term" +)
+          (SPREAD (INST "ih" "tl2" "k-1")
+           ((ASSERT)
+            (THEN (TYPEPRED "k") (REWRITE "length_cons" -1) (ASSERT))))))))
+      (THEN (SKEEP*)
+       (USE "length_append[first_order_term]" ("l1" "tl1" "l2" "tl2"))
+       (ASSERT))))
+    NIL)
+   NIL SHOSTAK))
+ (|drop_t_append_hi_TCC1| 0
+  (|drop_t_append_hi_TCC1-1| NIL 4007218702
+   (""
+    (THEN (SKEEP*)
+     (USE "length_append[first_order_term]" ("l1" "tl1" "l2" "tl2")) (ASSERT))
+    NIL)
+   NIL NIL
+   (|drop_t_append_hi| SUBTYPE
+    "length[first_order_term[constant, variable, f_symbol]](tl1) + k"
+    "below(list_props[first_order_term[constant, variable, f_symbol]].length(list_props[first_order_term[constant, variable, f_symbol]].append(AC_inversion.tl1, AC_inversion.tl2)))"
+    (108 31 108 46))))
+ (|drop_t_append_hi| 0
+  (|drop_t_append_hi-1| NIL 4007218704
+   (""
+    (BRANCH (INDUCT "tl1")
+     ((THEN (SKEEP) (EXPAND "append") (EXPAND "length") (ASSERT))
+      (THEN (SKOLEM 1 ("e0" "r")) (FLATTEN) (SKEEP) (LABEL "ih" -1)
+       (REWRITE "append_cons_term" 1) (REWRITE "append_cons_term" 1)
+       (REWRITE "length_cons" 1) (EXPAND "drop_t" 1 1) (ASSERT)
+       (INST "ih" "tl2" "k") (ASSERT))
+      (THEN (SKEEP*)
+       (USE "length_append[first_order_term]" ("l1" "tl1" "l2" "tl2"))
+       (ASSERT))))
+    NIL)
+   NIL SHOSTAK))
+ (|splits_complete| 0
+  (|splits_complete-1| NIL 4007218704
+   (""
+    (SPREAD (INDUCT "tl1")
+     ((THEN (SKEEP) (ASSERT))
+      (THEN (SKOLEM 1 ("e0" "r")) (FLATTEN) (SKEEP) (LABEL "ih" -1)
+       (REWRITE "append_cons_term" 1)
+       (USE "cons_append" ("tl1" "r" "tl2" "tl2")) (EXPAND "splits" 1) (ASSERT)
+       (SPREAD (CASE "null?(r)")
+        ((THEN (USE "null_tl_eq" ("tl" "r")) (ASSERT) (REPLACE -1) (ASSERT)
+          (EXPAND "append" 1) (EXPAND "member" 1) (ASSERT))
+         (THEN (INST "ih" "tl2") (ASSERT)
+          (USE "cons_left_member"
+               ("ch" "(r, tl2)" "lch" "splits(append(r, tl2))" "v" "e0"))
+          (ASSERT) (EXPAND "member" +) (ASSERT)))))))
+    NIL)
+   NIL SHOSTAK))
+ (|pw_AC_append_inv| 0
+  (|pw_AC_append_inv-1| NIL 4007218704
+   (""
+    (SPREAD (INDUCT "tl1")
+     ((THEN (SKEEP) (EXPAND "append" -1) (INST + "null" "tl")
+       (EXPAND "append" 1)
+       (USE "pw_AC_reflexive" ("l" "null[first_order_term]")) (ASSERT))
+      (THEN (SKOLEM 1 ("e0" "r")) (FLATTEN) (SKEEP) (LABEL "ih" -1)
+       (REWRITE "append_cons_term" -2)
+       (USE "pw_AC_cons" ("u" "e0" "l1" "append(r, tl2)" "l2" "tl")) (ASSERT)
+       (FLATTEN) (INST "ih" "cdr(tl)" "tl2") (ASSERT)
+       (SKOLEM "ih" ("tl3" "tl4")) (FLATTEN)
+       (INST + "cons(car(tl), tl3)" "tl4") (REWRITE "append_cons_term" 1)
+       (USE "pw_AC_singleton" ("s" "e0" "t" "car(tl)")) (ASSERT)
+       (USE "pw_AC_append"
+            ("l1" "(: e0 :)" "l2" "(: car(tl) :)" "l3" "r" "l4" "tl3"))
+       (ASSERT) (REWRITE "append_singleton" -1) (REWRITE "append_singleton" -1)
+       (USE "cons_car_cdr" ("l" "tl")) (ASSERT))))
+    NIL)
+   NIL SHOSTAK))
+ (|perm_AC_extract| 0
+  (|perm_AC_extract-1| NIL 4007218704
+   (""
+    (BRANCH (INDUCT "tl")
+     ((THEN (SKEEP) (TYPEPRED "k") (EXPAND "length" -1) (ASSERT))
+      (THEN (SKOLEM 1 ("e0" "r")) (FLATTEN) (SKEEP) (LABEL "ih" -1)
+       (SPREAD (CASE "k = 0")
+        ((THEN (EXPAND "nth" +) (EXPAND "drop_t" +) (ASSERT)
+          (USE "perm_AC_reflexive" ("l" "cons(e0, r)")) (ASSERT))
+         (THEN (EXPAND "nth" +) (EXPAND "drop_t" +) (ASSERT)
+          (SPREAD (INST "ih" "k-1")
+           ((THEN
+             (USE "perm_AC_cons_cong"
+                  ("tl1" "r" "tl2" "cons(nth(r, k-1), drop_t(r, k-1))" "v"
+                   "e0"))
+             (ASSERT)
+             (USE "perm_AC_swap"
+                  ("l1" "(: e0 :)" "l2" "(: nth(r, k-1) :)" "l3"
+                   "drop_t(r, k-1)"))
+             (REWRITE "append_singleton" -1) (REWRITE "append_singleton" -1)
+             (REWRITE "append_singleton" -1) (REWRITE "append_singleton" -1)
+             (USE "perm_AC_trans"
+                  ("l1" "cons(e0, r)" "l2"
+                   "cons(e0, cons(nth(r, k-1), drop_t(r, k-1)))" "l3"
+                   "cons(nth(r, k-1), cons(e0, drop_t(r, k-1)))"))
+             (ASSERT))
+            (THEN (TYPEPRED "k") (REWRITE "length_cons" -1) (ASSERT))))))))
+      (THEN (SKEEP*)
+       (USE "length_append[first_order_term]" ("l1" "tl1" "l2" "tl2"))
+       (ASSERT))))
+    NIL)
+   NIL SHOSTAK))
+ (|perm_AC_insert| 0
+  (|perm_AC_insert-1| NIL 4007218704
+   (""
+    (THEN (SKEEP) (USE "perm_AC_extract" ("tl" "tl1" "k" "k"))
+     (USE "pw_AC_singleton" ("s" "nth(tl1, k)" "t" "v")) (ASSERT)
+     (USE "pw_AC_perm_AC" ("l1" "(: nth(tl1, k) :)" "l2" "(: v :)")) (ASSERT)
+     (USE "perm_AC_append"
+          ("l1" "(: nth(tl1, k) :)" "l2" "(: v :)" "l3" "drop_t(tl1, k)" "l4"
+           "tl2"))
+     (ASSERT) (REWRITE "append_singleton" -1) (REWRITE "append_singleton" -1)
+     (USE "perm_AC_trans"
+          ("l1" "tl1" "l2" "cons(nth(tl1, k), drop_t(tl1, k))" "l3"
+           "cons(v, tl2)"))
+     (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|length_zero_null| 0
+  (|length_zero_null-1| NIL 4007218704
+   (""
+    (THEN (SKEEP) (USE "length_zero_iff") (ASSERT) (USE "null_tl_eq") (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|parts_complete| 0
+  (|parts_complete-1| NIL 4007218704
+   (""
+    (THEN (MEASURE-INDUCT+ "length(tl)" ("tl")) (LABEL "ih" -1) (SKEEP)
+     (LABEL "p" -2) (USE "perm_AC_len" ("tl1" "append(tl1, tl2)" "tl2" "x!1"))
+     (USE "length_append[first_order_term]" ("l1" "tl1" "l2" "tl2")) (ASSERT)
+     (SPREAD (CASE "null?(x!1)")
+      ((THEN (USE "length_zero_iff" ("tl" "x!1")) (ASSERT)
+        (USE "length_zero_null" ("tl" "tl1"))
+        (USE "length_zero_null" ("tl" "tl2")) (USE "null_tl_eq" ("tl" "x!1"))
+        (ASSERT) (INST + "(null, null)") (EXPAND "parts" 1) (ASSERT)
+        (EXPAND "member" 1) (ASSERT) (REPLACE -1 1) (REPLACE -2 1)
+        (USE "perm_AC_reflexive" ("l" "null[first_order_term]")) (ASSERT))
+       (THEN (USE "perm_AC_symmetric" ("l1" "append(tl1, tl2)" "l2" "x!1"))
+        (ASSERT) (USE "cons_car_cdr" ("l" "x!1")) (ASSERT)
+        (USE "perm_AC_cons"
+             ("u" "car(x!1)" "l1" "cdr(x!1)" "l2" "append(tl1, tl2)"))
+        (ASSERT) (SKOLEM -1 "k") (FLATTEN) (INST "ih" "cdr(x!1)")
+        (USE "length_cdr_lt" ("l" "x!1")) (ASSERT)
+        (SPREAD (CASE "k < length(tl1)")
+         ((THEN (USE "drop_t_append_lo" ("tl1" "tl1" "tl2" "tl2" "k" "k"))
+           (ASSERT)
+           (USE "perm_AC_symmetric"
+                ("l1" "cdr(x!1)" "l2" "append(drop_t(tl1, k), tl2)"))
+           (ASSERT) (INST "ih" "drop_t(tl1, k)" "tl2") (ASSERT)
+           (SKOLEM "ih" "ch0") (FLATTEN)
+           (INST + "(cons(car(x!1), ch0`1), ch0`2)")
+           (USE "cons_left_member"
+                ("ch" "ch0" "lch" "parts(cdr(x!1))" "v" "car(x!1)"))
+           (USE "nth_app_lo" ("l1" "tl1" "l2" "tl2" "i" "k"))
+           (USE "eq_AC_symmetric"
+                ("s" "car(x!1)" "t" "nth(append(tl1, tl2), k)"))
+           (ASSERT)
+           (USE "perm_AC_insert"
+                ("tl1" "tl1" "k" "k" "v" "car(x!1)" "tl2" "ch0`1"))
+           (ASSERT) (EXPAND "parts" +) (ASSERT) (REWRITE "member_append_ch" +)
+           (ASSERT))
+          (THEN
+           (USE "drop_t_append_hi"
+                ("tl1" "tl1" "tl2" "tl2" "k" "k - length(tl1)"))
+           (ASSERT)
+           (USE "perm_AC_symmetric"
+                ("l1" "cdr(x!1)" "l2"
+                 "append(tl1, drop_t(tl2, k - length(tl1)))"))
+           (ASSERT) (INST "ih" "tl1" "drop_t(tl2, k - length(tl1))") (ASSERT)
+           (SKOLEM "ih" "ch0") (FLATTEN)
+           (INST + "(ch0`1, cons(car(x!1), ch0`2))")
+           (USE "cons_right_member"
+                ("ch" "ch0" "lch" "parts(cdr(x!1))" "v" "car(x!1)"))
+           (USE "nth_app_hi" ("l1" "tl1" "l2" "tl2" "i" "k - length(tl1)"))
+           (ASSERT)
+           (USE "eq_AC_symmetric"
+                ("s" "car(x!1)" "t" "nth(append(tl1, tl2), k)"))
+           (ASSERT)
+           (USE "perm_AC_insert"
+                ("tl1" "tl2" "k" "k - length(tl1)" "v" "car(x!1)" "tl2"
+                 "ch0`2"))
+           (ASSERT) (EXPAND "parts" +) (ASSERT) (REWRITE "member_append_ch" +)
+           (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|flat_rel_car| 0
+  (|flat_rel_car-1| NIL 4007218704
+   (""
+    (THEN (SKEEP) (USE "length_one" ("nel" "nel1")) (ASSERT)
+     (EXPAND "flat_rel")
+     (SPREAD (CASE "C_symbol(f)")
+      ((THEN (ASSERT) (EXPAND "perm_AC") (SKOSIMP*) (INST - "0")
+        (TYPEPRED "p!1(0)") (ASSERT) (EXPAND "nth" -) (ASSERT))
+       (THEN (ASSERT) (EXPAND "pw_AC") (FLATTEN) (INST - "0") (EXPAND "nth" -)
+        (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|build_flat_rel| 0
+  (|build_flat_rel-1| NIL 4007218704
+   (""
+    (THEN (SKEEP) (USE "flat_rel_len" ("f" "f" "tl1" "nel1" "tl2" "nel2"))
+     (ASSERT) (USE "length_one" ("nel" "nel1"))
+     (USE "length_one" ("nel" "nel2"))
+     (SPREAD (CASE "null?(cdr(nel1))")
+      ((THEN (ASSERT) (USE "build_null_cdr" ("f" "f" "nel" "nel1"))
+        (USE "build_null_cdr" ("f" "f" "nel" "nel2"))
+        (USE "flat_rel_car" ("f" "f" "nel1" "nel1" "nel2" "nel2")) (GROUND))
+       (THEN (ASSERT) (USE "build_f_app" ("f" "f" "nel" "nel1"))
+        (USE "build_f_app" ("f" "f" "nel" "nel2")) (ASSERT)
+        (USE "eq_AC_flat" ("f" "f" "s" "build(f)(nel1)" "t" "build(f)(nel2)"))
+        (ASSERT) (REWRITE "flat_build_list" -1) (REWRITE "flat_build_list" -1)
+        (USE "flat_rel_flat_list" ("f" "f" "l1" "nel1" "l2" "nel2"))
+        (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|eq_AC_build_rel| 0
+  (|eq_AC_build_rel-1| NIL 4007218704
+   (""
+    (THEN (SKEEP) (USE "flat_cons" ("f" "f" "t" "v"))
+     (USE "eq_AC_build_flat" ("f" "f" "t" "v"))
+     (USE "eq_AC_symmetric" ("s" "build(f)(flat(f)(v))" "t" "v"))
+     (USE "build_flat_rel" ("f" "f" "nel1" "flat(f)(v)" "nel2" "nel")) (ASSERT)
+     (USE "eq_AC_transitive"
+          ("s" "v" "t" "build(f)(flat(f)(v))" "r" "build(f)(nel)"))
+     (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|inv_A_split| 0
+  (|inv_A_split-1| NIL 4007218704
+   (""
+    (THEN (SKEEP) (USE "f_app_bin" ("f" "f" "t1" "v1" "t2" "v2"))
+     (USE "eq_AC_flat" ("f" "f" "s" "app(f, pair(v1, v2))" "t" "t")) (ASSERT)
+     (REWRITE "flat_f_app" -1) (EXPAND "flat_rel" -1) (ASSERT)
+     (USE "pw_AC_append_inv"
+          ("tl1" "flat(f)(v1)" "tl2" "flat(f)(v2)" "tl" "flat(f)(t)"))
+     (ASSERT) (SKOLEM -1 ("L1" "L2")) (FLATTEN)
+     (USE "flat_cons" ("f" "f" "t" "v1")) (USE "flat_cons" ("f" "f" "t" "v2"))
+     (USE "pw_AC_len" ("tl1" "flat(f)(v1)" "tl2" "L1"))
+     (USE "pw_AC_len" ("tl1" "flat(f)(v2)" "tl2" "L2"))
+     (USE "length_zero_iff" ("tl" "L1")) (USE "length_zero_iff" ("tl" "L2"))
+     (USE "length_zero_iff" ("tl" "flat(f)(v1)"))
+     (USE "length_zero_iff" ("tl" "flat(f)(v2)")) (ASSERT) (INST + "(L1, L2)")
+     (ASSERT) (USE "eq_AC_build_rel" ("f" "f" "v" "v1" "nel" "L1"))
+     (USE "eq_AC_build_rel" ("f" "f" "v" "v2" "nel" "L2"))
+     (EXPAND "flat_rel" -1) (EXPAND "flat_rel" -2) (ASSERT)
+     (USE "splits_complete" ("tl1" "L1" "tl2" "L2")) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|inv_AC_bip| 0
+  (|inv_AC_bip-1| NIL 4007218704
+   (""
+    (THEN (SKEEP) (USE "f_app_bin" ("f" "f" "t1" "v1" "t2" "v2"))
+     (USE "eq_AC_flat" ("f" "f" "s" "app(f, pair(v1, v2))" "t" "t")) (ASSERT)
+     (REWRITE "flat_f_app" -1) (EXPAND "flat_rel" -1) (ASSERT)
+     (USE "parts_complete"
+          ("tl1" "flat(f)(v1)" "tl2" "flat(f)(v2)" "tl" "flat(f)(t)"))
+     (ASSERT) (SKOLEM -1 "ch0") (FLATTEN) (USE "flat_cons" ("f" "f" "t" "v1"))
+     (USE "flat_cons" ("f" "f" "t" "v2"))
+     (USE "perm_AC_len" ("tl1" "flat(f)(v1)" "tl2" "ch0`1"))
+     (USE "perm_AC_len" ("tl1" "flat(f)(v2)" "tl2" "ch0`2"))
+     (USE "length_zero_iff" ("tl" "ch0`1"))
+     (USE "length_zero_iff" ("tl" "ch0`2"))
+     (USE "length_zero_iff" ("tl" "flat(f)(v1)"))
+     (USE "length_zero_iff" ("tl" "flat(f)(v2)")) (ASSERT) (INST + "ch0")
+     (ASSERT) (USE "eq_AC_build_rel" ("f" "f" "v" "v1" "nel" "ch0`1"))
+     (USE "eq_AC_build_rel" ("f" "f" "v" "v2" "nel" "ch0`2"))
+     (EXPAND "flat_rel" -1) (EXPAND "flat_rel" -2) (ASSERT)
+     (EXPAND "bipartitions" +) (REWRITE "member_proper" +) (ASSERT))
+    NIL)
+   NIL SHOSTAK)))
+

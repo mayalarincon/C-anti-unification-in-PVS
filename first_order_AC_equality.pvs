@@ -1,0 +1,883 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%  Equality modulo A, C and AC (Antiunify th)  %%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Mariano Miguel Moscato      AMA/NASA LaRC Formal Methods
+% Maria Julia Dias Lima       Universidade de Brasilia
+% Marcos Mercandeli Rodrigues Universidade de Brasilia
+% Temur Kutsia                RISC/Johannes Kepler Universitaet Linz
+% Thaynara Arielly de Lima    Universidade Federal de Goias
+% Mauricio Ayala-Rincon       Universidade Federal de Goias,
+%                             Universidade de Brasilia
+%
+%    Last modified 19th December, 2026
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% eq_AC(s, t), written s ≈ t, is the equality modulo the associativity of
+% the A symbols, the commutativity of the C symbols, and both for the AC
+% symbols. It is a structural RECURSIVE (decidable and executable)
+% definition, by recursion on the size of s:
+%  - constants, variables and unit are equal only to themselves;
+%  - pairs are compared componentwise;
+%  - two applications of the same symbol f to pairs are compared through
+%    their flattened arguments flat(f)(s) and flat(f)(t) when f is an A
+%    symbol: pointwise if f is only A, and up to a permutation (a matching
+%    of indices, see index_matching) if f is AC;
+%  - otherwise the arguments are compared directly or, for C symbols, also
+%    crossed (as in eq_C).
+%
+% For AC symbols, the characterization eq_AC_AC_bij of the matching by
+% bijections is the one used in the proofs.
+%
+% Contents: unfoldings; ≈ is an equivalence (eq_AC_reflexive,
+% eq_AC_symmetric, eq_AC_transitive); relations on lists of terms (pw_AC,
+% perm_AC, flat_rel) and flattening modulo AC (eq_AC_flat, flat_eq_AC);
+% closure under contexts (eq_AC_compatible_*, eq_AC_is_congruence);
+% generalized associativity (build_append_assoc, eq_AC_build_flat); and
+% the lifting lemmas for the decomposition rules DecA and DecAC
+% (eq_AC_lift, eq_AC_lift_A, eq_AC_lift_AC).
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+first_order_AC_equality[(IMPORTING first_order_substitution)
+                        A_symbol, C_symbol: PRED[f_symbol]]: THEORY
+BEGIN
+
+IMPORTING first_order_AC_terms[A_symbol, C_symbol], index_matching
+
+a: VAR constant
+X: VAR variable
+f: VAR f_symbol
+s, t, r, u: VAR first_order_term
+
+% the arguments of a binary application are smaller than the application
+nth_flat_size: LEMMA
+    f_app?(f)(s) IMPLIES
+      FORALL (i: below(length(flat(f)(s)))): size(nth(flat(f)(s), i)) < size(s)
+%|- nth_flat_size : PROOF
+%|- (then (skeep) (skolem 1 "i")
+%|-       (use "nth_member" ("l" "flat(f)(s)" "t" "nth(flat(f)(s), i)" "i" "i"))
+%|-       (assert) (use "flat_member_size_lt" ("u" "nth(flat(f)(s), i)")) (assert))
+%|- QED
+
+eq_AC(s, t): RECURSIVE bool =
+    CASES s OF
+       const(a): s = t,
+       variable(X): s = t,
+       unit: s = t,
+       pair(s1, s2): pair?(t) AND eq_AC(s1, term1(t)) AND eq_AC(s2, term2(t)),
+       app(f, u):
+         app?(t) AND f = f_sym(t) AND
+         IF A_symbol(f) AND pair?(u) AND pair?(arg(t)) THEN
+           IF C_symbol(f) THEN
+             match?(LAMBDA (i, j: nat):
+                      i < length(flat(f)(s)) AND j < length(flat(f)(t)) AND
+                      eq_AC(nth(flat(f)(s), i), nth(flat(f)(t), j)))
+                   (idx(length(flat(f)(s))), idx(length(flat(f)(t))))
+           ELSE
+             length(flat(f)(s)) = length(flat(f)(t)) AND
+             FORALL (i: below(length(flat(f)(s)))):
+               eq_AC(nth(flat(f)(s), i), nth(flat(f)(t), i))
+           ENDIF
+         ELSE
+           eq_AC(u, arg(t)) OR
+           (C_symbol(f) AND pair?(u) AND pair?(arg(t)) AND
+            eq_AC(term1(u), term2(arg(t))) AND eq_AC(term2(u), term1(arg(t))))
+         ENDIF
+    ENDCASES
+MEASURE size(s);
+%|- eq_AC_TCC3 : PROOF
+%|- (then (skeep) (skeep)
+%|-  (spread (case "f_app?(f)(s)")
+%|-   ((then (use "nth_flat_size" ("f" "f" "s" "s")) (assert) (inst - "i") (assert))
+%|-    (then (expand "f_app?") (replace -1) (assert)))))
+%|- QED
+%|- eq_AC_TCC5 : PROOF
+%|- (then (skeep) (skeep)
+%|-  (spread (case "f_app?(f)(s)")
+%|-   ((then (use "nth_flat_size" ("f" "f" "s" "s")) (assert) (inst - "i") (assert))
+%|-    (then (expand "f_app?") (replace -1) (assert)))))
+%|- QED
+
+% infix notation for equality modulo AC
+≈(s, t): MACRO bool = eq_AC(s, t)
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  Unfoldings  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+eq_AC_atom: LEMMA
+    NOT pair?(s) AND NOT app?(s) IMPLIES (s ≈ t IFF s = t)
+%|- eq_AC_atom : PROOF
+%|- (then (skeep) (expand "eq_AC") (lift-if) (ground))
+%|- QED
+
+eq_AC_pair: LEMMA
+    pair?(s) IMPLIES
+      (s ≈ t IFF (pair?(t) AND term1(s) ≈ term1(t) AND term2(s) ≈ term2(t)))
+%|- eq_AC_pair : PROOF
+%|- (then (skeep) (expand "eq_AC" 1 1) (assert))
+%|- QED
+
+eq_AC_app_not_app: LEMMA
+    app?(s) AND NOT app?(t) IMPLIES NOT s ≈ t
+%|- eq_AC_app_not_app : PROOF
+%|- (then (skeep) (expand "eq_AC") (assert))
+%|- QED
+
+% applications that are not compared through their flattened arguments
+eq_AC_app_else: LEMMA
+    app?(s) AND app?(t) AND NOT (A_symbol(f_sym(s)) AND pair?(arg(s)) AND pair?(arg(t)))
+    IMPLIES
+      (s ≈ t IFF
+        (f_sym(s) = f_sym(t) AND
+         (arg(s) ≈ arg(t) OR
+          (C_symbol(f_sym(s)) AND pair?(arg(s)) AND pair?(arg(t)) AND
+           term1(arg(s)) ≈ term2(arg(t)) AND term2(arg(s)) ≈ term1(arg(t))))))
+%|- eq_AC_app_else : PROOF
+%|- (then (skeep) (expand "eq_AC" 2 1) (lift-if 2) (ground))
+%|- QED
+
+% applications of an A (and not C) symbol: pointwise on flattened arguments
+eq_AC_A_flat: LEMMA
+    f_app?(f)(s) AND f_app?(f)(t) AND A_symbol(f) AND NOT C_symbol(f) IMPLIES
+      (s ≈ t IFF
+        (length(flat(f)(s)) = length(flat(f)(t)) AND
+         FORALL (i: below(length(flat(f)(s)))): nth(flat(f)(s), i) ≈ nth(flat(f)(t), i)))
+%|- eq_AC_A_flat : PROOF
+%|- (then (skeep) (expand "f_app?") (flatten) (expand "eq_AC" 2 1) (assert)
+%|-       (iff 2) (split 2) (flatten) (split) (assert)
+%|-       (skolem 1 "i") (inst - "i") (assert))
+%|- QED
+
+% applications of an AC symbol: up to a bijection on flattened arguments
+eq_AC_AC_bij: LEMMA
+    f_app?(f)(s) AND f_app?(f)(t) AND A_symbol(f) AND C_symbol(f) IMPLIES
+      (s ≈ t IFF
+        (length(flat(f)(s)) = length(flat(f)(t)) AND
+         EXISTS (p: [below(length(flat(f)(s))) -> below(length(flat(f)(t)))]):
+           bijective?(p) AND
+           FORALL (i: below(length(flat(f)(s)))): nth(flat(f)(s), i) ≈ nth(flat(f)(t), p(i))))
+%|- eq_AC_AC_bij : PROOF
+%|- (then (skeep) (expand "f_app?") (flatten) (expand "eq_AC" 1 1) (assert)
+%|-       (replace -2) (replace -5) (assert)
+%|-       (rewrite "match_idx") (iff)
+%|-       (spread (split)
+%|-        ((then (flatten) (skolem -2 "p") (flatten) (assert) (inst + "p") (assert)
+%|-               (skolem 1 "i") (inst - "i") (assert))
+%|-         (then (flatten) (skolem -2 "p") (flatten) (assert) (inst + "p") (assert)
+%|-               (skolem 1 "i") (inst - "i") (typepred "p(i)") (assert)))))
+%|- QED
+
+% eq_AC relates terms of the same kind
+eq_AC_same_kind: LEMMA
+    s ≈ t IMPLIES
+      (pair?(s) IFF pair?(t)) AND (app?(s) IFF app?(t)) AND
+      (app?(s) IMPLIES f_sym(s) = f_sym(t)) AND
+      (NOT pair?(s) AND NOT app?(s) IMPLIES s = t)
+%|- eq_AC_same_kind : PROOF
+%|- (then (skeep) (expand "eq_AC" -1) (lift-if) (ground))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%  Auxiliary facts  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+size_pair_lt: LEMMA
+    pair?(t) IMPLIES size(term1(t)) < size(t) AND size(term2(t)) < size(t)
+%|- size_pair_lt : PROOF
+%|- (then (skeep)
+%|-  (spread (case "size(t) = 1 + size(term1(t)) + size(term2(t))")
+%|-   ((then (typepred "size(term1(t))") (typepred "size(term2(t))") (assert))
+%|-    (then (expand "size" 1 1) (assert)))))
+%|- QED
+
+size_app_lt: LEMMA app?(t) IMPLIES size(arg(t)) < size(t)
+%|- size_app_lt : PROOF
+%|- (then (skeep)
+%|-  (spread (case "size(t) = 1 + size(arg(t))")
+%|-   ((assert)
+%|-    (then (expand "size" 1 1) (assert)))))
+%|- QED
+
+size_app_pair_lt: LEMMA
+    app?(t) AND pair?(arg(t)) IMPLIES
+      size(term1(arg(t))) < size(t) AND size(term2(arg(t))) < size(t)
+%|- size_app_pair_lt : PROOF
+%|- (then (skeep) (use "size_app_lt") (use "size_pair_lt" ("t" "arg(t)")) (ground))
+%|- QED
+
+% equal applications have the same symbol and arguments of the same kind
+eq_AC_app_args: LEMMA
+    app?(s) AND s ≈ t IMPLIES
+      app?(t) AND f_sym(s) = f_sym(t) AND (pair?(arg(s)) IFF pair?(arg(t)))
+%|- eq_AC_app_args : PROOF
+%|- (then (skeep) (label "h" -2)
+%|-  (spread (case "app?(t)")
+%|-   ((then (use "eq_AC_same_kind" ("s" "arg(s)" "t" "arg(t)")) (expand "eq_AC" "h")
+%|-          (lift-if) (ground))
+%|-    (then (use "eq_AC_app_not_app") (ground)))))
+%|- QED
+
+% the relation on indices used for AC symbols
+eqrel(l1, l2: list[first_order_term])(i, j: nat): bool =
+    i < length(l1) AND j < length(l2) AND nth(l1, i) ≈ nth(l2, j)
+
+eq_AC_AC_match: LEMMA
+    f_app?(f)(s) AND f_app?(f)(t) AND A_symbol(f) AND C_symbol(f) IMPLIES
+      (s ≈ t IFF
+        match?(eqrel(flat(f)(s), flat(f)(t)))
+              (idx(length(flat(f)(s))), idx(length(flat(f)(t)))))
+%|- eq_AC_AC_match : PROOF
+%|- (then (skeep) (expand "f_app?") (flatten) (expand "eq_AC" 1 1) (assert)
+%|-       (replace -2) (replace -5) (assert) (expand "eqrel") (assert))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  Equivalence  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% each property is proved first as an inductive step, with the induction
+% hypothesis as an explicit premise, and then by measure induction
+
+eq_AC_refl_step: LEMMA
+    (FORALL u: size(u) < size(t) IMPLIES u ≈ u) IMPLIES t ≈ t
+%|- eq_AC_refl_step : PROOF
+%|- (then (skeep) (label "ih" -1)
+%|-  (spread (case "app?(t)")
+%|-   ((spread (case "app?(t) AND A_symbol(f_sym(t)) AND pair?(arg(t))")
+%|-     ((then (flatten)
+%|-       (spread (case "f_app?(f_sym(t))(t)")
+%|-        ((then (use "nth_flat_size" ("f" "f_sym(t)" "s" "t")) (assert) (label "sz" -1)
+%|-           (spread (case "C_symbol(f_sym(t))")
+%|-            ((then (rewrite "eq_AC_AC_match" 1 ("f" "f_sym(t)"))
+%|-                   (use "match_idx_refl" ("R" "eqrel(flat(f_sym(t))(t), flat(f_sym(t))(t))"
+%|-                                          "n" "length(flat(f_sym(t))(t))"))
+%|-                   (split -1) (skolem 1 "i") (typepred "i") (expand "eqrel") (inst "sz" "i")
+%|-                   (inst "ih" "nth(flat(f_sym(t))(t), i)") (assert))
+%|-             (then (rewrite "eq_AC_A_flat" 2 ("f" "f_sym(t)")) (assert)
+%|-                   (skolem 2 "i") (inst "sz" "i") (inst "ih" "nth(flat(f_sym(t))(t), i)")
+%|-                   (assert)))))
+%|-         (then (expand "f_app?") (ground)))))
+%|-      (then (use "eq_AC_app_else" ("s" "t" "t" "t")) (use "size_app_lt" ("t" "t"))
+%|-            (inst "ih" "arg(t)") (ground))))
+%|-    (spread (case "pair?(t)")
+%|-     ((then (use "eq_AC_pair" ("s" "t" "t" "t")) (use "size_pair_lt" ("t" "t"))
+%|-            (inst-cp "ih" "term1(t)") (inst "ih" "term2(t)") (ground))
+%|-      (then (use "eq_AC_atom" ("s" "t" "t" "t")) (ground)))))))
+%|- QED
+
+eq_AC_reflexive: LEMMA t ≈ t
+%|- eq_AC_reflexive : PROOF
+%|- (then (measure-induct+ "size(t)" ("t")) (label "ih" -1)
+%|-       (use "eq_AC_refl_step" ("t" "x!1"))
+%|-       (split -1) (skeep) (inst "ih" "u") (assert))
+%|- QED
+
+eq_AC_sym_step: LEMMA
+    (FORALL (u, v: first_order_term): size(u) < size(s) AND u ≈ v IMPLIES v ≈ u) AND
+    s ≈ t IMPLIES t ≈ s
+%|- eq_AC_sym_step : PROOF
+%|- (then (skeep) (label "ih" -1) (label "h" -2)
+%|-  (spread (case "app?(s)")
+%|-   ((then (use "eq_AC_app_args" ("s" "s" "t" "t")) (assert) (flatten)
+%|-     (spread (case "app?(s) AND A_symbol(f_sym(s)) AND pair?(arg(s))")
+%|-      ((then (flatten)
+%|-        (spread (case "f_app?(f_sym(s))(s) AND f_app?(f_sym(s))(t)")
+%|-         ((then (flatten) (use "nth_flat_size" ("f" "f_sym(s)" "s" "s")) (assert) (label "sz" -1)
+%|-           (spread (case "C_symbol(f_sym(s))")
+%|-            ((then (rewrite "eq_AC_AC_match" "h" ("f" "f_sym(s)"))
+%|-                   (rewrite "eq_AC_AC_match" 1 ("f" "f_sym(s)"))
+%|-                   (use "match_idx_sym" ("R" "eqrel(flat(f_sym(s))(s), flat(f_sym(s))(t))"
+%|-                                         "S" "eqrel(flat(f_sym(s))(t), flat(f_sym(s))(s))"
+%|-                                         "n" "length(flat(f_sym(s))(s))"
+%|-                                         "m" "length(flat(f_sym(s))(t))"))
+%|-                   (split -1) (skolem 1 ("i" "j")) (flatten) (expand "eqrel") (flatten)
+%|-                   (inst "sz" "i")
+%|-                   (inst "ih" "nth(flat(f_sym(s))(s), i)" "nth(flat(f_sym(s))(t), j)") (assert))
+%|-             (then (rewrite "eq_AC_A_flat" "h" ("f" "f_sym(s)"))
+%|-                   (rewrite "eq_AC_A_flat" 2 ("f" "f_sym(s)")) (flatten "h")
+%|-                   (spread (split 2)
+%|-                    ((assert)
+%|-                     (then (skolem 1 "i")
+%|-                      (branch (case "nth(flat(f_sym(s))(s), i) ≈ nth(flat(f_sym(s))(t), i)")
+%|-                       ((then (inst "sz" "i")
+%|-                              (inst "ih" "nth(flat(f_sym(s))(s), i)" "nth(flat(f_sym(s))(t), i)")
+%|-                              (assert))
+%|-                        (then (inst -13 "i") (assert))
+%|-                        (assert))))))))))
+%|-          (then (expand "f_app?") (ground)))))
+%|-       (then (use "eq_AC_app_else" ("s" "s" "t" "t")) (use "eq_AC_app_else" ("s" "t" "t" "s"))
+%|-             (use "size_app_lt" ("t" "s"))
+%|-        (spread (case "app?(s) AND pair?(arg(s))")
+%|-         ((then (use "size_app_pair_lt" ("t" "s")) (assert) (flatten)
+%|-                (inst-cp "ih" "arg(s)" "arg(t)")
+%|-                (inst-cp "ih" "term1(arg(s))" "term2(arg(t))")
+%|-                (inst "ih" "term2(arg(s))" "term1(arg(t))") (ground))
+%|-          (then (inst "ih" "arg(s)" "arg(t)") (ground))))))))
+%|-    (spread (case "pair?(s)")
+%|-     ((then (use "eq_AC_pair" ("s" "s" "t" "t")) (use "eq_AC_same_kind" ("s" "s" "t" "t"))
+%|-            (use "eq_AC_pair" ("s" "t" "t" "s")) (use "size_pair_lt" ("t" "s"))
+%|-            (inst-cp "ih" "term1(s)" "term1(t)") (inst "ih" "term2(s)" "term2(t)") (ground))
+%|-      (then (use "eq_AC_same_kind" ("s" "s" "t" "t")) (use "eq_AC_reflexive" ("t" "s"))
+%|-            (ground)))))))
+%|- QED
+
+eq_AC_symmetric: LEMMA s ≈ t IMPLIES t ≈ s
+%|- eq_AC_symmetric : PROOF
+%|- (then (measure-induct+ "size(s)" ("s" "t")) (label "ih" -1) (flatten)
+%|-       (use "eq_AC_sym_step" ("s" "x!1" "t" "x!2"))
+%|-       (split -1) (skeep) (inst "ih" "u" "v") (assert))
+%|- QED
+
+% transitivity for the arguments of a C symbol (compared directly or
+% crossed), given transitivity from the argument and its components
+pair_C_trans: LEMMA
+    FORALL (c: bool):
+      pair?(s) AND pair?(t) AND pair?(r) AND
+      (FORALL (u, v, w: first_order_term):
+         (u = s OR u = term1(s) OR u = term2(s)) AND u ≈ v AND v ≈ w IMPLIES u ≈ w) AND
+      (s ≈ t OR (c AND term1(s) ≈ term2(t) AND term2(s) ≈ term1(t))) AND
+      (t ≈ r OR (c AND term1(t) ≈ term2(r) AND term2(t) ≈ term1(r)))
+      IMPLIES (s ≈ r OR (c AND term1(s) ≈ term2(r) AND term2(s) ≈ term1(r)))
+%|- pair_C_trans : PROOF
+%|- (then (skeep) (label "ih" -4) (label "h1" -5) (label "h2" -6)
+%|-  (use "eq_AC_pair" ("s" "s" "t" "t")) (use "eq_AC_pair" ("s" "t" "t" "r"))
+%|-  (use "eq_AC_pair" ("s" "s" "t" "r")) (assert)
+%|-  (spread (split "h1")
+%|-   ((spread (split "h2")
+%|-     ((then (inst "ih" "s" "t" "r") (assert))
+%|-      (then (flatten) (inst-cp "ih" "term1(s)" "term1(t)" "term2(r)")
+%|-            (inst "ih" "term2(s)" "term2(t)" "term1(r)") (ground))))
+%|-    (spread (split "h2")
+%|-     ((then (flatten) (inst-cp "ih" "term1(s)" "term2(t)" "term2(r)")
+%|-            (inst "ih" "term2(s)" "term1(t)" "term1(r)") (ground))
+%|-      (then (flatten) (inst-cp "ih" "term1(s)" "term2(t)" "term1(r)")
+%|-            (inst "ih" "term2(s)" "term1(t)" "term2(r)") (ground)))))))
+%|- QED
+
+eq_AC_trans_step: LEMMA
+    (FORALL (u, v, w: first_order_term):
+       size(u) < size(s) AND u ≈ v AND v ≈ w IMPLIES u ≈ w) AND
+    s ≈ t AND t ≈ r IMPLIES s ≈ r
+%|- eq_AC_trans_step : PROOF
+%|- (then (skeep) (label "ih" -1) (label "h1" -2) (label "h2" -3)
+%|-  (spread (case "app?(s)")
+%|-   ((then (use "eq_AC_app_args" ("s" "s" "t" "t")) (assert) (flatten)
+%|-          (use "eq_AC_app_args" ("s" "t" "t" "r")) (assert) (flatten)
+%|-     (spread (case "app?(s) AND A_symbol(f_sym(s)) AND pair?(arg(s))")
+%|-      ((then (flatten)
+%|-        (spread (case "f_app?(f_sym(s))(s) AND f_app?(f_sym(s))(t) AND f_app?(f_sym(s))(r)")
+%|-         ((then (flatten) (use "nth_flat_size" ("f" "f_sym(s)" "s" "s")) (assert) (label "sz" -1)
+%|-           (spread (case "C_symbol(f_sym(s))")
+%|-            ((then (rewrite "eq_AC_AC_match" "h1" ("f" "f_sym(s)"))
+%|-                   (rewrite "eq_AC_AC_match" "h2" ("f" "f_sym(s)"))
+%|-                   (rewrite "eq_AC_AC_match" 1 ("f" "f_sym(s)"))
+%|-                   (use "match_idx_trans" ("R" "eqrel(flat(f_sym(s))(s), flat(f_sym(s))(t))"
+%|-                                           "S" "eqrel(flat(f_sym(s))(t), flat(f_sym(s))(r))"
+%|-                                           "T" "eqrel(flat(f_sym(s))(s), flat(f_sym(s))(r))"
+%|-                                           "n" "length(flat(f_sym(s))(s))"
+%|-                                           "m" "length(flat(f_sym(s))(t))"
+%|-                                           "a" "length(flat(f_sym(s))(r))"))
+%|-                   (split -1) (skolem 1 ("i" "j" "k")) (flatten) (expand "eqrel") (flatten)
+%|-                   (inst "sz" "i")
+%|-                   (inst "ih" "nth(flat(f_sym(s))(s), i)" "nth(flat(f_sym(s))(t), j)"
+%|-                              "nth(flat(f_sym(s))(r), k)") (assert))
+%|-             (then (rewrite "eq_AC_A_flat" "h1" ("f" "f_sym(s)"))
+%|-                   (rewrite "eq_AC_A_flat" "h2" ("f" "f_sym(s)"))
+%|-                   (rewrite "eq_AC_A_flat" 2 ("f" "f_sym(s)")) (flatten "h1") (flatten "h2")
+%|-                   (spread (split 2)
+%|-                    ((assert)
+%|-                     (then (skolem 1 "i")
+%|-                      (branch (case "nth(flat(f_sym(s))(s), i) ≈ nth(flat(f_sym(s))(t), i) AND nth(flat(f_sym(s))(t), i) ≈ nth(flat(f_sym(s))(r), i)")
+%|-                       ((then (flatten) (inst "sz" "i")
+%|-                              (inst "ih" "nth(flat(f_sym(s))(s), i)" "nth(flat(f_sym(s))(t), i)"
+%|-                                         "nth(flat(f_sym(s))(r), i)")
+%|-                              (assert))
+%|-                        (spread (split 1)
+%|-                         ((then (inst -18 "i") (assert)) (then (inst -20 "i") (assert))))
+%|-                        (assert))))))))))
+%|-          (then (expand "f_app?") (ground)))))
+%|-       (then (use "eq_AC_app_else" ("s" "s" "t" "t")) (use "eq_AC_app_else" ("s" "t" "t" "r"))
+%|-             (use "eq_AC_app_else" ("s" "s" "t" "r")) (use "size_app_lt" ("t" "s"))
+%|-        (spread (case "app?(s) AND pair?(arg(s))")
+%|-         ((then (use "size_app_pair_lt" ("t" "s")) (assert) (flatten)
+%|-           (branch
+%|-            (case "FORALL (u, v, w: first_order_term):
+%|-                     (u = arg(s) OR u = term1(arg(s)) OR u = term2(arg(s))) AND
+%|-                     u ≈ v AND v ≈ w IMPLIES u ≈ w")
+%|-            ((then (use "pair_C_trans" ("s" "arg(s)" "t" "arg(t)" "r" "arg(r)" "c" "C_symbol(f_sym(s))")) (ground))
+%|-             (then (skeep) (inst "ih" "u" "v" "w") (ground))
+%|-             (assert))))
+%|-          (then (inst "ih" "arg(s)" "arg(t)" "arg(r)") (ground))))))))
+%|-    (spread (case "pair?(s)")
+%|-     ((then (use "eq_AC_pair" ("s" "s" "t" "t")) (use "eq_AC_same_kind" ("s" "s" "t" "t"))
+%|-            (use "eq_AC_pair" ("s" "t" "t" "r")) (use "eq_AC_pair" ("s" "s" "t" "r"))
+%|-            (use "size_pair_lt" ("t" "s"))
+%|-            (inst-cp "ih" "term1(s)" "term1(t)" "term1(r)")
+%|-            (inst "ih" "term2(s)" "term2(t)" "term2(r)") (ground))
+%|-      (then (use "eq_AC_same_kind" ("s" "s" "t" "t")) (use "eq_AC_same_kind" ("s" "t" "t" "r"))
+%|-            (ground)))))))
+%|- QED
+
+eq_AC_transitive: LEMMA s ≈ t AND t ≈ r IMPLIES s ≈ r
+%|- eq_AC_transitive : PROOF
+%|- (then (measure-induct+ "size(s)" ("s" "t" "r")) (label "ih" -1) (flatten)
+%|-       (use "eq_AC_trans_step" ("s" "x!1" "t" "x!2" "r" "x!3"))
+%|-       (split -1) (skeep) (inst "ih" "u" "v" "w") (assert))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%  Lists of terms modulo AC  %%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+s1, s2, t1, t2, u1, u2: VAR first_order_term
+l, l1, l2, l3, l4: VAR list[first_order_term]
+nel, nel1, nel2: VAR (cons?[first_order_term])
+
+% pointwise equality modulo AC (the relation between the flattened
+% arguments of an A symbol that is not C)
+pw_AC(l1, l2): bool =
+    length(l1) = length(l2) AND
+    FORALL (i: below(length(l1))): nth(l1, i) ≈ nth(l2, i)
+
+% equality modulo AC up to a permutation (the relation between the
+% flattened arguments of an AC symbol)
+perm_AC(l1, l2): bool =
+    length(l1) = length(l2) AND
+    EXISTS (p: [below(length(l1)) -> below(length(l2))]):
+      bijective?(p) AND FORALL (i: below(length(l1))): nth(l1, i) ≈ nth(l2, p(i))
+
+% the relation between flattened arguments for the symbol f
+flat_rel(f)(l1, l2): bool =
+    IF C_symbol(f) THEN perm_AC(l1, l2) ELSE pw_AC(l1, l2) ENDIF
+
+nth_app_lo: LEMMA
+    FORALL (i: below(length(l1))): nth(append(l1, l2), i) = nth(l1, i)
+%|- nth_app_lo_TCC1 : PROOF
+%|- (then (skeep) (rewrite "length_append") (assert))
+%|- QED
+%|- nth_app_lo : PROOF
+%|- (then (skeep) (use "nth_append[first_order_term]" ("l1" "l1" "l2" "l2" "i" "i")) (assert))
+%|- QED
+
+nth_app_hi: LEMMA
+    FORALL (i: below(length(l2))):
+      nth(append(l1, l2), length(l1) + i) = nth(l2, i)
+%|- nth_app_hi_TCC1 : PROOF
+%|- (then (skeep) (rewrite "length_append") (assert))
+%|- QED
+%|- nth_app_hi : PROOF
+%|- (then (skeep) (use "nth_append[first_order_term]" ("l1" "l1" "l2" "l2" "i" "length(l1) + i"))
+%|-       (assert))
+%|- QED
+
+pw_AC_reflexive: LEMMA pw_AC(l, l)
+%|- pw_AC_reflexive : PROOF
+%|- (then (skeep) (expand "pw_AC") (skolem 1 "i") (rewrite "eq_AC_reflexive"))
+%|- QED
+
+pw_AC_perm_AC: LEMMA pw_AC(l1, l2) IMPLIES perm_AC(l1, l2)
+%|- pw_AC_perm_AC : PROOF
+%|- (then (skeep) (expand "pw_AC") (expand "perm_AC") (flatten) (assert)
+%|-       (inst + "LAMBDA (i: below(length(l1))): i")
+%|-       (spread (split +)
+%|-        ((then (expand "bijective?")
+%|-               (spread (split +)
+%|-                ((then (expand "injective?") (skeep) (assert))
+%|-                 (then (expand "surjective?") (skolem 1 "y") (typepred "y") (inst + "y")
+%|-                       (assert)))))
+%|-         (then (skolem 1 "i") (inst -2 "i") (assert)))))
+%|- QED
+
+perm_AC_reflexive: LEMMA perm_AC(l, l)
+%|- perm_AC_reflexive : PROOF
+%|- (then (skeep) (use "pw_AC_reflexive") (use "pw_AC_perm_AC" ("l1" "l" "l2" "l")) (assert))
+%|- QED
+
+flat_rel_reflexive: LEMMA flat_rel(f)(l, l)
+%|- flat_rel_reflexive : PROOF
+%|- (then (skeep) (expand "flat_rel") (use "pw_AC_reflexive") (use "perm_AC_reflexive") (ground))
+%|- QED
+
+pw_AC_singleton: LEMMA s ≈ t IMPLIES pw_AC((: s :), (: t :))
+%|- pw_AC_singleton : PROOF
+%|- (then (skeep) (expand "pw_AC") (assert) (skolem 1 "i") (typepred "i") (assert)
+%|-       (expand "nth") (assert))
+%|- QED
+
+flat_rel_singleton: LEMMA s ≈ t IMPLIES flat_rel(f)((: s :), (: t :))
+%|- flat_rel_singleton : PROOF
+%|- (then (skeep) (use "pw_AC_singleton") (assert)
+%|-       (use "pw_AC_perm_AC" ("l1" "(: s :)" "l2" "(: t :)")) (expand "flat_rel") (ground))
+%|- QED
+
+% pointwise equality is preserved by concatenation
+pw_AC_append: LEMMA
+    pw_AC(l1, l2) AND pw_AC(l3, l4) IMPLIES pw_AC(append(l1, l3), append(l2, l4))
+%|- pw_AC_append : PROOF
+%|- (then (skeep) (expand "pw_AC") (flatten) (label "a1" -2) (label "a2" -4)
+%|-  (spread (split +)
+%|-   ((then (rewrite "length_append") (rewrite "length_append") (assert))
+%|-    (then (skolem 1 "i") (typepred "i") (rewrite "length_append" -1)
+%|-     (spread (case "i < length(l1)")
+%|-      ((then (inst "a1" "i") (use "nth_app_lo" ("l1" "l1" "l2" "l3" "i" "i"))
+%|-             (use "nth_app_lo" ("l1" "l2" "l2" "l4" "i" "i")) (assert))
+%|-       (then (inst "a2" "i - length(l1)")
+%|-             (use "nth_app_hi" ("l1" "l1" "l2" "l3" "i" "i - length(l1)"))
+%|-             (use "nth_app_hi" ("l1" "l2" "l2" "l4" "i" "i - length(l1)")) (assert))))))))
+%|- QED
+
+% equality up to a permutation is preserved by concatenation
+perm_AC_append_bij: LEMMA
+    FORALL (p: [below(length(l1)) -> below(length(l2))]),
+           (q: [below(length(l3)) -> below(length(l4))]):
+      length(l1) = length(l2) AND length(l3) = length(l4) AND
+      bijective?(p) AND bijective?(q) AND
+      (FORALL (i: below(length(l1))): nth(l1, i) ≈ nth(l2, p(i))) AND
+      (FORALL (j: below(length(l3))): nth(l3, j) ≈ nth(l4, q(j)))
+      IMPLIES perm_AC(append(l1, l3), append(l2, l4))
+%|- perm_AC_append_bij : PROOF
+%|- (then (skeep) (label "a1" -5) (label "a2" -6)
+%|-       (use "length_append[first_order_term]" ("l1" "l1" "l2" "l3"))
+%|-       (use "length_append[first_order_term]" ("l1" "l2" "l2" "l4"))
+%|-       (expand "perm_AC") (split +)
+%|-       (assert)
+%|-       (inst + "bsum(length(append(l1, l3)), length(append(l2, l4)), length(l1), length(l2), p, q)")
+%|-       (assert)
+%|-       (spread (split +)
+%|-        ((then (use "bij_retype" ("n1" "length(l3)" "m1" "length(l4)"
+%|-                                  "n2" "length(append(l1, l3)) - length(l1)"
+%|-                                  "m2" "length(append(l2, l4)) - length(l2)" "p" "q"))
+%|-               (assert)
+%|-               (use "bsum_bij" ("N" "length(append(l1, l3))" "M" "length(append(l2, l4))"
+%|-                                "n" "length(l1)" "m" "length(l2)" "p" "p" "q" "q"))
+%|-               (assert) (skolem 1 "x") (rewrite "length_append" 1) (assert))
+%|-         (then (skolem 1 "i") (typepred "i") (expand "bsum")
+%|-          (spread (case "i < length(l1)")
+%|-           ((then (assert) (inst "a1" "i") (typepred "p(i)")
+%|-                  (use "nth_app_lo" ("l1" "l1" "l2" "l3" "i" "i"))
+%|-                  (use "nth_app_lo" ("l1" "l2" "l2" "l4" "i" "p(i)")) (assert))
+%|-            (then (assert) (inst "a2" "i - length(l1)") (typepred "q(i - length(l1))")
+%|-                  (use "nth_app_hi" ("l1" "l1" "l2" "l3" "i" "i - length(l1)"))
+%|-                  (use "nth_app_hi" ("l1" "l2" "l2" "l4" "i" "q(i - length(l1))"))
+%|-                  (assert))))))))
+%|- QED
+
+perm_AC_append: LEMMA
+    perm_AC(l1, l2) AND perm_AC(l3, l4) IMPLIES perm_AC(append(l1, l3), append(l2, l4))
+%|- perm_AC_append : PROOF
+%|- (then (skeep) (expand "perm_AC" -1) (expand "perm_AC" -2) (flatten)
+%|-       (skolem -2 "p") (skolem -4 "q") (flatten)
+%|-       (use "perm_AC_append_bij" ("l1" "l1" "l2" "l2" "l3" "l3" "l4" "l4" "p" "p" "q" "q"))
+%|-       (ground))
+%|- QED
+
+flat_rel_append: LEMMA
+    flat_rel(f)(l1, l2) AND flat_rel(f)(l3, l4) IMPLIES
+      flat_rel(f)(append(l1, l3), append(l2, l4))
+%|- flat_rel_append : PROOF
+%|- (then (skeep) (expand "flat_rel")
+%|-       (use "pw_AC_append" ("l1" "l1" "l2" "l2" "l3" "l3" "l4" "l4"))
+%|-       (use "perm_AC_append" ("l1" "l1" "l2" "l2" "l3" "l3" "l4" "l4")) (ground))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%  Flattening modulo AC  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+flat_is_cons: JUDGEMENT flat(f)(t) HAS_TYPE (cons?[first_order_term])
+%|- flat_is_cons : PROOF
+%|- (then (skeep) (rewrite "flat_cons"))
+%|- QED
+
+f_app_bin: LEMMA f_app?(f)(app(f, pair(t1, t2)))
+%|- f_app_bin : PROOF
+%|- (then (skeep) (expand "f_app?") (assert))
+%|- QED
+
+% eq_AC preserves being a binary application of f
+eq_AC_f_app: LEMMA s ≈ t IMPLIES (f_app?(f)(s) IFF f_app?(f)(t))
+%|- eq_AC_f_app : PROOF
+%|- (then (skeep) (expand "f_app?")
+%|-  (spread (case "app?(s)")
+%|-   ((then (use "eq_AC_app_args" ("s" "s" "t" "t")) (ground))
+%|-    (then (use "eq_AC_same_kind" ("s" "s" "t" "t")) (ground)))))
+%|- QED
+
+% two binary applications of an A symbol f are equal modulo AC iff their
+% flattened arguments are related by flat_rel(f)
+eq_AC_flat: LEMMA
+    A_symbol(f) AND f_app?(f)(s) AND f_app?(f)(t) IMPLIES
+      (s ≈ t IFF flat_rel(f)(flat(f)(s), flat(f)(t)))
+%|- eq_AC_flat : PROOF
+%|- (then (skeep) (expand "flat_rel")
+%|-  (spread (case "C_symbol(f)")
+%|-   ((then (use "eq_AC_AC_bij" ("f" "f" "s" "s" "t" "t")) (expand "perm_AC") (ground))
+%|-    (then (use "eq_AC_A_flat" ("f" "f" "s" "s" "t" "t")) (expand "pw_AC") (ground)))))
+%|- QED
+
+% flattening respects eq_AC
+flat_eq_AC: LEMMA
+    A_symbol(f) AND s ≈ t IMPLIES flat_rel(f)(flat(f)(s), flat(f)(t))
+%|- flat_eq_AC : PROOF
+%|- (then (skeep) (use "eq_AC_f_app" ("f" "f" "s" "s" "t" "t")) (assert)
+%|-  (spread (case "f_app?(f)(s)")
+%|-   ((then (use "eq_AC_flat" ("f" "f" "s" "s" "t" "t")) (ground))
+%|-    (then (use "flat_not_f_app" ("f" "f" "t" "s")) (use "flat_not_f_app" ("f" "f" "t" "t"))
+%|-          (ground) (replace*) (use "flat_rel_singleton" ("f" "f" "s" "s" "t" "t"))
+%|-          (ground)))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%  Closure under contexts  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% Terminology. A relation ~ on terms is
+%  - *closed under contexts* when s ~ t implies C[s] ~ C[t] for every
+%    context C (Terese, Term Rewriting Systems, 2003). Dershowitz and
+%    Jouannaud (Rewrite Systems, Handbook of TCS B, 1990) call it
+%    *monotonic*; Baader and Nipkow (Term Rewriting and All That, 1998)
+%    say *compatible with Sigma-operations*. The three notions coincide, and
+%    it suffices to check each constructor of the term datatype;
+%  - *closed under substitutions* when s ~ t implies s sigma ~ t sigma;
+%    Dershowitz and Jouannaud call it *stable*, and in universal algebra
+%    a congruence with this property is *fully invariant* (Burris and
+%    Sankappanavar, A Course in Universal Algebra, 1981, Sect. II.14).
+% An equivalence closed under contexts is a *congruence* (ibid., Sect.
+% II.5). Equality modulo an equational theory E is the least fully
+% invariant congruence containing the axioms of E (Birkhoff).
+%
+% Names used here: eq_AC_compatible_pair and eq_AC_compatible_app (one
+% constructor each), eq_AC_compatible_bin (binary symbols), and
+% eq_AC_is_congruence. Stability (closure under substitutions) is
+% eq_AC_stable, in first_order_AC_substitution.
+%
+
+eq_AC_compatible_pair: LEMMA
+    s1 ≈ t1 AND s2 ≈ t2 IMPLIES pair(s1, s2) ≈ pair(t1, t2)
+%|- eq_AC_compatible_pair : PROOF
+%|- (then (skeep) (use "eq_AC_pair" ("s" "pair(s1, s2)" "t" "pair(t1, t2)")) (assert))
+%|- QED
+
+eq_AC_compatible_app: LEMMA s ≈ t IMPLIES app(f, s) ≈ app(f, t)
+%|- eq_AC_compatible_app : PROOF
+%|- (then (skeep)
+%|-  (spread (case "A_symbol(f) AND pair?(s)")
+%|-   ((then (flatten) (use "eq_AC_pair" ("s" "s" "t" "t")) (assert) (flatten)
+%|-          (use "eq_AC_flat" ("f" "f" "s" "app(f, s)" "t" "app(f, t)"))
+%|-          (use "flat_eq_AC" ("f" "f" "s" "term1(s)" "t" "term1(t)"))
+%|-          (use "flat_eq_AC" ("f" "f" "s" "term2(s)" "t" "term2(t)"))
+%|-          (use "flat_rel_append" ("f" "f" "l1" "flat(f)(term1(s))" "l2" "flat(f)(term1(t))"
+%|-                                  "l3" "flat(f)(term2(s))" "l4" "flat(f)(term2(t))"))
+%|-          (use "flat_f_app_t" ("f" "f" "t" "app(f, s)"))
+%|-          (use "flat_f_app_t" ("f" "f" "t" "app(f, t)"))
+%|-          (expand "f_app?") (ground))
+%|-    (then (use "eq_AC_app_else" ("s" "app(f, s)" "t" "app(f, t)")) (ground)))))
+%|- QED
+
+eq_AC_compatible_bin: LEMMA
+    s1 ≈ t1 AND s2 ≈ t2 IMPLIES app(f, pair(s1, s2)) ≈ app(f, pair(t1, t2))
+%|- eq_AC_compatible_bin : PROOF
+%|- (then (skeep)
+%|-       (use "eq_AC_compatible_pair" ("s1" "s1" "t1" "t1" "s2" "s2" "t2" "t2")) (assert)
+%|-       (use "eq_AC_compatible_app" ("f" "f" "s" "pair(s1, s2)" "t" "pair(t1, t2)"))
+%|-       (assert))
+%|- QED
+
+% ≈ is a congruence: an equivalence that is compatible with pair and app
+eq_AC_is_congruence: LEMMA
+    (FORALL t: t ≈ t) AND
+    (FORALL s, t: s ≈ t IMPLIES t ≈ s) AND
+    (FORALL s, t, r: s ≈ t AND t ≈ r IMPLIES s ≈ r) AND
+    (FORALL s1, s2, t1, t2: s1 ≈ t1 AND s2 ≈ t2 IMPLIES pair(s1, s2) ≈ pair(t1, t2)) AND
+    (FORALL f, s, t: s ≈ t IMPLIES app(f, s) ≈ app(f, t))
+%|- eq_AC_is_congruence : PROOF
+%|- (spread (split +)
+%|-  ((then (skeep) (rewrite "eq_AC_reflexive"))
+%|-   (then (skeep) (use "eq_AC_symmetric" ("s" "s" "t" "t")) (assert))
+%|-   (then (skeep) (use "eq_AC_transitive" ("s" "s" "t" "t" "r" "r")) (assert))
+%|-   (then (skeep) (use "eq_AC_compatible_pair" ("s1" "s1" "t1" "t1" "s2" "s2" "t2" "t2"))
+%|-         (assert))
+%|-   (then (skeep) (use "eq_AC_compatible_app" ("f" "f" "s" "s" "t" "t")) (assert))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%  Generalized associativity and lifting  %%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% concatenation of the flattened elements of a list
+flat_list(f)(l): RECURSIVE list[first_order_term] =
+    IF null?(l) THEN null ELSE append(flat(f)(car(l)), flat_list(f)(cdr(l))) ENDIF
+MEASURE length(l)
+
+flat_list_null: LEMMA flat_list(f)(null) = null
+%|- flat_list_null : PROOF
+%|- (then (skeep) (expand "flat_list") (propax))
+%|- QED
+
+flat_list_cons: LEMMA flat_list(f)(cons(u, l)) = append(flat(f)(u), flat_list(f)(l))
+%|- flat_list_cons : PROOF
+%|- (then (skeep) (expand "flat_list" 1 1) (assert))
+%|- QED
+
+flat_list_append: LEMMA
+    flat_list(f)(append(l1, l2)) = append(flat_list(f)(l1), flat_list(f)(l2))
+%|- flat_list_append : PROOF
+%|- (then (skolem 1 ("f" "_" "l2"))
+%|-  (spread (induct "l1")
+%|-   ((then (rewrite "flat_list_null") (expand "append") (propax))
+%|-    (then (skosimp) (expand "append" 1 1) (rewrite "flat_list_cons")
+%|-          (rewrite "flat_list_cons") (replace -1) (rewrite "append_assoc")))))
+%|- QED
+
+cdr_append_cons: LEMMA cons?(cdr(append(nel1, nel2)))
+%|- cdr_append_cons : PROOF
+%|- (then (skeep) (typepred "nel1") (expand "append" 1) (lift-if) (ground)
+%|-       (expand "append") (lift-if) (ground))
+%|- QED
+
+% flattening a right-associated application concatenates the flattened arguments
+flat_build_list: LEMMA flat(f)(build(f)(nel)) = flat_list(f)(nel)
+%|- flat_build_list : PROOF
+%|- (then (skolem 1 ("f" "_")) (measure-induct+ "length(nel)" ("nel")) (label "ih" -1)
+%|-  (spread (case "null?(cdr(x!1))")
+%|-   ((then (use "build_null_cdr" ("f" "f" "nel" "x!1")) (assert) (replace -1)
+%|-          (expand "flat_list" 1) (expand "flat_list" 1) (assert) (rewrite "append_null"))
+%|-    (then (use "build_cons" ("f" "f" "nel" "x!1")) (assert) (replace -1) (rewrite "flat_f_app")
+%|-          (expand "flat_list" 2) (assert) (inst "ih" "cdr(x!1)")
+%|-          (use "length_cons" ("l" "x!1")) (ground)))))
+%|- QED
+
+% generalized associativity: the bracketing of a right-associated
+% application does not matter modulo A
+build_append_assoc: LEMMA
+    A_symbol(f) IMPLIES
+      app(f, pair(build(f)(nel1), build(f)(nel2))) ≈ build(f)(append(nel1, nel2))
+%|- build_append_assoc : PROOF
+%|- (then (skeep)
+%|-       (use "eq_AC_flat" ("f" "f" "s" "app(f, pair(build(f)(nel1), build(f)(nel2)))"
+%|-                         "t" "build(f)(append(nel1, nel2))"))
+%|-       (use "f_app_bin" ("f" "f" "t1" "build(f)(nel1)" "t2" "build(f)(nel2)"))
+%|-       (use "build_f_app" ("f" "f" "nel" "append(nel1, nel2)"))
+%|-       (use "cdr_append_cons" ("nel1" "nel1" "nel2" "nel2"))
+%|-       (use "flat_f_app" ("f" "f" "t1" "build(f)(nel1)" "t2" "build(f)(nel2)"))
+%|-       (use "flat_build_list" ("f" "f" "nel" "nel1"))
+%|-       (use "flat_build_list" ("f" "f" "nel" "nel2"))
+%|-       (use "flat_build_list" ("f" "f" "nel" "append(nel1, nel2)"))
+%|-       (use "flat_list_append" ("f" "f" "l1" "nel1" "l2" "nel2"))
+%|-       (use "flat_rel_reflexive" ("f" "f" "l" "flat(f)(build(f)(append(nel1, nel2)))"))
+%|-       (ground))
+%|- QED
+
+% flattening and rebuilding gives an equal term modulo A
+flat_build_flat: LEMMA flat(f)(build(f)(flat(f)(t))) = flat(f)(t)
+%|- flat_build_flat : PROOF
+%|- (then (skeep) (use "flat_build" ("f" "f" "nel" "flat(f)(t)")) (split -1)
+%|-       (skeep) (use "flat_member" ("f" "f" "t" "t" "u" "u")) (assert))
+%|- QED
+
+f_app_build_flat: LEMMA f_app?(f)(t) IMPLIES f_app?(f)(build(f)(flat(f)(t)))
+%|- f_app_build_flat : PROOF
+%|- (then (skeep) (use "build_f_app" ("f" "f" "nel" "flat(f)(t)"))
+%|-       (use "flat_f_app_t" ("f" "f" "t" "t")) (assert)
+%|-       (use "cdr_append_cons" ("nel1" "flat(f)(term1(arg(t)))" "nel2" "flat(f)(term2(arg(t)))"))
+%|-       (ground))
+%|- QED
+
+eq_AC_build_flat: LEMMA A_symbol(f) IMPLIES build(f)(flat(f)(t)) ≈ t
+%|- eq_AC_build_flat : PROOF
+%|- (then (skeep)
+%|-  (spread (case "f_app?(f)(t)")
+%|-   ((then (use "eq_AC_flat" ("f" "f" "s" "build(f)(flat(f)(t))" "t" "t"))
+%|-          (use "f_app_build_flat" ("f" "f" "t" "t"))
+%|-          (use "flat_build_flat" ("f" "f" "t" "t"))
+%|-          (use "flat_rel_reflexive" ("f" "f" "l" "flat(f)(t)"))
+%|-          (ground))
+%|-    (then (use "flat_not_f_app" ("f" "f" "t" "t")) (assert) (replace -1)
+%|-          (rewrite "build_singleton") (rewrite "eq_AC_reflexive")))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Lifting lemmas: they are what the soundness of the decomposition rules for
+% A and AC symbols (DecA, DecAC) consumes. If the two new anti-unification
+% variables are instantiated to terms equal to the rebuilt segments of the
+% flattened arguments, the application of f to them is equal to the
+% original term.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+eq_AC_lift: LEMMA
+    A_symbol(f) AND u1 ≈ build(f)(nel1) AND u2 ≈ build(f)(nel2) IMPLIES
+      app(f, pair(u1, u2)) ≈ build(f)(append(nel1, nel2))
+%|- eq_AC_lift : PROOF
+%|- (then (skeep)
+%|-       (use "eq_AC_compatible_bin" ("f" "f" "s1" "u1" "t1" "build(f)(nel1)"
+%|-                                    "s2" "u2" "t2" "build(f)(nel2)"))
+%|-       (use "build_append_assoc" ("f" "f" "nel1" "nel1" "nel2" "nel2"))
+%|-       (use "eq_AC_transitive" ("s" "app(f, pair(u1, u2))"
+%|-                                "t" "app(f, pair(build(f)(nel1), build(f)(nel2)))"
+%|-                                "r" "build(f)(append(nel1, nel2))"))
+%|-       (ground))
+%|- QED
+
+% lifting for DecA: the two segments split the flattened arguments of t
+eq_AC_lift_A: LEMMA
+    A_symbol(f) AND u1 ≈ build(f)(nel1) AND u2 ≈ build(f)(nel2) AND
+    append(nel1, nel2) = flat(f)(t)
+    IMPLIES app(f, pair(u1, u2)) ≈ t
+%|- eq_AC_lift_A : PROOF
+%|- (then (skeep) (label "heq" -4)
+%|-       (use "eq_AC_lift" ("f" "f" "u1" "u1" "u2" "u2" "nel1" "nel1" "nel2" "nel2"))
+%|-       (assert) (replace "heq")
+%|-       (use "eq_AC_build_flat" ("f" "f" "t" "t")) (assert)
+%|-       (use "eq_AC_transitive" ("s" "app(f, pair(u1, u2))" "t" "build(f)(flat(f)(t))" "r" "t"))
+%|-       (ground))
+%|- QED
+
+% the flattened arguments are not binary applications of f
+nth_flat_not_f_app: LEMMA
+    FORALL (j: below(length(flat(f)(t)))): NOT f_app?(f)(nth(flat(f)(t), j))
+%|- nth_flat_not_f_app : PROOF
+%|- (then (skeep)
+%|-       (use "nth_member" ("l" "flat(f)(t)" "t" "nth(flat(f)(t), j)" "i" "j"))
+%|-       (use "flat_member" ("f" "f" "t" "t" "u" "nth(flat(f)(t), j)")) (ground))
+%|- QED
+
+% a list equal up to a permutation to the flattened arguments of t has no
+% element that is a binary application of f
+perm_AC_flat_not_f_app: LEMMA
+    perm_AC(l, flat(f)(t)) AND member(u, l) IMPLIES NOT f_app?(f)(u)
+%|- perm_AC_flat_not_f_app : PROOF
+%|- (then (skeep) (expand "perm_AC") (flatten)
+%|-       (use "more_list_props[first_order_term].member_nth" ("l" "l" "t" "u")) (assert)
+%|-       (skosimp*) (inst - "i!1")
+%|-       (use "eq_AC_f_app" ("f" "f" "s" "nth(l, i!1)" "t" "nth(flat(f)(t), p!1(i!1))"))
+%|-       (use "nth_flat_not_f_app" ("f" "f" "t" "t" "j" "p!1(i!1)")) (ground))
+%|- QED
+
+% lifting for DecAC: the two lists split the flattened arguments of t up to
+% a permutation (and modulo AC)
+eq_AC_lift_AC: LEMMA
+    A_symbol(f) AND C_symbol(f) AND f_app?(f)(t) AND
+    u1 ≈ build(f)(nel1) AND u2 ≈ build(f)(nel2) AND
+    perm_AC(append(nel1, nel2), flat(f)(t))
+    IMPLIES app(f, pair(u1, u2)) ≈ t
+%|- eq_AC_lift_AC : PROOF
+%|- (then (skeep) (label "hp" -6)
+%|-       (use "eq_AC_lift" ("f" "f" "u1" "u1" "u2" "u2" "nel1" "nel1" "nel2" "nel2")) (assert)
+%|-       (use "flat_build" ("f" "f" "nel" "append(nel1, nel2)"))
+%|-       (spread (split -1)
+%|-        ((then
+%|-          (use "eq_AC_flat" ("f" "f" "s" "build(f)(append(nel1, nel2))" "t" "t"))
+%|-          (use "build_f_app" ("f" "f" "nel" "append(nel1, nel2)"))
+%|-          (use "cdr_append_cons" ("nel1" "nel1" "nel2" "nel2"))
+%|-          (expand "flat_rel")
+%|-          (use "eq_AC_transitive" ("s" "app(f, pair(u1, u2))"
+%|-                                   "t" "build(f)(append(nel1, nel2))" "r" "t"))
+%|-          (ground))
+%|-         (then (skeep)
+%|-               (use "perm_AC_flat_not_f_app" ("l" "append(nel1, nel2)" "f" "f" "t" "t" "u" "u"))
+%|-               (ground)))))
+%|- QED
+
+END first_order_AC_equality

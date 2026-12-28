@@ -1,0 +1,654 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%  Matchings of lists of indices (Antiunify th)  %%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Mariano Miguel Moscato      AMA/NASA LaRC Formal Methods
+% Maria Julia Dias Lima       Universidade de Brasilia
+% Marcos Mercandeli Rodrigues Universidade de Brasilia
+% Temur Kutsia                RISC/Johannes Kepler Universitaet Linz
+% Thaynara Arielly de Lima    Universidade Federal de Goias
+% Mauricio Ayala-Rincon       Universidade Federal de Goias,
+%                             Universidade de Brasilia
+%
+%    Last modified 19th December, 2026
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% Given a relation R on indices, match?(R)(is, js) decides, by search,
+% whether the elements of the list is can be paired one to one with the
+% elements of the list js so that each pair is related by R: the head of
+% is is paired with some element of js, which is removed (drop_nth), and the
+% search continues with the tails.
+%
+% match_bij characterizes the search by bijections: match?(R)(is, js) holds
+% iff is and js have the same length n and there is a bijection p on
+% below(n) such that R(nth(is, i), nth(js, p(i))) for every i.
+%
+% This theory is used to define equality modulo AC (first_order_AC_equality):
+% the flattened arguments of two applications of an AC symbol are equal
+% modulo AC iff there is a matching between their indices. The search
+% keeps the definition executable, while the characterization by
+% bijections is used in the proofs.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+index_matching: THEORY
+BEGIN
+
+i, j, k, n, m, a: VAR nat
+is, js: VAR list[nat]
+R: VAR pred[[nat, nat]]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%  Skipping an index  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% skip(k) maps below(n-1) onto below(n) minus k; unskip(k) is its inverse
+skip(k)(j): nat = IF j < k THEN j ELSE j + 1 ENDIF
+
+unskip(k)(j): nat = IF j <= k THEN j ELSE j - 1 ENDIF
+
+skip_neq: LEMMA skip(k)(j) /= k
+%|- skip_neq : PROOF
+%|- (grind)
+%|- QED
+
+skip_inj: LEMMA skip(k)(i) = skip(k)(j) IMPLIES i = j
+%|- skip_inj : PROOF
+%|- (grind)
+%|- QED
+
+unskip_skip: LEMMA unskip(k)(skip(k)(j)) = j
+%|- unskip_skip : PROOF
+%|- (grind)
+%|- QED
+
+skip_unskip: LEMMA j /= k IMPLIES skip(k)(unskip(k)(j)) = j
+%|- skip_unskip : PROOF
+%|- (grind)
+%|- QED
+
+skip_bound: LEMMA j < n - 1 AND k < n IMPLIES skip(k)(j) < n
+%|- skip_bound : PROOF
+%|- (grind)
+%|- QED
+
+unskip_bound: LEMMA j < n AND j /= k AND k < n IMPLIES unskip(k)(j) < n - 1
+%|- unskip_bound : PROOF
+%|- (grind)
+%|- QED
+
+unskip_inj: LEMMA
+    i /= k AND j /= k AND unskip(k)(i) = unskip(k)(j) IMPLIES i = j
+%|- unskip_inj : PROOF
+%|- (grind)
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%  Removing the k-th element  %%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+length_cons_l: LEMMA length(cons(a, js)) = 1 + length(js)
+%|- length_cons_l : PROOF
+%|- (then (skeep) (expand "length" 1 1) (assert))
+%|- QED
+
+length_cdr: LEMMA cons?(js) IMPLIES length(js) = 1 + length(cdr(js))
+%|- length_cdr : PROOF
+%|- (then (skeep) (expand "length" 1 1) (assert))
+%|- QED
+
+length_zero: LEMMA length(js) = 0 IFF null?(js)
+%|- length_zero : PROOF
+%|- (then (skeep)
+%|-  (spread (case "null?(js)")
+%|-   ((then (expand "length") (assert))
+%|-    (then (use "length_cdr") (typepred "length(cdr(js))") (assert)))))
+%|- QED
+
+nth_cons_0: LEMMA nth(cons(a, js), 0) = a
+%|- nth_cons_0_TCC1 : PROOF
+%|- (then (skeep) (rewrite "length_cons_l") (assert))
+%|- QED
+%|- nth_cons_0 : PROOF
+%|- (then (skeep) (expand "nth" 1 1) (assert))
+%|- QED
+
+nth_cons_succ: LEMMA
+    FORALL (i: below(length(js))): nth(cons(a, js), i + 1) = nth(js, i)
+%|- nth_cons_succ_TCC1 : PROOF
+%|- (then (skeep) (rewrite "length_cons_l") (assert))
+%|- QED
+%|- nth_cons_succ : PROOF
+%|- (then (skeep) (expand "nth" 1 1) (assert))
+%|- QED
+
+drop_nth(js, (k: below(length(js)))): RECURSIVE list[nat] =
+    IF k = 0 THEN cdr(js) ELSE cons(car(js), drop_nth(cdr(js), k - 1)) ENDIF
+MEASURE length(js)
+%|- drop_nth_TCC1 : PROOF
+%|- (then (skeep) (typepred "k") (spread (case "null?(js)") ((then (expand "length" -2) (assert)) (assert))))
+%|- QED
+%|- drop_nth_TCC2 : PROOF
+%|- (then (skeep) (typepred "k") (spread (case "null?(js)") ((then (expand "length" -2) (assert)) (assert))))
+%|- QED
+%|- drop_nth_TCC3 : PROOF
+%|- (then (skeep) (typepred "k") (spread (case "null?(js)") ((then (expand "length" -2) (assert)) (then (use "length_cdr") (assert)))))
+%|- QED
+%|- drop_nth_TCC4 : PROOF
+%|- (then (skeep) (typepred "k") (spread (case "null?(js)") ((then (expand "length" -2) (assert)) (then (use "length_cdr") (assert)))))
+%|- QED
+
+length_drop_nth: LEMMA
+    FORALL (k: below(length(js))): length(drop_nth(js, k)) = length(js) - 1
+%|- length_drop_nth : PROOF
+%|- (then (auto-rewrite "length_cons_l")
+%|-  (spread (induct "js")
+%|-   ((then (skeep) (typepred "k") (expand "length" -1) (assert))
+%|-    (then (skosimp) (skolem 1 "k") (typepred "k") (expand "drop_nth" 1) (assert)
+%|-          (spread (case "k = 0")
+%|-           ((assert)
+%|-            (then (assert) (inst - "k - 1") (assert))))))))
+%|- QED
+
+nth_drop_nth: LEMMA
+    FORALL (k: below(length(js)), j: below(length(js) - 1)):
+      nth(drop_nth(js, k), j) = nth(js, skip(k)(j))
+%|- nth_drop_nth_TCC1 : PROOF
+%|- (then (skeep) (use "length_drop_nth") (assert))
+%|- QED
+%|- nth_drop_nth_TCC2 : PROOF
+%|- (then (skeep) (use "skip_bound" ("n" "length(js)")) (assert))
+%|- QED
+%|- nth_drop_nth : PROOF
+%|- (then (auto-rewrite "length_cons_l" "nth_cons_0" "nth_cons_succ")
+%|-  (spread (induct "js")
+%|-   ((then (skeep) (typepred "k") (expand "length" -1) (assert))
+%|-    (then (skosimp) (skolem 1 ("k" "j")) (typepred "k" "j") (expand "drop_nth" 1) (assert)
+%|-          (spread (case "k = 0")
+%|-           ((then (assert) (expand "skip") (assert)
+%|-                  (use "nth_cons_succ" ("a" "cons1_var!1" "js" "cons2_var!1" "i" "j")) (assert))
+%|-            (then (assert)
+%|-                  (spread (case "j = 0")
+%|-                   ((then (expand "skip") (assert) (replace -1) (assert))
+%|-                    (then (inst - "k - 1" "j - 1") (assert)
+%|-                          (spread (case "skip(k)(j) = skip(k - 1)(j - 1) + 1")
+%|-                           ((then (replace -1)
+%|-                                  (use "nth_cons_succ" ("a" "cons1_var!1" "js" "drop_nth(cons2_var!1, k - 1)" "i" "j - 1"))
+%|-                                  (use "nth_cons_succ" ("a" "cons1_var!1" "js" "cons2_var!1" "i" "skip(k - 1)(j - 1)"))
+%|-                                  (use "length_drop_nth" ("js" "cons2_var!1" "k" "k - 1"))
+%|-                                  (use "skip_bound" ("n" "length(cons2_var!1)" "k" "k - 1" "j" "j - 1"))
+%|-                                  (assert))
+%|-                            (then (expand "skip") (lift-if) (ground)))))))))))))
+%|-   (then (skeep) (typepred "k" "j") (use "skip_bound" ("n" "length(js)")) (assert))
+%|-   (then (skeep) (typepred "k" "j") (use "length_drop_nth" ("js" "js" "k" "k")) (assert))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%  Lists of indices  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% idx_from(a, n) = (: a, a+1, ..., a+n-1 :) and idx(n) = (: 0, ..., n-1 :)
+idx_from(a, n): RECURSIVE list[nat] =
+    IF n = 0 THEN null ELSE cons(a, idx_from(a + 1, n - 1)) ENDIF
+MEASURE n
+
+idx(n): list[nat] = idx_from(0, n)
+
+length_idx_from: LEMMA length(idx_from(a, n)) = n
+%|- length_idx_from : PROOF
+%|- (spread (induct "n")
+%|-  ((then (skeep) (expand "idx_from") (expand "length") (propax))
+%|-   (then (skosimp) (skolem 1 "a") (expand "idx_from" 1) (assert) (expand "length" 1)
+%|-         (inst - "1 + a") (assert))))
+%|- QED
+
+nth_idx_from: LEMMA
+    FORALL (i: below(n)): nth(idx_from(a, n), i) = a + i
+%|- nth_idx_from_TCC1 : PROOF
+%|- (then (skeep) (use "length_idx_from") (assert))
+%|- QED
+%|- nth_idx_from : PROOF
+%|- (then (auto-rewrite "length_idx_from" "nth_cons_0")
+%|-  (spread (induct "n")
+%|-   ((then (skeep) (typepred "i") (assert))
+%|-    (then (skosimp) (skolem 1 ("a" "i")) (expand "idx_from" 1) (assert)
+%|-          (spread (case "i = 0")
+%|-           ((then (replace -1) (assert))
+%|-            (then (inst - "1 + a" "i - 1")
+%|-                  (use "nth_cons_succ" ("a" "a" "js" "idx_from(1 + a, j!1)" "i" "i - 1"))
+%|-                  (assert)))))
+%|-    (then (skeep) (use "length_idx_from") (assert)))))
+%|- QED
+
+length_idx: LEMMA length(idx(n)) = n
+%|- length_idx : PROOF
+%|- (then (skeep) (expand "idx") (rewrite "length_idx_from"))
+%|- QED
+
+nth_idx: LEMMA FORALL (i: below(n)): nth(idx(n), i) = i
+%|- nth_idx_TCC1 : PROOF
+%|- (then (skeep) (use "length_idx") (assert))
+%|- QED
+%|- nth_idx : PROOF
+%|- (then (skeep) (expand "idx") (rewrite "nth_idx_from"))
+%|- QED
+
+nth_head: LEMMA cons?(is) IMPLIES nth(is, 0) = car(is)
+%|- nth_head_TCC1 : PROOF
+%|- (then (skeep) (use "length_cdr" ("js" "is")) (typepred "length(cdr(is))") (assert))
+%|- QED
+%|- nth_head : PROOF
+%|- (then (skeep) (expand "nth" 1 1) (assert))
+%|- QED
+
+nth_tail: LEMMA
+    FORALL (i: below(length(is))): i > 0 IMPLIES nth(is, i) = nth(cdr(is), i - 1)
+%|- nth_tail_TCC1 : PROOF
+%|- (then (skeep) (typepred "i") (use "length_cdr" ("js" "is")) (assert)
+%|-       (spread (case "null?(is)") ((then (expand "length" -3) (assert)) (assert))))
+%|- QED
+%|- nth_tail_TCC2 : PROOF
+%|- (then (skeep) (typepred "i") (use "length_cdr" ("js" "is")) (assert)
+%|-       (spread (case "null?(is)") ((then (expand "length" -3) (assert)) (assert))))
+%|- QED
+%|- nth_tail : PROOF
+%|- (then (skeep) (expand "nth" 1 1) (assert))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%  Extending and restricting bijections  %%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% ext(n, m, k, q) maps 0 to k and i + 1 to skip(k)(q(i))
+ext(n, m, (k: below(m + 1)), (q: [below(n) -> below(m)])): [below(n + 1) -> below(m + 1)] =
+    LAMBDA (i: below(n + 1)): IF i = 0 THEN k ELSE skip(k)(q(i - 1)) ENDIF
+%|- ext_TCC1 : PROOF
+%|- (then (skeep) (typepred "q(i - 1)") (use "skip_bound" ("n" "m + 1" "j" "q(i - 1)" "k" "k"))
+%|-       (assert))
+%|- QED
+%|- ext_TCC2 : PROOF
+%|- (then (skeep) (typepred "q(i - 1)") (use "skip_bound" ("n" "m + 1" "j" "q(i - 1)" "k" "k"))
+%|-       (assert))
+%|- QED
+
+ext_bij: LEMMA
+    FORALL (k: below(m + 1), q: [below(n) -> below(m)]):
+      bijective?(q) IMPLIES bijective?(ext(n, m, k, q))
+%|- ext_bij : PROOF
+%|- (then (skeep) (expand "bijective?") (flatten) (label "qinj" -1) (label "qsurj" -2)
+%|-  (spread (split) (
+%|-  (then (expand "injective?" 1) (skolem 1 ("x1" "x2")) (typepred "x1" "x2") (flatten)
+%|-        (expand "ext")
+%|-        (spread (case "x1 = 0")
+%|-         ((spread (case "x2 = 0")
+%|-           ((assert)
+%|-            (then (assert) (use "skip_neq" ("k" "k" "j" "q(x2 - 1)")) (assert))))
+%|-          (spread (case "x2 = 0")
+%|-           ((then (assert) (use "skip_neq" ("k" "k" "j" "q(x1 - 1)")) (assert))
+%|-            (then (assert) (use "skip_inj" ("k" "k" "i" "q(x1 - 1)" "j" "q(x2 - 1)"))
+%|-                  (assert) (expand "injective?" "qinj") (inst "qinj" "x1 - 1" "x2 - 1")
+%|-                  (assert)))))))
+%|-  (then (expand "surjective?" 1) (skolem 1 "y") (typepred "y" "k")
+%|-        (spread (case "y = k")
+%|-         ((then (inst + "0") (expand "ext") (assert))
+%|-          (then (use "unskip_bound" ("n" "m + 1" "j" "y" "k" "k")) (assert)
+%|-                (expand "surjective?" "qsurj") (inst "qsurj" "unskip(k)(y)")
+%|-                (skolem "qsurj" "x") (typepred "x") (inst + "x + 1") (expand "ext")
+%|-                (use "skip_unskip" ("k" "k" "j" "y")) (assert))))))))
+%|- QED
+
+ext_zero: LEMMA
+    FORALL (k: below(m + 1), q: [below(n) -> below(m)]): ext(n, m, k, q)(0) = k
+%|- ext_zero : PROOF
+%|- (then (skeep) (expand "ext") (propax))
+%|- QED
+
+ext_succ: LEMMA
+    FORALL (k: below(m + 1), q: [below(n) -> below(m)], i: below(n)):
+      ext(n, m, k, q)(i + 1) = skip(k)(q(i))
+%|- ext_succ : PROOF
+%|- (then (skeep) (expand "ext") (assert))
+%|- QED
+
+% unext(n, m, p) maps i to unskip(p(0))(p(i + 1))
+unext(n, m, (p: (injective?[below(n + 1), below(m + 1)]))): [below(n) -> below(m)] =
+    LAMBDA (i: below(n)): unskip(p(0))(p(i + 1))
+%|- unext_TCC1 : PROOF
+%|- (then (skeep) (typepred "p") (expand "injective?") (inst - "i + 1" "0")
+%|-       (use "unskip_bound" ("n" "m + 1" "j" "p(i + 1)" "k" "p(0)")) (assert))
+%|- QED
+%|- unext_TCC3 : PROOF
+%|- (then (skeep) (typepred "p") (expand "injective?") (inst - "i + 1" "0")
+%|-       (use "unskip_bound" ("n" "m + 1" "j" "p(i + 1)" "k" "p(0)")) (assert))
+%|- QED
+
+unext_bij: LEMMA
+    FORALL (p: (bijective?[below(n + 1), below(m + 1)])): bijective?(unext(n, m, p))
+%|- unext_bij : PROOF
+%|- (then (skeep) (typepred "p") (expand "bijective?") (flatten) (label "pinj" -1)
+%|-  (label "psurj" -2)
+%|-  (spread (split) (
+%|-  (then (expand "injective?" 1) (skolem 1 ("x1" "x2")) (typepred "x1" "x2") (flatten)
+%|-        (expand "unext") (expand "injective?" "pinj")
+%|-        (inst-cp "pinj" "x1 + 1" "0") (inst-cp "pinj" "x2 + 1" "0")
+%|-        (inst "pinj" "x1 + 1" "x2 + 1")
+%|-        (use "unskip_inj" ("k" "p(0)" "i" "p(x1 + 1)" "j" "p(x2 + 1)")) (ground))
+%|-  (then (expand "surjective?" 1) (skolem 1 "y") (typepred "y")
+%|-        (typepred "p(0)") (use "skip_bound" ("n" "m + 1" "j" "y" "k" "p(0)")) (assert)
+%|-        (expand "surjective?" "psurj") (inst "psurj" "skip(p(0))(y)")
+%|-        (skolem "psurj" "x") (typepred "x") (use "skip_neq" ("k" "p(0)" "j" "y"))
+%|-        (assert) (inst + "x - 1") (expand "unext")
+%|-        (use "unskip_skip" ("k" "p(0)" "j" "y")) (assert)))))
+%|- QED
+
+skip_unext: LEMMA
+    FORALL (p: (injective?[below(n + 1), below(m + 1)]), i: below(n)):
+      skip(p(0))(unext(n, m, p)(i)) = p(i + 1)
+%|- skip_unext : PROOF
+%|- (then (skeep) (typepred "p") (expand "injective?") (inst - "i + 1" "0") (expand "unext")
+%|-       (use "skip_unskip" ("k" "p(0)" "j" "p(i + 1)")) (assert))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%  Matchings  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+match?(R)(is, js): RECURSIVE bool =
+    IF null?(is) THEN null?(js)
+    ELSE EXISTS (k: below(length(js))):
+           R(car(is), nth(js, k)) AND match?(R)(cdr(is), drop_nth(js, k))
+    ENDIF
+MEASURE length(is)
+
+match_null: LEMMA null?(is) IMPLIES (match?(R)(is, js) IFF null?(js))
+%|- match_null : PROOF
+%|- (then (skeep) (expand "match?") (assert))
+%|- QED
+
+match_cons: LEMMA
+    cons?(is) IMPLIES
+      (match?(R)(is, js) IFF
+        EXISTS (k: below(length(js))):
+          R(car(is), nth(js, k)) AND match?(R)(cdr(is), drop_nth(js, k)))
+%|- match_cons : PROOF
+%|- (then (skeep) (expand "match?" 1 1) (assert))
+%|- QED
+
+% bijectivity does not depend on the expression of equal dimensions
+bij_eq_dims: LEMMA
+    FORALL (p: [below(n) -> below(m)]):
+      n = m AND bijective?(p) IMPLIES bijective?[below(n), below(n)](p)
+%|- bij_eq_dims : PROOF
+%|- (then (skeep) (expand "bijective?") (flatten)
+%|-  (spread (split)
+%|-   ((then (expand "injective?") (skeep) (inst - "x1" "x2") (assert))
+%|-    (then (expand "surjective?") (skeep) (inst - "y") (skeep) (inst + "x") (assert)))))
+%|- QED
+
+% a matching gives a bijection between the positions of is and js
+match_bij_fwd: LEMMA
+    length(is) = n AND length(js) = m AND match?(R)(is, js) IMPLIES
+      n = m AND
+      EXISTS (p: [below(n) -> below(m)]):
+        bijective?(p) AND FORALL (i: below(n)): R(nth(is, i), nth(js, p(i)))
+%|- match_bij_fwd : PROOF
+%|- (spread (induct "n")
+%|-  ((then (skeep) (flatten) (use "length_zero" ("js" "is")) (assert)
+%|-         (use "match_null" ("R" "R" "is" "is" "js" "js")) (assert)
+%|-         (use "length_zero" ("js" "js")) (assert)
+%|-         (split +) (inst + "LAMBDA (i: below(0)): i") (grind))
+%|-   (then (skosimp) (label "ih" -1) (skeep) (flatten)
+%|-         (use "length_zero" ("js" "is")) (assert)
+%|-         (rewrite "match_cons") (skosimp*) (typepred "k!1")
+%|-         (use "length_cdr" ("js" "is")) (use "length_drop_nth" ("js" "js" "k" "k!1"))
+%|-         (assert)
+%|-         (inst "ih" "R" "cdr(is)" "drop_nth(js, k!1)" "m - 1") (assert) (skosimp*)
+%|-         (spread (case "1 + j!1 = m")
+%|-          ((then (assert) (inst + "ext(j!1, m - 1, k!1, p!1)")
+%|-                 (spread (split +)
+%|-                  ((then (use "ext_bij" ("m" "m - 1" "n" "j!1" "k" "k!1" "q" "p!1")) (assert))
+%|-                   (then (skolem 1 "i") (typepred "i")
+%|-                         (spread (case "i = 0")
+%|-                          ((then (replace -1) (rewrite "ext_zero") (use "nth_head" ("is" "is"))
+%|-                                 (assert))
+%|-                           (then (inst - "i - 1")
+%|-                                 (use "ext_succ" ("m" "m - 1" "n" "j!1" "k" "k!1" "q" "p!1"
+%|-                                                  "i" "i - 1"))
+%|-                                 (use "nth_tail" ("is" "is" "i" "i"))
+%|-                                 (use "nth_drop_nth" ("js" "js" "k" "k!1" "j" "p!1(i - 1)"))
+%|-                                 (assert))))))))
+%|-           (assert))))
+%|-  (then (skeep) (skeep) (skeep) (typepred "p(i)") (assert))
+%|-  (then (skeep) (skeep) (skeep) (assert))))
+%|- QED
+
+% a bijection between the positions of is and js gives a matching
+match_bij_bwd: LEMMA
+    FORALL (p: [below(n) -> below(n)]):
+      length(is) = n AND length(js) = n AND bijective?(p) AND
+      (FORALL (i: below(n)): R(nth(is, i), nth(js, p(i)))) IMPLIES
+        match?(R)(is, js)
+%|- match_bij_bwd : PROOF
+%|- (spread (induct "n")
+%|-  ((then (skeep) (skeep) (flatten) (use "length_zero" ("js" "is"))
+%|-         (use "length_zero" ("js" "js")) (assert)
+%|-         (use "match_null" ("R" "R" "is" "is" "js" "js")) (assert))
+%|-   (then (skosimp) (label "ih" -1) (skeep) (skeep) (flatten)
+%|-         (label "bij" -4) (label "hp" -5)
+%|-         (spread (case "injective?(p)")
+%|-          ((then (use "length_zero" ("js" "is")) (assert)
+%|-                 (rewrite "match_cons") (typepred "p(0)") (inst + "p(0)")
+%|-                 (spread (split +)
+%|-                  ((then (inst "hp" "0") (use "nth_head" ("is" "is")) (assert))
+%|-                   (then (use "length_cdr" ("js" "is"))
+%|-                         (use "length_drop_nth" ("js" "js" "k" "p(0)")) (assert)
+%|-                         (inst "ih" "R" "cdr(is)" "drop_nth(js, p(0))" "unext(j!1, j!1, p)")
+%|-                         (then (split "ih") (propax) (split +) (assert)
+%|-                                 (use "length_drop_nth" ("js" "js" "k" "p(0)"))
+%|-                                 (replace -7) (assert)
+%|-                                 (use "unext_bij" ("n" "j!1" "m" "j!1" "p" "p")) (assert)
+%|-                                 (skolem 1 "i") (typepred "i") (inst "hp" "i + 1")
+%|-                                 (use "nth_tail" ("is" "is" "i" "i + 1"))
+%|-                                 (use "nth_drop_nth" ("js" "js" "k" "p(0)"
+%|-                                                      "j" "unext(j!1, j!1, p)(i)"))
+%|-                                 (use "skip_unext" ("n" "j!1" "m" "j!1" "p" "p" "i" "i"))
+%|-                                 (assert))))))
+%|-           (then (expand "bijective?" "bij") (flatten) (propax)))))
+%|-  (then (skeep) (skeep) (typepred "p(i)") (assert))
+%|-  (then (skeep) (skeep) (assert))))
+%|- QED
+
+match_bij: LEMMA
+    length(is) = n AND length(js) = m IMPLIES
+      (match?(R)(is, js) IFF
+        (n = m AND
+         EXISTS (p: [below(n) -> below(m)]):
+           bijective?(p) AND FORALL (i: below(n)): R(nth(is, i), nth(js, p(i)))))
+%|- match_bij : PROOF
+%|- (then (skeep) (iff)
+%|-  (spread (split)
+%|-   ((then (flatten) (use "match_bij_fwd" ("n" "n" "m" "m" "is" "is" "js" "js" "R" "R"))
+%|-          (assert))
+%|-    (then (flatten) (skosimp*) (use "bij_eq_dims" ("n" "n" "m" "m" "p" "p!1")) (assert)
+%|-          (use "match_bij_bwd" ("n" "n" "is" "is" "js" "js" "R" "R" "p" "p!1"))
+%|-          (assert)))))
+%|- QED
+
+% matchings of the lists of all indices
+match_idx: LEMMA
+    match?(R)(idx(n), idx(m)) IFF
+      (n = m AND
+       EXISTS (p: [below(n) -> below(m)]):
+         bijective?(p) AND FORALL (i: below(n)): R(i, p(i)))
+%|- match_idx : PROOF
+%|- (then (skeep) (auto-rewrite "nth_idx" "length_idx")
+%|-       (use "match_bij" ("n" "n" "m" "m" "is" "idx(n)" "js" "idx(m)" "R" "R"))
+%|-       (assert))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%  Inverse and composition of bijections  %%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+bij_inverse_below: LEMMA
+    FORALL (p: [below(n) -> below(m)]):
+      bijective?(p) IMPLIES
+        EXISTS (q: [below(m) -> below(n)]):
+          bijective?(q) AND (FORALL (i: below(n)): q(p(i)) = i) AND
+          (FORALL (j: below(m)): p(q(j)) = j)
+%|- bij_inverse_below : PROOF
+%|- (then (skeep) (use "bijective_inverse_exists[below(n), below(m)]" ("f" "p"))
+%|-       (expand "exists1") (flatten) (skolem -1 "q") (inst + "q")
+%|-       (use "bij_inv_is_bij_alt[below(n), below(m)]" ("f" "p" "g" "q"))
+%|-       (spread (split +)
+%|-        ((propax)
+%|-         (then (skolem 1 "i") (use "comp_inverse_left_alt[below(n), below(m)]" ("f" "p" "g" "q" "d" "i")))
+%|-         (then (skolem 1 "j") (use "comp_inverse_right_alt[below(n), below(m)]" ("f" "p" "g" "q" "r" "j"))))))
+%|- QED
+
+bij_compose_below: LEMMA
+    FORALL (p: [below(n) -> below(m)]), (q: [below(m) -> below(a)]):
+      bijective?(p) AND bijective?(q) IMPLIES
+        bijective?(LAMBDA (i: below(n)): q(p(i)))
+%|- bij_compose_below : PROOF
+%|- (then (skeep) (expand "bijective?") (flatten)
+%|-  (spread (split +)
+%|-   ((then (expand "injective?") (skeep) (inst -4 "p(x1)" "p(x2)") (assert) (inst -2 "x1" "x2") (assert))
+%|-    (then (expand "surjective?") (skolem 1 "z") (inst -4 "z") (skolem -4 "y") (inst -2 "y")
+%|-          (skolem -2 "x") (inst + "x") (assert)))))
+%|- QED
+
+bij_id_below: LEMMA bijective?(LAMBDA (i: below(n)): i)
+%|- bij_id_below : PROOF
+%|- (then (skeep) (expand "bijective?")
+%|-  (spread (split +)
+%|-   ((then (expand "injective?") (skeep) (assert))
+%|-    (then (expand "surjective?") (skolem 1 "y") (inst + "y")))))
+%|- QED
+
+S, T: VAR pred[[nat, nat]]
+
+bij_sym_rel: LEMMA
+    FORALL (p: [below(n) -> below(m)]):
+      bijective?(p) AND (FORALL i, j: R(i, j) IMPLIES S(j, i)) AND
+      (FORALL (i: below(n)): R(i, p(i)))
+      IMPLIES
+        EXISTS (q: [below(m) -> below(n)]):
+          bijective?(q) AND FORALL (j: below(m)): S(j, q(j))
+%|- bij_sym_rel : PROOF
+%|- (then (skeep) (use "bij_inverse_below" ("n" "n" "m" "m" "p" "p")) (assert)
+%|-       (skolem -1 "q") (flatten) (inst + "q")
+%|-       (spread (split +)
+%|-        ((propax)
+%|-         (then (skolem 1 "j") (inst -3 "j") (inst -6 "q(j)") (inst -5 "q(j)" "p(q(j))")
+%|-               (replace -3) (assert)))))
+%|- QED
+
+bij_trans_rel: LEMMA
+    FORALL (p: [below(n) -> below(m)]), (q: [below(m) -> below(a)]):
+      bijective?(p) AND bijective?(q) AND
+      (FORALL i, j, k: R(i, j) AND S(j, k) IMPLIES T(i, k)) AND
+      (FORALL (i: below(n)): R(i, p(i))) AND (FORALL (j: below(m)): S(j, q(j)))
+      IMPLIES
+        EXISTS (r: [below(n) -> below(a)]):
+          bijective?(r) AND FORALL (i: below(n)): T(i, r(i))
+%|- bij_trans_rel : PROOF
+%|- (then (skeep) (inst + "LAMBDA (i: below(n)): q(p(i))")
+%|-  (spread (split +)
+%|-   ((then (use "bij_compose_below" ("n" "n" "m" "m" "a" "a" "p" "p" "q" "q")) (assert))
+%|-    (then (skolem 1 "i") (inst -4 "i") (inst -5 "p(i)") (inst -3 "i" "p(i)" "q(p(i))")
+%|-          (assert)))))
+%|- QED
+
+match_idx_refl: LEMMA
+    (FORALL (i: below(n)): R(i, i)) IMPLIES match?(R)(idx(n), idx(n))
+%|- match_idx_refl : PROOF
+%|- (then (skeep) (rewrite "match_idx" 1) (assert)
+%|-       (inst + "LAMBDA (i: below(n)): i") (use "bij_id_below" ("n" "n")) (ground))
+%|- QED
+
+match_idx_sym: LEMMA
+    (FORALL i, j: R(i, j) IMPLIES S(j, i)) AND match?(R)(idx(n), idx(m))
+    IMPLIES match?(S)(idx(m), idx(n))
+%|- match_idx_sym : PROOF
+%|- (then (skeep) (rewrite "match_idx" -2) (rewrite "match_idx" 1) (flatten) (skosimp*)
+%|-       (use "bij_sym_rel" ("n" "n" "m" "m" "R" "R" "S" "S" "p" "p!1")) (assert)
+%|-       (skosimp*) (assert) (inst + "q!1") (ground))
+%|- QED
+
+match_idx_trans: LEMMA
+    (FORALL i, j, k: R(i, j) AND S(j, k) IMPLIES T(i, k)) AND
+    match?(R)(idx(n), idx(m)) AND match?(S)(idx(m), idx(a))
+    IMPLIES match?(T)(idx(n), idx(a))
+%|- match_idx_trans : PROOF
+%|- (then (skeep) (rewrite "match_idx" -2) (rewrite "match_idx" -3) (rewrite "match_idx" 1)
+%|-       (flatten) (skosimp*)
+%|-       (use "bij_trans_rel" ("n" "n" "m" "m" "a" "a" "R" "R" "S" "S" "T" "T" "p" "p!1" "q" "p!2"))
+%|-       (assert) (skosimp*) (assert) (inst + "r!1") (ground))
+%|- QED
+
+% the block sum of p: below(n) -> below(m) and q: below(N - n) -> below(M - m)
+bsum(N, M: nat, (n: upto(N)), (m: upto(M)), (p: [below(n) -> below(m)]),
+     (q: [below(N - n) -> below(M - m)])): [below(N) -> below(M)] =
+    LAMBDA (i: below(N)): IF i < n THEN p(i) ELSE m + q(i - n) ENDIF
+%|- bsum_TCC1 : PROOF
+%|- (then (skeep) (assert))
+%|- QED
+%|- bsum_TCC2 : PROOF
+%|- (then (skeep) (typepred "p(i)") (assert))
+%|- QED
+%|- bsum_TCC3 : PROOF
+%|- (then (skeep) (typepred "q(i - n)") (assert))
+%|- QED
+
+bsum_bij: LEMMA
+    FORALL (N, M: nat, n: upto(N), m: upto(M), p: [below(n) -> below(m)],
+            q: [below(N - n) -> below(M - m)]):
+      bijective?(p) AND bijective?(q) IMPLIES bijective?(bsum(N, M, n, m, p, q))
+%|- bsum_bij : PROOF
+%|- (then (skeep) (expand "bijective?") (flatten)
+%|-  (spread (split +)
+%|-   ((then (expand "injective?") (skolem 1 ("x1" "x2")) (typepred "x1" "x2") (flatten)
+%|-          (expand "bsum")
+%|-          (spread (case "x1 < n")
+%|-           ((spread (case "x2 < n")
+%|-             ((then (assert) (inst -6 "x1" "x2") (assert))
+%|-              (then (assert) (typepred "p(x1)") (typepred "q(x2 - n)") (assert))))
+%|-            (spread (case "x2 < n")
+%|-             ((then (assert) (typepred "p(x2)") (typepred "q(x1 - n)") (assert))
+%|-              (then (assert) (inst -6 "x1 - n" "x2 - n") (assert)))))))
+%|-    (then (expand "surjective?") (skolem 1 "y") (typepred "y") (expand "bsum")
+%|-          (spread (case "y < m")
+%|-           ((then (inst -4 "y") (skolem -4 "x") (typepred "x") (inst + "x") (assert))
+%|-            (then (inst -5 "y - m") (assert) (skolem -5 "x") (typepred "x") (inst + "n + x")
+%|-                  (assert))))))))
+%|- QED
+
+% bijectivity does not depend on how the (equal) dimensions are written
+bij_retype: LEMMA
+    FORALL (n1, m1, n2, m2: nat, p: [below(n1) -> below(m1)]):
+      n1 = n2 AND m1 = m2 AND bijective?(p) IMPLIES bijective?[below(n2), below(m2)](p)
+%|- bij_retype : PROOF
+%|- (then (skeep) (expand "bijective?") (flatten)
+%|-  (spread (split)
+%|-   ((then (expand "injective?") (skeep) (inst - "x1" "x2") (assert))
+%|-    (then (expand "surjective?") (skeep) (inst - "y") (skeep) (inst + "x") (assert)))))
+%|- QED
+
+% rotation: below(n) goes after below(k)
+rot(n, k: nat): [below(n + k) -> below(n + k)] =
+    LAMBDA (i: below(n + k)): IF i < n THEN k + i ELSE i - n ENDIF
+
+rot_bij: LEMMA bijective?(rot(n, k))
+%|- rot_bij : PROOF
+%|- (then (skeep) (expand "bijective?")
+%|-  (spread (split +)
+%|-   ((then (expand "injective?") (skolem 1 ("x1" "x2")) (typepred "x1" "x2") (flatten)
+%|-          (expand "rot") (lift-if) (ground) (lift-if) (ground))
+%|-    (then (expand "surjective?") (skolem 1 "y") (typepred "y") (expand "rot")
+%|-     (spread (case "y < k")
+%|-      ((then (inst + "y + n") (assert))
+%|-       (then (inst + "y - k") (assert))))))))
+%|- QED
+
+END index_matching

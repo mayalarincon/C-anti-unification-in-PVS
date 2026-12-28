@@ -1,0 +1,1241 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%  Verification of Anti-unification modulo A, C, AC  %%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Mariano Miguel Moscato      AMA/NASA LaRC Formal Methods
+% Maria Julia Dias Lima       Universidade de Brasilia
+% Marcos Mercandeli Rodrigues Universidade de Brasilia
+% Temur Kutsia                RISC/Johannes Kepler Universitaet Linz
+% Thaynara Arielly de Lima    Universidade Federal de Goias
+% Mauricio Ayala-Rincon       Universidade Federal de Goias,
+%                             Universidade de Brasilia
+%
+%    Last modified 25th December, 2026
+%
+% Completeness of anti-unification modulo A, C and AC (antiunifyAC).
+% Port of antiunif_C_completeness: completeness is existential over the final
+% configurations. For every pending configuration c and every generalizer
+% modulo AC gamma of the unsolved AUTs of c, some final configuration nc
+% derived from c is an instance of gamma modulo AC on the unsolved labels of c.
+%
+% Differences with antiunif_C_completeness:
+%  * antiunifyAC has a uniform step: antiunifyAC(plc) = antiunifyAC(next(plc)),
+%    where next(plc) replaces the first configuration by the list step(plc).
+%    The final list is the same before and after a step, so a step lemma
+%    only selects a successor in step(plc) and transfers gamma to it.
+%  * DecFA (DecFAC) generates one configuration for every pair of splittings
+%    (bipartitions) of the flattened arguments of the two sides. The value
+%    f(u1, u2) of a generalizer selects one of them by the inversion lemmas
+%    inv_A_split / inv_AC_bip (AC_inversion) and the selection lemmas
+%    DecFA_select / DecFAC_select (antiunif_AC_dec_select).
+%
+% Structure:
+%   1. AC-equality: decomposition lemmas.
+%   2. Generalizers modulo AC of a configuration.
+%   3. Renaming the range of a generalizer.
+%   4. Classification of generalizers on the first unsolved AUT, per rule.
+%   5. Completeness steps (generic lemmas on lateral substitutions).
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+antiunif_AC_completeness[(IMPORTING first_order_substitution)
+                         A_symbol, C_symbol: PRED[f_symbol]]: THEORY
+BEGIN
+
+  IMPORTING antiunif_AC_algorithm[A_symbol, C_symbol],
+            antiunif_AC_dec_select[A_symbol, C_symbol]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%% 1. AC-equality: decomposition %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% AC-equal terms that are variables, constants or the unit are equal
+eq_AC_atomic : LEMMA
+  FORALL (s, t : Term) :
+    (var?(s) OR const?(s) OR unit?(s)) AND eq_AC(s, t) IMPLIES s = t
+%|- eq_AC_atomic : PROOF
+%|- (then (skeep) (use "eq_AC_atom" ("s" "s" "t" "t")) (ground))
+%|- QED
+
+% AC-equal pairs are AC-equal componentwise
+eq_AC_pair_cases : LEMMA
+  FORALL (s, t : Term) :
+    pair?(s) AND eq_AC(s, t) IMPLIES
+      pair?(t) AND eq_AC(term1(s), term1(t)) AND eq_AC(term2(s), term2(t))
+%|- eq_AC_pair_cases_TCC* : PROOF
+%|- (then (skeep*) (use "AC_term_term1") (use "AC_term_term2") (use "eq_AC_same_kind") (ground))
+%|- QED
+%|- eq_AC_pair_cases : PROOF
+%|- (then (skeep) (use "eq_AC_pair" ("s" "s" "t" "t")) (ground))
+%|- QED
+
+% a substitution preserves the head symbol of an application
+subs_app_head : LEMMA
+  FORALL (sigma : sub, t : first_order_term) :
+    app?(t) IMPLIES app?(subs(sigma)(t)) AND f_sym(subs(sigma)(t)) = f_sym(t)
+%|- subs_app_head : PROOF
+%|- (then (skeep) (spread (lemma "subs_app" ("sigma" "sigma" "f" "f_sym(t)" "arg" "arg(t)")) ((then (lemma "first_order_term_app_eta") (inst - "t") (replace -1) (replace -2) (assert)) (propax))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%% 2. Generalizers modulo AC of a configuration %%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% gamma is more general modulo AC than sigma on a set of variables
+more_general_AC?(delta, sigma : sub, V : finite_set[variable]) : bool =
+  EXISTS (gamma : AC_sub) : eq_AC_sub?(sigma, append(gamma, delta), V)
+
+% gamma generalizes modulo AC the unsolved AUTs of c: it binds exactly the
+% unsolved labels and there are lateral AC-substitutions tau_l, tau_r
+% instantiating gamma(X) into the sides of each AUT with label X, modulo AC
+generalizer_AC_conf?(c : (validConfiguration?))(gamma : nice_AC_sub) : bool =
+  labels(c`unsolved) = dom(gamma) AND
+  EXISTS (tau_l, tau_r : AC_sub) :
+    FORALL (aut : AUT | member(aut, c`unsolved)) :
+      eq_AC(subs(append(tau_l, gamma))(aut`label), aut`lhs) AND
+      eq_AC(subs(append(tau_r, gamma))(aut`label), aut`rhs)
+%|- generalizer_AC_conf?_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- generalizer_AC_conf?_TCC2 : PROOF
+%|- (subtype-tcc)
+%|- QED
+
+% the lateral substitutions witnessing that gamma is a generalizer of c
+lateral_subs_AC?(c : (validConfiguration?))(gamma : nice_AC_sub)(tau_l, tau_r : AC_sub) : bool =
+  FORALL (aut : AUT | member(aut, c`unsolved)) :
+    eq_AC(subs(append(tau_l, gamma))(aut`label), aut`lhs) AND
+    eq_AC(subs(append(tau_r, gamma))(aut`label), aut`rhs)
+%|- lateral_subs_AC?_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- lateral_subs_AC?_TCC2 : PROOF
+%|- (subtype-tcc)
+%|- QED
+
+generalizer_AC_lateral_subs : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c))) :
+    EXISTS (tau_l, tau_r : AC_sub) : lateral_subs_AC?(c)(gamma)(tau_l, tau_r)
+%|- generalizer_AC_lateral_subs : PROOF
+%|- (then (skeep :preds? t) (expand "generalizer_AC_conf?") (flatten) (expand "lateral_subs_AC?") (propax))
+%|- QED
+
+% the empty substitution is the generalizer of a configuration without
+% unsolved AUTs, and every substitution is more general modulo AC than any
+% other on the empty set of labels
+generalizer_AC_null : LEMMA
+  FORALL (c : (validConfiguration?)) :
+    null?(c`unsolved) IMPLIES generalizer_AC_conf?(c)(null)
+%|- generalizer_AC_null : PROOF
+%|- (then (skeep) (expand "generalizer_AC_conf?") (spread (split) ((then (expand "labels") (expand "dom") (apply-extensionality :hide? t) (expand "subs") (grind)) (spread (inst 1 "null" "null") ((then (skeep :preds? t) (expand "member") (assert)) (then (assert) (expand "AC_sub?") (skeep) (expand "subs") (expand "subs" 1) (propax)))))))
+%|- QED
+%|- generalizer_AC_null_TCC1 : PROOF
+%|- (then (skeep) (spread (split) ((then (expand "AC_sub?") (skeep) (expand "subs") (assert) (expand "subs" 1) (propax)) (then (expand "nice?") (propax)))))
+%|- QED
+
+more_general_AC_emptyset : LEMMA
+  FORALL (delta, sigma : AC_sub) : more_general_AC?(delta, sigma, emptyset[variable])
+%|- more_general_AC_emptyset : PROOF
+%|- (then (skeep) (expand "more_general_AC?") (spread (inst 1 "null") ((then (expand "eq_AC_sub?") (skeep) (grind)) (grind))))
+%|- QED
+
+% more_general_AC? on a set of variables is transitive
+more_general_AC_trans_set : LEMMA
+  FORALL (sigma1, sigma2, sigma3 : AC_sub, V1, V2 : finite_set[variable]) :
+    more_general_AC?(sigma1, sigma2, V1) AND more_general_AC?(sigma2, sigma3, V2) AND
+    subset?(V1, V2)
+    IMPLIES more_general_AC?(sigma1, sigma3, V1)
+%|- more_general_AC_trans_set : PROOF
+%|- (then (skeep) (expand "more_general_AC?") (skolem -1 "g1") (skolem -2 "g2") (inst 1 "append(g2, g1)") (expand "eq_AC_sub?") (skolem 1 "X") (flatten) (inst -1 "X") (inst -2 "X") (expand "subset?") (inst -3 "X") (assert) (spread (case "subs(append(g2, sigma2))(X) = subs(g2)(subs(sigma2)(X)) AND subs(append(append(g2, g1), sigma1))(X) = subs(g2)(subs(append(g1, sigma1))(X))") ((then (flatten) (replace -1) (replace -2) (assert) (lemma "eq_AC_stable") (assert) (lemma "eq_AC_transitive") (inst - "subs(g2)(subs(append(g1, sigma1))(X))" "subs(sigma3)(X)" "subs(g2)(subs(sigma2)(X))") (assert) (inst -1 "subs(sigma2)(X)" "g2" "subs(append(g1, sigma1))(X)") (assert)) (then (hide-all-but 1) (lemma "subs_append2") (inst-cp - "g2" "sigma2" "variable(X)") (inst-cp - "g2" "append(g1, sigma1)" "variable(X)") (inst - "append(g2, g1)" "sigma1" "variable(X)") (lemma "subs_append2") (inst - "g2" "g1" "subs(sigma1)(variable(X))") (lemma "subs_append2") (inst - "g1" "sigma1" "variable(X)") (spread (grind :defs nil) ((then (hide -1 -2 -3 -4 -5) (expand "subs" 1 1) (expand "subs" 1 3) (rewrite "subs_append2") (rewrite "subs_append2") (rewrite "subs_append2")) (then (expand "subs" 1 1) (expand "subs" 1 3) (rewrite "subs_append2") (rewrite "subs_append2" 1))))))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%% 3. Renaming the range of a generalizer %%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% a generalizer can be replaced by an equally general one whose range
+% avoids a given finite set of variables (the variables of the current pair
+% of lists and the fresh labels of the next step)
+% restricting a AC-substitution to a set of variables of its domain gives a
+% AC-substitution
+subs_dom_img_AC_sub : LEMMA
+  FORALL (theta : AC_sub, V : finite_set[variable]) :
+    subset?(V, dom(theta)) AND disjoint?(V, vars(img(theta)(V))) IMPLIES
+      AC_sub?(subs_dom_img(theta)(V))
+%|- subs_dom_img_AC_sub : PROOF
+%|- (then (skeep) (expand "AC_sub?" 1) (skolem 1 "X") (spread (case "member(X, V)") ((then (lemma "subs_dom_img_equality_general") (inst - "theta" "V") (assert) (expand "equal?") (inst - "X") (assert) (typepred "theta") (expand "AC_sub?" -1) (inst - "X") (replace -2 -1) (propax)) (then (lemma "subs_dom_img_dom_subset") (inst - "theta" "V") (assert) (expand "subset?" -1) (inst - "X") (expand "member" -1) (expand "dom" -1) (assert) (expand "member" 1) (spread (case "subs(subs_dom_img(theta)(V))(X) = variable(X)") ((then (replaces -1) (assert)) (then (hide 3) (assert))))))))
+%|- QED
+
+% the renaming of the range of gamma away from dom(gamma) and V
+ren_rho(gamma : nice_AC_sub)(V : finite_set[variable]) : renaming =
+  disj_var_renaming(vars(img(gamma)), union(dom(gamma), V))
+
+% on dom(gamma), rename_vars_img_action coincides with rename_vars_img
+ren_action_agree : LEMMA
+  FORALL (gamma : nice_AC_sub, V : finite_set[variable], X : variable) :
+    member(X, dom(gamma)) IMPLIES
+      subs(rename_vars_img_action(gamma)(V))(X) = subs(append(ren_rho(gamma)(V), gamma))(X)
+%|- ren_action_agree : PROOF
+%|- (then (skeep) (expand "rename_vars_img_action") (lemma "subs_dom_img_equality") (inst - "rename_vars_img(gamma)(V)" "dom(gamma)") (lemma "nice_disjoint_dom_img") (inst - "rename_vars_img(gamma)(V)") (lemma "rename_vars_img_is_nice") (inst - "gamma" "V") (lemma "rename_vars_img_dom") (inst - "gamma" "V") (replace -1) (spread (case "subset?(dom(gamma), union(dom(gamma), vars(img(gamma))))") ((then (assert) (expand "rename_vars_img") (expand "ren_rho") (expand "equal?" -5) (inst - "X") (assert)) (then (hide-all-but 1) (grind)))))
+%|- QED
+
+ren_action_nice : LEMMA
+  FORALL (gamma : nice_AC_sub, V : finite_set[variable]) :
+    nice?(rename_vars_img_action(gamma)(V))
+%|- ren_action_nice : PROOF
+%|- (then (skeep) (expand "rename_vars_img_action") (lemma "subs_dom_img_niceness") (inst - "rename_vars_img(gamma)(V)" "dom(gamma)") (lemma "nice_disjoint_dom_img") (inst - "rename_vars_img(gamma)(V)") (lemma "rename_vars_img_is_nice") (inst - "gamma" "V") (lemma "rename_vars_img_dom") (inst - "gamma" "V") (replace -1) (spread (case "subset?(dom(gamma), union(dom(gamma), vars(img(gamma))))") ((assert) (then (hide-all-but 1) (grind)))))
+%|- QED
+
+ren_action_AC_sub : LEMMA
+  FORALL (gamma : nice_AC_sub, V : finite_set[variable]) :
+    AC_sub?(rename_vars_img_action(gamma)(V))
+%|- ren_action_AC_sub : PROOF
+%|- (then (skeep) (expand "AC_sub?" 1) (skolem 1 "X") (spread (case "member(X, dom(gamma))") ((then (lemma "ren_action_agree") (inst - "gamma" "V" "X") (assert) (replace -1) (typepred "gamma") (lemma "renaming_is_AC_sub") (inst - "ren_rho(gamma)(V)") (lemma "append_AC_sub") (inst - "ren_rho(gamma)(V)" "gamma") (assert) (lemma "append_AC_sub") (inst - "gamma" "ren_rho(gamma)(V)") (assert) (lemma "subs_AC_term") (inst - "append(ren_rho(gamma)(V), gamma)" "variable(X)") (expand "subs" 1) (propax)) (then (lemma "rename_vars_img_action_dom") (inst - "gamma" "V") (replace -1 :dir rl) (expand "dom" 1) (expand "member" 1) (flatten) (expand "AC_term?") (assert)))))
+%|- QED
+
+ren_inv_AC_sub : LEMMA
+  FORALL (gamma : nice_AC_sub, V : finite_set[variable]) :
+    nice?(ren_rho(gamma)(V)) AND AC_sub?(inv_renaming(ren_rho(gamma)(V)))
+%|- ren_inv_AC_sub : PROOF
+%|- (then (skeep) (expand "ren_rho") (lemma "disj_var_renaming_nice_and_renaming") (inst - "vars(img(gamma))" "union(dom(gamma), V)") (flatten) (assert) (lemma "inv_nice_renaming_is_nice_renaming") (inst - "disj_var_renaming(vars(img(gamma)), union(dom(gamma), V))") (flatten) (lemma "renaming_is_AC_sub") (inst - "inv_renaming(disj_var_renaming(vars(img(gamma)), union(dom(gamma), V)))"))
+%|- QED
+
+% the generalizer with renamed range
+ren_gen(gamma : nice_AC_sub)(V : finite_set[variable]) : nice_AC_sub =
+  rename_vars_img_action(gamma)(V)
+%|- ren_gen_TCC1 : PROOF
+%|- (then (skeep) (lemma "ren_action_nice") (inst - "gamma" "V") (lemma "ren_action_AC_sub") (inst - "gamma" "V") (assert))
+%|- QED
+
+ren_gen_dom : LEMMA
+  FORALL (gamma : nice_AC_sub, V : finite_set[variable]) :
+    dom(ren_gen(gamma)(V)) = dom(gamma)
+%|- ren_gen_dom : PROOF
+%|- (then (skeep) (expand "ren_gen") (rewrite "rename_vars_img_action_dom"))
+%|- QED
+
+ren_gen_disjoint : LEMMA
+  FORALL (gamma : nice_AC_sub, V : finite_set[variable]) :
+    disjoint?(vars(img(ren_gen(gamma)(V))), V)
+%|- ren_gen_disjoint : PROOF
+%|- (then (skeep) (expand "ren_gen") (rewrite "rename_vars_img_action_vars_img") (rewrite "rename_vars_img_vars_img_disjoint"))
+%|- QED
+
+ren_gen_comp : LEMMA
+  FORALL (gamma : nice_AC_sub, V : finite_set[variable], tau : sub, X : variable) :
+    member(X, dom(gamma)) IMPLIES
+      subs(append(append(tau, inv_renaming(ren_rho(gamma)(V))), ren_gen(gamma)(V)))(X) =
+        subs(append(tau, gamma))(X)
+%|- ren_gen_comp : PROOF
+%|- (then (skeep) (expand "ren_gen") (expand "ren_rho") (lemma "rename_vars_img_action_comp" ("tau" "tau" "sigma" "gamma" "FV" "V" "X" "X")) (beta) (assert))
+%|- QED
+%|- ren_gen_comp_TCC1 : PROOF
+%|- (then (skeep) (lemma "ren_inv_AC_sub") (inst - "gamma" "V") (flatten))
+%|- QED
+
+ren_gen_generalizer : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c)), V : finite_set[variable]) :
+    generalizer_AC_conf?(c)(ren_gen(gamma)(V))
+%|- ren_gen_generalizer : PROOF
+%|- (then (skeep) (lemma "generalizer_AC_lateral_subs") (inst - "c" "gamma") (skolem -1 ("tl" "tr")) (expand "lateral_subs_AC?" -1) (label "lat" -1) (lemma "ren_inv_AC_sub") (inst - "gamma" "V") (flatten) (typepred "gamma") (expand "generalizer_AC_conf?") (flatten) (spread (split 1) ((rewrite "ren_gen_dom") (spread (inst 1 "append(tl, inv_renaming(ren_rho(gamma)(V)))" "append(tr, inv_renaming(ren_rho(gamma)(V)))") ((then (typepred "tl") (typepred "tr") (lemma "append_AC_sub") (inst - "inv_renaming(ren_rho(gamma)(V))" "tl") (lemma "append_AC_sub") (inst - "inv_renaming(ren_rho(gamma)(V))" "tr") (assert) (skeep) (inst "lat" "aut") (flatten) (lemma "AUT_member_AUT_label_in_labels") (inst - "c`unsolved" "aut") (lemma "ren_gen_comp") (inst - "gamma" "V" "tl" "aut`label") (lemma "ren_gen_comp") (inst - "gamma" "V" "tr" "aut`label") (assert) (replace -10 -3) (assert)) (then (typepred "tl") (typepred "tr") (lemma "append_AC_sub") (inst - "inv_renaming(ren_rho(gamma)(V))" "tl") (lemma "append_AC_sub") (inst - "inv_renaming(ren_rho(gamma)(V))" "tr") (assert)) (then (typepred "tl") (typepred "tr") (lemma "append_AC_sub") (inst - "inv_renaming(ren_rho(gamma)(V))" "tl") (lemma "append_AC_sub") (inst - "inv_renaming(ren_rho(gamma)(V))" "tr") (assert)))))))
+%|- QED
+
+ren_gen_more_general : LEMMA
+  FORALL (gamma : nice_AC_sub, V, W : finite_set[variable]) :
+    subset?(W, dom(gamma)) IMPLIES
+      more_general_AC?(gamma, ren_gen(gamma)(V), W) AND
+      more_general_AC?(ren_gen(gamma)(V), gamma, W)
+%|- ren_gen_more_general : PROOF
+%|- (then (skeep) (lemma "ren_inv_AC_sub") (inst - "gamma" "V") (flatten) (spread (split 1) ((then (expand "more_general_AC?") (inst 1 "ren_rho(gamma)(V)") (expand "eq_AC_sub?") (skeep) (expand "subset?") (inst - "X") (assert) (lemma "ren_action_agree") (inst - "gamma" "V" "X") (assert) (expand "ren_gen") (replace -1) (rewrite "eq_AC_reflexive")) (then (expand "more_general_AC?") (inst 1 "inv_renaming(ren_rho(gamma)(V))") (expand "eq_AC_sub?") (skeep) (expand "subset?") (inst - "X") (assert) (lemma "ren_gen_comp") (inst - "gamma" "V" "null" "X") (assert) (expand "append" -1 3) (expand "append" -1 2) (replace -1) (rewrite "eq_AC_reflexive")))))
+%|- QED
+
+gen_AC_fresh_range : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c)), V : finite_set[variable]) :
+    EXISTS (gamma2 : (generalizer_AC_conf?(c))) :
+      disjoint?(vars(img(gamma2)), V) AND
+      more_general_AC?(gamma, gamma2, labels(c`unsolved)) AND
+      more_general_AC?(gamma2, gamma, labels(c`unsolved))
+%|- gen_AC_fresh_range : PROOF
+%|- (then (skeep) (lemma "ren_gen_generalizer") (inst - "c" "gamma" "V") (inst 1 "ren_gen(gamma)(V)") (lemma "ren_gen_disjoint") (inst - "gamma" "V") (lemma "ren_gen_more_general") (inst - "gamma" "V" "labels(c`unsolved)") (typepred "gamma") (expand "generalizer_AC_conf?" -3) (flatten) (spread (ground) ((then (replace -3 2) (expand "subset?" 2) (skeep)) (then (replace -3 2) (expand "subset?" 2) (skeep)))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%% 4. Classification modulo AC on the first unsolved AUT %%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% For DecF, DecP, Synt and Solve the shapes of gamma(X) are those of the
+% syntactic case, since AC-equality preserves the outermost constructor.
+
+% composition of substitutions on a variable
+subs_append_var : LEMMA
+  FORALL (sigma, delta : AC_sub, X : variable) :
+    subs(append(sigma, delta))(X) = subs(sigma)(subs(delta)(X))
+%|- subs_append_var : PROOF
+%|- (then (skeep) (expand "subs" 1 1) (expand "subs" 1 3) (rewrite "subs_append2" 1))
+%|- QED
+
+% a substitution preserves the outermost constructor of a non-variable term
+% and leaves constants and the unit unchanged
+subs_nonvar_kind : LEMMA
+  FORALL (sigma : AC_sub, t : Term) :
+    NOT var?(t) IMPLIES
+      (const?(subs(sigma)(t)) IFF const?(t)) AND (unit?(subs(sigma)(t)) IFF unit?(t)) AND
+      (pair?(subs(sigma)(t)) IFF pair?(t)) AND (app?(subs(sigma)(t)) IFF app?(t)) AND
+      ((const?(t) OR unit?(t)) IMPLIES subs(sigma)(t) = t)
+%|- subs_nonvar_kind : PROOF
+%|- (spread (induct "t") ((then (skosimp* :preds? t) (assert)) (then (skosimp* :preds? t) (assert) (rewrite "subs_const") (assert)) (skosimp* :preds? t) (then (skosimp* :preds? t) (assert) (rewrite "subs_unit") (assert)) (then (skosimp* :preds? t) (assert) (rewrite "subs_pair") (assert)) (then (skosimp* :preds? t) (assert) (rewrite "subs_app") (assert))))
+%|- QED
+
+% a term with AC-instances l and r is a variable or has their outermost shape
+shape_of_AC_instances : LEMMA
+  FORALL (u, l, r : Term, tau_l, tau_r : AC_sub) :
+    eq_AC(subs(tau_l)(u), l) AND eq_AC(subs(tau_r)(u), r) IMPLIES
+      var?(u) OR
+      (app?(u) AND app?(l) AND app?(r) AND f_sym(l) = f_sym(u) AND f_sym(r) = f_sym(u)) OR
+      (pair?(u) AND pair?(l) AND pair?(r)) OR
+      ((const?(u) OR unit?(u)) AND l = u AND r = u)
+%|- shape_of_AC_instances : PROOF
+%|- (then (skeep) (spread (case "var?(u)") ((propax) (then (assert) (use "subs_nonvar_kind" ("sigma" "tau_l" "t" "u")) (use "subs_nonvar_kind" ("sigma" "tau_r" "t" "u")) (assert) (use "eq_AC_same_kind" ("s" "subs(tau_l)(u)" "t" "l")) (use "eq_AC_same_kind" ("s" "subs(tau_r)(u)" "t" "r")) (assert) (spread (case "app?(u)") ((then (use "subs_app_head" ("sigma" "tau_l" "t" "u")) (use "subs_app_head" ("sigma" "tau_r" "t" "u")) (use "eq_AC_unfold" ("s" "subs(tau_l)(u)" "t" "l")) (use "eq_AC_unfold" ("s" "subs(tau_r)(u)" "t" "r")) (assert) (ground)) (spread (case "const?(u) OR unit?(u)") ((then (use "eq_AC_atomic" ("s" "subs(tau_l)(u)" "t" "l")) (use "eq_AC_atomic" ("s" "subs(tau_r)(u)" "t" "r")) (ground)) (then (lemma "first_order_term_inclusive") (inst - "u") (ground))))))))))
+%|- QED
+
+% the lateral substitutions of a generalizer on the first unsolved AUT
+gen_AC_first_aut : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c))) :
+    cons?(c`unsolved) IMPLIES
+      LET aut = car(c`unsolved), u = subs(gamma)(aut`label) IN
+        EXISTS (tau_l, tau_r : AC_sub) :
+          eq_AC(subs(tau_l)(u), aut`lhs) AND eq_AC(subs(tau_r)(u), aut`rhs)
+%|- gen_AC_first_aut : PROOF
+%|- (then (skeep) (typepred "gamma") (assert) (expand "generalizer_AC_conf?" -3) (flatten) (skolem -4 ("tl" "tr")) (inst 1 "tl" "tr") (spread (inst -4 "car(c`unsolved)") ((then (rewrite "subs_append_var" -4) (rewrite "subs_append_var" -4)) (then (assert) (expand "member" 1) (propax)))))
+%|- QED
+%|- gen_AC_first_aut_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- gen_AC_first_aut_TCC2 : PROOF
+%|- (subtype-tcc)
+%|- QED
+
+% shape of the generalization of the first unsolved AUT
+gen_AC_first_shape : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c))) :
+    cons?(c`unsolved) IMPLIES
+      LET aut = car(c`unsolved), u = subs(gamma)(aut`label) IN
+        var?(u) OR
+        (app?(u) AND app?(aut`lhs) AND app?(aut`rhs) AND
+         f_sym(aut`lhs) = f_sym(u) AND f_sym(aut`rhs) = f_sym(u)) OR
+        (pair?(u) AND pair?(aut`lhs) AND pair?(aut`rhs)) OR
+        ((const?(u) OR unit?(u)) AND aut`lhs = u AND aut`rhs = u)
+%|- gen_AC_first_shape : PROOF
+%|- (then (skeep) (lemma "gen_AC_first_aut") (inst - "c" "gamma") (assert) (skolem -1 ("tl" "tr")) (flatten) (lemma "shape_of_AC_instances") (spread (inst - "subs(gamma)(car(c`unsolved)`label)" "car(c`unsolved)`lhs" "car(c`unsolved)`rhs" "tl" "tr") ((then (assert) (prop)) (then (assert) (hide-all-but 1) (expand "subs" 1 1) (propax)))))
+%|- QED
+
+% For DecFfree, DecP, Synt and Solve the shapes of gamma(X) are those of the
+% syntactic case. For DecFC, DecFA and DecFAC gamma(X) is a variable or an
+% application of the head symbol to a pair.
+
+DecFfree_AC_classification : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c))) :
+    match_DecFfree_conf?(c) IMPLIES
+      LET X = car(c`unsolved)`label, u = subs(gamma)(X) IN
+        var?(u) OR (app?(u) AND f_sym(u) = f_sym(car(c`unsolved)`lhs))
+%|- DecFfree_AC_classification_TCC* : PROOF
+%|- (then (skeep*) (typepred "c") (expand "match_DecFfree_conf?") (expand "match_DecF_conf?") (expand "match_DecF?") (expand "match_DecF?") (flatten) (assert))
+%|- QED
+%|- DecFfree_AC_classification : PROOF
+%|- (then (skeep) (expand "match_DecFfree_conf?") (expand "match_DecF_conf?") (expand "match_DecF?") (expand "match_DecF?") (flatten) (lemma "gen_AC_first_shape") (inst - "c" "gamma") (assert) (expand "sym") (ground))
+%|- QED
+
+% the head symbol of the first AUT of a configuration to which DecFC, DecFA
+% or DecFAC applies is a binary symbol
+bin_AC_classification : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c))) :
+    match_DecF_conf?(c) AND bin_symbol?(f_sym(car(c`unsolved)`lhs)) IMPLIES
+      LET X = car(c`unsolved)`label, u = subs(gamma)(X) IN
+        var?(u) OR
+        (app?(u) AND f_sym(u) = f_sym(car(c`unsolved)`lhs) AND pair?(arg(u)))
+%|- bin_AC_classification_TCC* : PROOF
+%|- (then (skeep*) (typepred "c") (expand "match_DecF_conf?") (expand "match_DecF?") (expand "match_DecF?") (flatten) (assert))
+%|- QED
+%|- bin_AC_classification : PROOF
+%|- (then (skeep) (expand "match_DecF_conf?") (expand "match_DecF?") (expand "match_DecF?") (flatten) (lemma "gen_AC_first_shape") (inst - "c" "gamma") (assert) (expand "bin_symbol?") (lemma "AC_term_arg_pair") (inst - "subs(gamma)(car(c`unsolved)`label)") (lemma "AC_term_arg_pair_A") (inst - "subs(gamma)(car(c`unsolved)`label)") (expand "sym") (lemma "subs_AC_var") (inst - "gamma" "car(c`unsolved)`label") (ground))
+%|- QED
+
+DecP_AC_classification : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c))) :
+    match_DecP_conf?(c) IMPLIES
+      LET u = subs(gamma)(car(c`unsolved)`label) IN var?(u) OR pair?(u)
+%|- DecP_AC_classification : PROOF
+%|- (then (skeep) (expand "match_DecP_conf?") (expand "match_DecP?") (expand "match_DecP?") (flatten) (lemma "gen_AC_first_shape") (inst - "c" "gamma") (assert) (ground))
+%|- QED
+%|- DecP_AC_classification_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+
+Synt_AC_classification : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c))) :
+    match_Synt_conf?(c) IMPLIES
+      LET u = subs(gamma)(car(c`unsolved)`label) IN
+        var?(u) OR u = car(c`unsolved)`lhs
+%|- Synt_AC_classification : PROOF
+%|- (then (skeep) (expand "match_Synt_conf?") (expand "match_Synt?") (expand "match_Synt?") (flatten) (lemma "gen_AC_first_shape") (inst - "c" "gamma") (assert) (ground))
+%|- QED
+%|- Synt_AC_classification_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+
+% an AUT in solved form is generalized by a variable
+Solve_AC_classification : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c))) :
+    cons?(c`unsolved) AND match_Sol?(car(c`unsolved)) IMPLIES
+      var?(subs(gamma)(car(c`unsolved)`label))
+%|- Solve_AC_classification : PROOF
+%|- (then (skeep) (lemma "gen_AC_first_shape") (inst - "c" "gamma") (assert) (expand "match_Sol?") (expand "match_DecF?") (expand "match_DecP?") (expand "match_Synt?") (expand "sym") (ground))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%% 5. Completeness steps %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% 5.0 Substitutions modulo AC
+
+% the action of an AC-substitution on an AC-term is an AC-term
+subs_AC_closed : LEMMA
+  FORALL (sigma : AC_sub, t : AC_term) : AC_term?(subs(sigma)(t))
+%|- subs_AC_closed : PROOF
+%|- (then (skosimp* :preds? t) (use "subs_AC_term") (assert))
+%|- QED
+
+% substitutions equal modulo AC on the variables of t give AC-equal instances of t
+eq_AC_sub_subs_restricted : LEMMA
+  FORALL (sigma, delta : sub, set_vars : finite_set[variable], t : first_order_term) :
+    eq_AC_sub?(sigma, delta, set_vars) AND subset?(vars(t), set_vars) IMPLIES
+      eq_AC(subs(sigma)(t), subs(delta)(t))
+%|- eq_AC_sub_subs_restricted : PROOF
+%|- (spread (induct "t")
+%|-  ((then (skosimp*) (rewrite "subs_const") (rewrite "subs_const") (rewrite "eq_AC_reflexive"))
+%|-   (then (skosimp*) (expand "eq_AC_sub?") (expand "vars" -2) (expand "subset?" -2)
+%|-         (inst -2 "variable1_var!1") (expand "singleton" -2) (expand "member" -2) (assert)
+%|-         (inst -1 "variable1_var!1") (expand "member" -1) (assert) (expand "subs" -1) (propax))
+%|-   (then (skosimp*) (rewrite "subs_unit") (rewrite "subs_unit") (rewrite "eq_AC_reflexive"))
+%|-   (then (skosimp*) (rewrite "subs_pair") (rewrite "subs_pair") (expand "vars" -4)
+%|-         (inst - "sigma!1" "delta!1" "set_vars!1") (inst - "sigma!1" "delta!1" "set_vars!1")
+%|-         (use "subset_union" ("a" "vars(pair1_var!1)" "b" "vars(pair2_var!1)" "c" "set_vars!1"))
+%|-         (assert)
+%|-         (use "eq_AC_compatible_pair" ("s1" "subs(sigma!1)(pair1_var!1)" "t1" "subs(delta!1)(pair1_var!1)"
+%|-                                      "s2" "subs(sigma!1)(pair2_var!1)" "t2" "subs(delta!1)(pair2_var!1)"))
+%|-         (ground))
+%|-   (then (skosimp*) (rewrite "subs_app") (rewrite "subs_app") (expand "vars" -3)
+%|-         (inst - "sigma!1" "delta!1" "set_vars!1") (assert)
+%|-         (use "eq_AC_compatible_app" ("s" "subs(sigma!1)(app2_var!1)" "t" "subs(delta!1)(app2_var!1)"
+%|-                                     "f" "app1_var!1"))
+%|-         (ground))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%% 5. Completeness steps %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% complete_AC_for?(plc)(c): every generalizer of c is above some final
+% configuration of antiunifyAC(plc) derived from c. The main theorem says
+% that it holds for every configuration of plc`1; each step lemma transfers
+% it from a successor configuration of the first configuration of plc to
+% that configuration.
+complete_AC_for?(plc : (valid_plc?))(c : (validConfiguration?)) : bool =
+  FORALL (gamma : (generalizer_AC_conf?(c))) :
+    EXISTS (nc : qs_normal_conf) :
+      member(nc, antiunifyAC(plc)`2) AND ancestor?(c, nc) AND
+      more_general_AC?(gamma, nc`substitution, labels(c`unsolved))
+
+%%%%%%%%%%%%%% 5a. DecF %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Notation: c = car(plc`1) with first AUT X: f(l) =? f(r) (f not AC),
+% cp = car(DecF(plc)`1) with first AUT Y: l =? r, Y fresh.
+% Plan: rename the range of gamma away from Y (gen_AC_fresh_range); if
+% gamma(X) is a variable U, replace gamma by the less general gamma1 obtained
+% by instantiating U with f(W), W fresh (DecF_var_reduce); if gamma(X) = f(u),
+% the successor generalizer maps Y to u and agrees with gamma on the other
+% labels (DecF_gen_app, DecF_app_case).
+
+% the variable Y does not occur in the range of gamma
+avoids_var?(gamma : sub, Y : variable) : bool =
+  FORALL (Z : variable) : member(Z, dom(gamma)) IMPLIES NOT member(Y, vars(subs(gamma)(Z)))
+
+% restricting a AC-substitution theta to a set of labels V gives a nice
+% AC-substitution with domain V and the values of theta on V
+restrict_nice_AC : LEMMA
+  FORALL (theta : AC_sub, V : finite_set[variable]) :
+    (FORALL (Z, W : variable) : member(Z, V) AND member(W, V) IMPLIES
+       subs(theta)(Z) /= variable(Z) AND NOT member(W, vars(subs(theta)(Z)))) IMPLIES
+    EXISTS (g : nice_AC_sub) : dom(g) = V AND
+      (FORALL (Z : variable) : member(Z, V) IMPLIES subs(g)(Z) = subs(theta)(Z))
+%|- restrict_nice_AC : PROOF
+%|- (then (skeep) (spread (case "subset?(V, dom(theta))") ((spread (case "disjoint?(V, vars(img(theta)(V)))") ((spread (inst 1 "subs_dom_img(theta)(V)") ((spread (split 1) ((then (lemma "subs_dom_img_dom_equals_V" ("sigma" "theta" "V" "V")) (assert)) (then (skeep) (lemma "subs_dom_img_equality_general" ("sigma" "theta" "V" "V")) (expand "equal?") (assert) (inst - "Z") (assert)))) (spread (split 1) ((then (lemma "subs_dom_img_AC_sub" ("theta" "theta" "V" "V")) (assert)) (then (lemma "disjoint_dom_im_delta" ("sigma" "theta" "V" "V")) (assert)))))) (then (expand "disjoint?") (expand "empty?") (skeep) (expand "intersection") (expand "member" -1) (flatten) (lemma "vars_finset") (inst - "x" "img(theta)(V)") (expand "member" -1) (assert) (skeep -1) (expand "img" -1) (skeep -1) (expand "member") (assert) (inst -7 "X" "x") (assert)) (propax))) (then (expand "subset?") (skeep) (inst - "x" "x") (assert) (flatten) (expand "dom" 1) (expand "member" 1) (assert)))))
+%|- QED
+
+% generalizers modulo AC, with the lateral substitutions applied to the values
+gen_AC_intro : LEMMA
+  FORALL (c : (validConfiguration?), g : nice_AC_sub, tau_l, tau_r : AC_sub) :
+    labels(c`unsolved) = dom(g) AND
+    (FORALL (aut : AUT) : member(aut, c`unsolved) IMPLIES
+       eq_AC(subs(tau_l)(subs(g)(aut`label)), aut`lhs) AND
+       eq_AC(subs(tau_r)(subs(g)(aut`label)), aut`rhs))
+    IMPLIES generalizer_AC_conf?(c)(g)
+%|- gen_AC_intro : PROOF
+%|- (then (skeep) (expand "generalizer_AC_conf?") (spread (split 1) ((propax) (then (inst 1 "tau_l" "tau_r") (skeep) (inst - "aut") (assert) (flatten) (rewrite "subs_append_var" 1) (rewrite "subs_append_var" 1) (assert)))))
+%|- QED
+%|- gen_AC_intro_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- gen_AC_intro_TCC2 : PROOF
+%|- (subtype-tcc)
+%|- QED
+
+gen_AC_elim : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c))) :
+    labels(c`unsolved) = dom(gamma) AND
+    EXISTS (tau_l, tau_r : AC_sub) :
+      FORALL (aut : AUT) : member(aut, c`unsolved) IMPLIES
+        eq_AC(subs(tau_l)(subs(gamma)(aut`label)), aut`lhs) AND
+        eq_AC(subs(tau_r)(subs(gamma)(aut`label)), aut`rhs)
+%|- gen_AC_elim : PROOF
+%|- (then (skeep) (typepred "gamma") (expand "generalizer_AC_conf?" -3) (flatten) (spread (split 1) ((propax) (then (skeep -4) (inst 1 "tau_l" "tau_r") (skeep) (inst - "aut") (assert) (flatten) (assert) (lemma "subs_append_var" ("sigma" "tau_l" "delta" "gamma" "X" "aut`label")) (lemma "subs_append_var" ("sigma" "tau_r" "delta" "gamma" "X" "aut`label")) (replace -1) (replace -2) (assert)))))
+%|- QED
+%|- gen_AC_elim_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- gen_AC_elim_TCC2 : PROOF
+%|- (subtype-tcc)
+%|- QED
+
+% extending a substitution by a binding for a fresh variable
+subs_cons_fresh : LEMMA
+  FORALL (gamma : sub, Y, Z : variable, u : first_order_term) :
+    NOT member(Y, dom(gamma)) AND avoids_var?(gamma, Y) IMPLIES
+      subs(cons((Y, u), gamma))(Z) = IF Z = Y THEN u ELSE subs(gamma)(Z) ENDIF
+%|- subs_cons_fresh : PROOF
+%|- (then (skeep) (lemma "subs_no_effect_t_var" ("X" "Y" "sigma" "gamma" "t" "u")) (assert) (spread (case "Z = Y") ((then (replace -1) (propax)) (then (assert) (expand "subs" 3) (expand "subs" 3 1) (lemma "basic_sub_no_effect" ("X" "Y" "t" "subs(gamma)(variable(Z))" "s" "u")) (assert) (spread (case "member(Z, dom(gamma))") ((then (expand "avoids_var?") (inst - "Z") (expand "subs" -2) (assert) (expand "subs" 3) (expand "subs" 3) (propax)) (then (expand "dom" 1) (expand "member" 1) (expand "subs" 1) (expand "member") (assert) (expand "/=" 1) (replace -1 -2) (expand "vars" -2) (expand "singleton" -2) (assert))))))))
+%|- QED
+
+% the range of a nice substitution avoids its domain
+nice_dom_vars : LEMMA
+  FORALL (gamma : sub, Z, W : variable) :
+    nice?(gamma) AND member(Z, dom(gamma)) AND member(W, dom(gamma)) IMPLIES
+      NOT member(W, vars(subs(gamma)(Z)))
+%|- nice_dom_vars : PROOF
+%|- (then (skeep) (spread (lemma "nice_disjoint_dom_img2" ("sigma" "gamma" "X" "W" "t" "subs(gamma)(Z)")) ((then (assert) (expand "img" 1) (expand "member" 1) (inst 1 "Z") (assert) (expand "member" -2) (propax)) (propax))))
+%|- QED
+
+% unsolved labels are variables of the configuration
+labels_in_vars : LEMMA
+  FORALL (c : (validConfiguration?), Z : variable) :
+    member(Z, labels(c`unsolved)) IMPLIES member(Z, vars(c))
+%|- labels_in_vars : PROOF
+%|- (then (skeep) (lemma "AUTs_label_AUT_this_label" ("laut" "c`unsolved" "lbl" "Z")) (assert) (skeep -1) (lemma "AUT_label_in_vars_conf" ("c" "c" "aut" "aut")) (assert))
+%|- QED
+
+labels_car_cdr : LEMMA
+  FORALL (laut : list[AUT]) :
+    cons?(laut) IMPLIES labels(laut) = add(car(laut)`label, labels(cdr(laut)))
+%|- labels_car_cdr : PROOF
+%|- (then (skeep) (expand "labels" 1 1) (assert))
+%|- QED
+
+member_car_cdr : LEMMA
+  FORALL (laut : list[AUT], aut : AUT) :
+    cons?(laut) AND member(aut, laut) IMPLIES aut = car(laut) OR member(aut, cdr(laut))
+%|- member_car_cdr : PROOF
+%|- (then (skeep) (expand "member" -2) (assert))
+%|- QED
+
+member_car_AUT : LEMMA
+  FORALL (laut : list[AUT]) : cons?(laut) IMPLIES member(car(laut), laut)
+%|- member_car_AUT : PROOF
+%|- (then (skeep) (expand "member") (assert))
+%|- QED
+
+% a substitution acts on applications argumentwise
+subs_arg : LEMMA
+  FORALL (sigma : sub, t : first_order_term) :
+    app?(t) IMPLIES
+      app?(subs(sigma)(t)) AND f_sym(subs(sigma)(t)) = f_sym(t) AND
+      arg(subs(sigma)(t)) = subs(sigma)(arg(t))
+%|- subs_arg : PROOF
+%|- (then (skeep) (spread (lemma "subs_app" ("sigma" "sigma" "f" "f_sym(t)" "arg" "arg(t)")) ((then (lemma "first_order_term_app_eta") (inst - "t") (assert) (replace -1) (replace -2 1) (assert)) (propax))))
+%|- QED
+
+% the side condition of restrict_nice_AC for the extension by a fresh label
+ext_nice_AC_pre : LEMMA
+  FORALL (gamma : sub, X, Y, Z, W : variable, A : first_order_term, D : finite_set[variable]) :
+    nice?(gamma) AND member(X, dom(gamma)) AND subset?(D, dom(gamma)) AND
+    NOT member(Y, dom(gamma)) AND avoids_var?(gamma, Y) AND
+    subset?(vars(A), vars(subs(gamma)(X))) AND
+    (Z = Y OR member(Z, D)) AND (W = Y OR member(W, D)) IMPLIES
+      (IF Z = Y THEN A ELSE subs(gamma)(Z) ENDIF) /= variable(Z) AND
+      NOT member(W, vars(IF Z = Y THEN A ELSE subs(gamma)(Z) ENDIF))
+%|- ext_nice_AC_pre : PROOF
+%|- (then (skeep) (label "nice" -1) (label "xd" -2) (label "dd" -3) (label "av" -4) (label "va" -5) (expand "avoids_var?" "av") (expand "subset?" "dd") (expand "subset?" "va") (lemma "nice_dom_vars" ("gamma" "gamma" "Z" "X" "W" "W")) (lemma "nice_dom_vars" ("gamma" "gamma" "Z" "Z" "W" "W")) (inst-cp "va" "W") (inst "va" "Y") (inst-cp "av" "X") (inst "av" "Z") (inst-cp "dd" "Z") (inst "dd" "W") (spread (case "member(Z, dom(gamma)) IMPLIES subs(gamma)(Z) /= variable(Z)") ((spread (case "A = variable(Y) IMPLIES member(Y, vars(A))") ((spread (case "Z = Y") ((then (replace -1 :hide? t) (ground)) (then (lift-if) (ground)))) (then (hide-all-but 1) (flatten) (replace -1) (expand "vars") (assert) (grind)))) (then (hide-all-but 1) (expand "dom") (expand "member") (flatten)))))
+%|- QED
+
+% extending a nice AC-substitution by a fresh label Y bound to a term whose
+% variables occur in the value of a domain label X
+ext_nice_AC : LEMMA
+  FORALL (gamma : nice_AC_sub, X, Y : variable, A : AC_term, D : finite_set[variable]) :
+    member(X, dom(gamma)) AND subset?(D, dom(gamma)) AND NOT member(Y, dom(gamma)) AND
+    avoids_var?(gamma, Y) AND subset?(vars(A), vars(subs(gamma)(X))) IMPLIES
+    EXISTS (g : nice_AC_sub) : dom(g) = add(Y, D) AND subs(g)(Y) = A AND
+      (FORALL (Z : variable) : member(Z, D) IMPLIES subs(g)(Z) = subs(gamma)(Z))
+%|- ext_nice_AC : PROOF
+%|- (then (skeep) (label "xd" -1) (label "dd" -2) (label "av" -3) (label "va" -4) (label "yd" 1) (spread (lemma "restrict_nice_AC" ("theta" "cons((Y, A), gamma)" "V" "add(Y, D)")) ((spread (split -1) ((then (skolem -1 "g") (flatten) (label "gv" -2) (inst 2 "g") (spread (split 2) ((propax) (then (inst "gv" "Y") (lemma "subs_cons_fresh" ("gamma" "gamma" "Y" "Y" "Z" "Y" "u" "A")) (rewrite "member_add_reduce") (ground)) (then (skeep) (inst "gv" "Z") (expand "subset?" "dd") (inst "dd" "Z") (lemma "subs_cons_fresh" ("gamma" "gamma" "Y" "Y" "Z" "Z" "u" "A")) (rewrite "member_add_reduce") (ground))))) (then (skeep) (rewrite "member_add_reduce" -1) (rewrite "member_add_reduce" -2) (lemma "subs_cons_fresh" ("gamma" "gamma" "Y" "Y" "Z" "Z" "u" "A")) (spread (split -1) ((then (replace -1) (lemma "ext_nice_AC_pre" ("gamma" "gamma" "X" "X" "Y" "Y" "Z" "Z" "W" "W" "A" "A" "D" "D")) (typepred "gamma") (prop)) (propax) (propax)))))) (then (typepred "A") (typepred "gamma") (lemma "AC_sub_cons" ("t" "A" "sigma" "gamma" "X" "Y")) (prop)))))
+%|- QED
+
+% members of the tail are members of the list
+member_cdr_AUT : LEMMA
+  FORALL (laut : list[AUT], aut : AUT) :
+    cons?(laut) AND member(aut, cdr(laut)) IMPLIES member(aut, laut)
+%|- member_cdr_AUT : PROOF
+%|- (then (skeep) (expand "member" 1) (assert))
+%|- QED
+
+% decomposition of a non-commutative application under a lateral substitution
+DecF_head_aut : LEMMA
+  FORALL (tau : AC_sub, u, t : Term) :
+    app?(u) AND NOT A_symbol(f_sym(u)) AND NOT C_symbol(f_sym(u)) AND
+    eq_AC(subs(tau)(u), t) IMPLIES
+      app?(t) AND eq_AC(subs(tau)(arg(u)), arg(t))
+%|- DecF_head_aut : PROOF
+%|- (then (skeep) (use "subs_app_head" ("sigma" "tau" "t" "u")) (assert) (flatten)
+%|-       (use "eq_AC_app_args" ("s" "subs(tau)(u)" "t" "t")) (assert) (flatten)
+%|-       (use "eq_AC_app_else" ("s" "subs(tau)(u)" "t" "t")) (assert)
+%|-       (lemma "subs_arg" ("sigma" "tau" "t" "u")) (ground))
+%|- QED
+%|- DecF_head_aut_TCC1 : PROOF
+%|- (then (skeep :preds? t) (lemma "AC_term_unfold" ("t" "u")) (lemma "AC_term_unfold" ("t" "t")) (lemma "subs_AC_term" ("sigma" "tau" "t" "arg(u)")) (ground))
+%|- QED
+%|- DecF_head_aut_TCC2 : PROOF
+%|- (then (skeep :preds? t) (lemma "AC_term_unfold" ("t" "u")) (lemma "AC_term_unfold" ("t" "t")) (lemma "subs_AC_term" ("sigma" "tau" "t" "arg(u)")) (ground))
+%|- QED
+
+% instantiating U by f(W) and extending the lateral substitution by W -> a,
+% where tau(U) = f(a), does not change the instances
+% (variable case)
+subs_rho_extend_var : LEMMA
+  FORALL (tau : sub, U, W, Z : variable, f : f_symbol) :
+    W /= U AND W /= Z AND NOT member(W, dom(tau)) AND
+    NOT member(W, vars(img(tau))) AND app?(subs(tau)(U)) AND f_sym(subs(tau)(U)) = f
+    IMPLIES
+      subs(cons((W, arg(subs(tau)(U))), tau))(subs(cons((U, app(f, variable(W))), null))(variable(Z))) =
+        subs(tau)(variable(Z))
+%|- subs_rho_extend_var : PROOF
+%|- (then (skeep) (expand "subs" -1) (expand "subs" -2) (expand "subs" 5 2) (expand "dom" 3) (expand "member" 3) (expand "subs" 3) (spread (case "subs(cons((U, app(f, variable(W))), null))(variable(Z)) = IF U = Z THEN app(f, variable(W)) ELSE variable(Z) ENDIF") ((then (hide -1) (reveal -1) (replace -1 5) (hide -1) (rewrite "subs_cons_term" 5) (spread (case "U = Z") ((then (replace -1) (assert) (flatten) (rewrite "subs_app") (spread (case "subs((W, arg(subs(tau)(variable(Z)))), app(f, variable(W))) = app(f, arg(subs(tau)(variable(Z))))") ((then (lemma "first_order_term_app_eta") (inst -1 "subs(tau)(variable(Z))") (assert)) (then (hide-all-but 1) (grind))))) (then (assert) (rewrite "basic_sub_no_effect") (flatten) (spread (case "member(Z, dom(tau))") ((then (lemma "vars_finset") (inst -1 "W" "img(tau)") (replace -1) (hide -1) (inst + "subs(tau)(variable(Z))") (assert) (expand "img") (expand "member") (inst + "Z") (assert) (expand "subs" 4 1) (propax)) (then (expand "dom" 1) (expand "member" 1) (expand "subs" 1) (flatten) (replace -1) (expand "vars" -2) (expand "member" -2) (expand "singleton" -2) (propax)))))))) (then (hide-all-but 1) (grind)))))
+%|- QED
+
+% the substitution U -> f(W): value at U, AC-substitution, and the action on
+% a variable written as a variable or as a term
+rho_at_U : LEMMA
+  FORALL (U, W : variable, f : f_symbol) :
+    subs(cons((U, app(f, variable(W))), null))(variable(U)) = app(f, variable(W))
+%|- rho_at_U : PROOF
+%|- (then (skeep) (expand "subs") (expand "subs") (propax))
+%|- QED
+
+subs_var_term : LEMMA
+  FORALL (sigma : sub, X : variable) : subs(sigma)(X) = subs(sigma)(variable(X))
+%|- subs_var_term : PROOF
+%|- (then (skeep) (expand "subs" 1 1) (propax))
+%|- QED
+
+% a variable fresh for two variables and six finite sets
+fresh_var_6 : LEMMA
+  FORALL (Y, U : variable, A, B, AC, D, E, G : finite_set[variable]) :
+    EXISTS (W : variable) :
+      W /= Y AND W /= U AND NOT member(W, A) AND NOT member(W, B) AND
+      NOT member(W, AC) AND NOT member(W, D) AND NOT member(W, E) AND NOT member(W, G)
+%|- fresh_var_6 : PROOF
+%|- (then (skeep) (lemma "freshness_membship" ("V" "union(add(Y, add(U, A)), union(B, union(union(AC, D), union(E, G))))")) (expand "union") (expand "add") (expand "member") (ground) (inst 9 "freshLabel(union(add(Y, add(U, A)), union(B, union(union(AC, D), union(E, G)))))") (expand "union") (expand "add") (expand "member") (propax))
+%|- QED
+
+% a range disjoint from {Y} avoids Y
+avoids_var_disjoint : LEMMA
+  FORALL (gamma : sub, Y : variable) :
+    disjoint?(vars(img(gamma)), singleton(Y)) IMPLIES avoids_var?(gamma, Y)
+%|- avoids_var_disjoint : PROOF
+%|- (then (skeep) (expand "avoids_var?") (skolem 1 "Z") (flatten) (lemma "vars_term_subset" ("t" "subs(gamma)(Z)" "fin_set_t" "img(gamma)::finite_set[first_order_term]")) (spread (split -1) ((then (expand "subset?" -1) (inst -1 "Y") (expand "disjoint?") (expand "empty?") (expand "intersection") (expand "member") (expand "singleton") (ground) (inst -2 "Y")) (then (expand "img" 1) (expand "member" 1 1) (inst 1 "Z")))))
+%|- QED
+
+%%%%%%%%%%%%%% 5a'. Two fresh variables (shared by DecP and DecCmmF) %%%%%%%%%%
+% DecP and DecCmmF decompose an AUT into two AUTs with fresh labels Y1, Y2.
+% The two arguments of 5a (extension of the generalizer by the fresh labels,
+% and instantiation of a variable by a term over fresh variables) are stated
+% here for a generic binary term constructor F, to be instantiated with
+% pair and with LAMBDA (s1, s2) : app(f, pair(s1, s2)).
+
+% substitutions that agree on the variables of a term agree on the term
+subs_agree_term : LEMMA
+  FORALL (s : first_order_term) : FORALL (sg, tau : sub) :
+    (FORALL (Z : variable) : member(Z, vars(s)) IMPLIES subs(sg)(Z) = subs(tau)(Z)) IMPLIES
+      subs(sg)(s) = subs(tau)(s)
+%|- subs_agree_term : PROOF
+%|- (spread (induct "s") ((then (skeep*) (rewrite "subs_const") (rewrite "subs_const")) (then (skolem 1 "Z") (skeep) (inst -1 "Z") (expand "vars" -1) (expand "member" -1) (expand "singleton" -1) (lemma "subs_var_term" ("sigma" "sg" "X" "Z")) (lemma "subs_var_term" ("sigma" "tau" "X" "Z")) (ground)) (then (skeep*) (rewrite "subs_unit") (rewrite "subs_unit")) (then (skolem 1 ("t1" "t2")) (flatten) (skeep) (inst -1 "sg" "tau") (inst -2 "sg" "tau") (rewrite "subs_pair") (rewrite "subs_pair") (spread (split -1) ((spread (split -2) ((ground) (then (skeep) (inst -3 "Z") (expand "vars" -3) (expand "union") (expand "member") (ground)))) (then (skeep) (inst -3 "Z") (expand "vars" -3) (expand "union") (expand "member") (ground))))) (then (skolem 1 ("g" "a1")) (flatten) (skeep) (inst -1 "sg" "tau") (rewrite "subs_app") (rewrite "subs_app") (spread (split -1) ((ground) (then (skeep) (inst -2 "Z") (expand "vars" -2) (ground)))))))
+%|- QED
+
+% a variable avoided by tau occurs only in its own instance
+avoids_value : LEMMA
+  FORALL (tau : sub, U, W : variable) :
+    avoids_var?(tau, W) AND W /= U IMPLIES NOT member(W, vars(subs(tau)(U)))
+%|- avoids_value : PROOF
+%|- (then (skeep) (expand "avoids_var?") (inst -1 "U") (spread (case "member(U, dom(tau))") ((ground) (then (hide -1) (expand "dom" 1) (expand "member" 1) (flatten) (replace -1) (expand "vars" -2) (expand "member" -2) (expand "singleton" -2) (propax)))))
+%|- QED
+
+% a variable fresh for three substitutions, a finite set and a variable
+fresh_avoid : LEMMA
+  FORALL (g, tl, tr : sub, V : finite_set[variable], U : variable) :
+    EXISTS (W : variable) :
+      W /= U AND NOT member(W, V) AND
+      NOT member(W, dom(g)) AND NOT member(W, dom(tl)) AND NOT member(W, dom(tr)) AND
+      avoids_var?(g, W) AND avoids_var?(tl, W) AND avoids_var?(tr, W)
+%|- fresh_avoid : PROOF
+%|- (then (skeep) (lemma "fresh_var_6" ("Y" "U" "U" "U" "A" "union(V, dom(g))" "B" "vars(img(g))" "AC" "dom(tl)" "D" "vars(img(tl))" "E" "dom(tr)" "G" "vars(img(tr))")) (skolem -1 "W") (flatten) (lemma "avoids_var_disjoint" ("gamma" "g" "Y" "W")) (lemma "avoids_var_disjoint" ("gamma" "tl" "Y" "W")) (lemma "avoids_var_disjoint" ("gamma" "tr" "Y" "W")) (expand "disjoint?") (expand "empty?") (expand "intersection") (expand "singleton") (expand "union") (expand "member") (spread (ground) ((then (inst 10 "W") (ground)) (then (skeep*) (ground)) (then (skeep*) (ground)) (then (skeep*) (ground)) (then (skeep*) (ground)) (then (skeep*) (ground)) (then (skeep*) (ground)) (then (skeep*) (ground)))))
+%|- QED
+
+% extending a substitution by bindings for two fresh variables
+subs_cons2_fresh : LEMMA
+  FORALL (tau : sub, W1, W2, Z : variable, a1, a2 : first_order_term) :
+    W1 /= W2 AND NOT member(W1, dom(tau)) AND NOT member(W2, dom(tau)) AND
+    avoids_var?(tau, W1) AND avoids_var?(tau, W2) AND NOT member(W1, vars(a2)) IMPLIES
+      subs(cons((W1, a1), cons((W2, a2), tau)))(Z) =
+        IF Z = W1 THEN a1 ELSIF Z = W2 THEN a2 ELSE subs(tau)(Z) ENDIF
+%|- subs_cons2_fresh : PROOF
+%|- (then (skeep) (label "av1" -1) (label "av2" -2) (spread (case "FORALL (T : variable) : subs(cons((W2, a2), tau))(T) = IF T = W2 THEN a2 ELSE subs(tau)(T) ENDIF") ((then (label "v2" -1) (lemma "subs_cons_fresh" ("gamma" "cons((W2, a2), tau)" "Y" "W1" "Z" "Z" "u" "a1")) (spread (split -1) ((then (replace -1) (inst "v2" "Z") (replace "v2") (propax)) (then (expand "dom" -1) (expand "member" -1) (inst "v2" "W1") (replace "v2") (expand "dom" 2) (expand "member" 2) (ground)) (then (expand "avoids_var?" 1) (skolem 1 "T") (flatten) (inst "v2" "T") (replace "v2") (lemma "avoids_value" ("tau" "tau" "U" "T" "W" "W1")) (spread (case "T = W2") ((ground) (spread (case "W1 = T") ((then (replace -1 :dir rl) (expand "member" -2) (replace "v2" -2) (expand "dom" 3) (expand "member" 3) (ground) (expand "dom" -2) (expand "member" -2) (ground)) (ground))))))))) (then (skolem 1 "T") (lemma "subs_cons_fresh" ("gamma" "tau" "Y" "W2" "Z" "T" "u" "a2")) (ground)))))
+%|- QED
+
+% the substitution with the single binding U -> t
+one_bind(U : variable, t : first_order_term) : sub = cons((U, t), null)
+
+one_bind_value : LEMMA
+  FORALL (U, Z : variable, t : first_order_term) :
+    subs(one_bind(U, t))(Z) = IF Z = U THEN t ELSE variable(Z) ENDIF
+%|- one_bind_value : PROOF
+%|- (then (skeep) (expand "one_bind") (grind))
+%|- QED
+
+one_bind_vars : LEMMA
+  FORALL (U, Z : variable, t, s : first_order_term) :
+    member(Z, vars(subs(one_bind(U, t))(s))) IMPLIES
+      member(Z, vars(t)) OR (Z /= U AND member(Z, vars(s)))
+%|- one_bind_vars : PROOF
+%|- (then (skeep) (expand "one_bind") (lemma "subs_cons_term" ("sigma" "null[basic_sub]" "X" "U" "t" "t" "u" "s")) (spread (case "subs(null[basic_sub])(s) = s") ((then (replace -1 -2) (replace -2 -3) (hide -1 -2) (lemma "basic_sub_elim_var" ("X" "U" "s" "t" "t" "s")) (lemma "basic_sub_not_elim_var" ("X" "U" "Y" "Z" "s" "t" "t" "s")) (spread (case "Z = U") ((then (replace -1) (ground)) (ground)))) (then (hide-all-but 1) (expand "subs" 1) (propax)))))
+%|- QED
+
+one_bind_AC_sub : LEMMA
+  FORALL (U : variable, t : Term) : AC_sub?(one_bind(U, t))
+%|- one_bind_AC_sub : PROOF
+%|- (then (skeep) (expand "AC_sub?") (skolem 1 "Z") (rewrite "one_bind_value") (lift-if) (spread (split 1) ((then (flatten) (typepred "t") (propax)) (then (flatten) (expand "AC_term?" 2) (propax)))))
+%|- QED
+
+% instantiating U by t and extending tau on two fresh variables so that the
+% instance of t is tau(U) does not change the instances by tau
+one_bind_extend2 : LEMMA
+  FORALL (tau : sub, U, W1, W2 : variable, a1, a2, t, s : first_order_term) :
+    W1 /= W2 AND NOT member(W1, dom(tau)) AND NOT member(W2, dom(tau)) AND
+    avoids_var?(tau, W1) AND avoids_var?(tau, W2) AND NOT member(W1, vars(a2)) AND
+    NOT member(W1, vars(s)) AND NOT member(W2, vars(s)) AND
+    subs(cons((W1, a1), cons((W2, a2), tau)))(t) = subs(tau)(U) IMPLIES
+      subs(cons((W1, a1), cons((W2, a2), tau)))(subs(one_bind(U, t))(s)) = subs(tau)(s)
+%|- one_bind_extend2 : PROOF
+%|- (then (skeep) (label "tu" -3) (lemma "subs_append2" ("sigma" "cons((W1, a1), cons((W2, a2), tau))" "delta" "one_bind(U, t)" "t" "s")) (replace -1 :dir rl) (hide -1) (lemma "subs_agree_term" ("s" "s")) (inst -1 "append(cons((W1, a1), cons((W2, a2), tau)), one_bind(U, t))" "tau") (spread (split -1) ((propax) (then (skolem 1 "Z") (flatten) (lemma "subs_append2" ("sigma" "cons((W1, a1), cons((W2, a2), tau))" "delta" "one_bind(U, t)" "t" "variable(Z)")) (lemma "subs_var_term" ("sigma" "append(cons((W1, a1), cons((W2, a2), tau)), one_bind(U, t))" "X" "Z")) (lemma "subs_var_term" ("sigma" "one_bind(U, t)" "X" "Z")) (lemma "one_bind_value" ("U" "U" "Z" "Z" "t" "t")) (lemma "subs_cons2_fresh" ("tau" "tau" "W1" "W1" "W2" "W2" "Z" "Z" "a1" "a1" "a2" "a2")) (lemma "subs_var_term" ("sigma" "cons((W1, a1), cons((W2, a2), tau))" "X" "Z")) (spread (case "Z = U") ((then (replace -1 :hide? t) (ground)) (spread (case "Z /= W1 AND Z /= W2") ((ground) (then (hide 3) (ground))))))))))
+%|- QED
+
+% the side condition of restrict_nice_AC for gamma instantiated by U -> t
+one_bind_restrict_pre : LEMMA
+  FORALL (gamma : sub, U, Z, Z2 : variable, t : first_order_term) :
+    nice?(gamma) AND
+    (FORALL (W : variable) : member(W, vars(t)) IMPLIES NOT member(W, dom(gamma))) AND
+    member(Z, dom(gamma)) AND member(Z2, dom(gamma)) IMPLIES
+      subs(one_bind(U, t))(subs(gamma)(Z)) /= variable(Z) AND
+      NOT member(Z2, vars(subs(one_bind(U, t))(subs(gamma)(Z))))
+%|- one_bind_restrict_pre : PROOF
+%|- (then (skeep) (lemma "one_bind_vars" ("U" "U" "Z" "Z2" "t" "t" "s" "subs(gamma)(Z)")) (lemma "one_bind_vars" ("U" "U" "Z" "Z" "t" "t" "s" "subs(gamma)(Z)")) (lemma "nice_dom_vars" ("gamma" "gamma" "Z" "Z" "W" "Z2")) (lemma "nice_dom_vars" ("gamma" "gamma" "Z" "Z" "W" "Z")) (inst-cp -6 "Z") (inst -6 "Z2") (spread (case "member(Z, vars(variable(Z)))") ((ground) (then (hide-all-but 1) (expand "vars") (expand "member") (expand "singleton") (propax)))))
+%|- QED
+
+% instantiating a generalizer by U -> t gives a less general generalizer,
+% provided its instances by some lateral substitutions are still the AUTs
+inst_gen : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c)), U : variable, t : Term,
+          tl2, tr2 : AC_sub) :
+    (FORALL (W : variable) : member(W, vars(t)) IMPLIES NOT member(W, dom(gamma))) AND
+    (FORALL (aut : AUT) : member(aut, c`unsolved) IMPLIES
+       eq_AC(subs(tl2)(subs(one_bind(U, t))(subs(gamma)(aut`label))), aut`lhs) AND
+       eq_AC(subs(tr2)(subs(one_bind(U, t))(subs(gamma)(aut`label))), aut`rhs)) IMPLIES
+      EXISTS (gamma1 : (generalizer_AC_conf?(c))) :
+        (FORALL (Z : variable) : member(Z, labels(c`unsolved)) IMPLIES
+           subs(gamma1)(Z) = subs(one_bind(U, t))(subs(gamma)(Z))) AND
+        more_general_AC?(gamma, gamma1, labels(c`unsolved))
+%|- inst_gen : PROOF
+%|- (then (skeep) (label "fr" -1) (label "lat" -2) (label "goal" 1) (lemma "one_bind_AC_sub" ("U" "U" "t" "t")) (label "oc" -1) (lemma "gen_AC_elim" ("c" "c" "gamma" "gamma")) (flatten) (label "ld" -1) (hide -2) (spread (lemma "restrict_nice_AC" ("theta" "append(one_bind(U, t), gamma)" "V" "labels(c`unsolved)")) ((spread (split -1) ((then (skolem -1 "g1") (flatten) (label "gd" -1) (label "gv" -2) (spread (case "FORALL (Z : variable) : member(Z, labels(c`unsolved)) IMPLIES subs(g1)(Z) = subs(one_bind(U, t))(subs(gamma)(Z))") ((then (label "g1v" -1) (spread (case "generalizer_AC_conf?(c)(g1)") ((then (inst "goal" "g1") (spread (split "goal") ((propax) (then (expand "more_general_AC?" 1) (inst 1 "one_bind(U, t)") (expand "eq_AC_sub?" 1) (skolem 1 "Z") (flatten) (inst "gv" "Z") (spread (split "gv") ((then (replace -1 1) (rewrite "eq_AC_reflexive")) (propax))))))) (then (lemma "gen_AC_intro" ("c" "c" "g" "g1" "tau_l" "tl2" "tau_r" "tr2")) (spread (split -1) ((propax) (then (replace "gd") (propax)) (then (skolem 1 "e") (flatten) (lemma "AUT_member_AUT_label_in_labels" ("laut" "c`unsolved" "aut" "e")) (inst "g1v" "e`label") (inst "lat" "e") (spread (split "g1v") ((then (replace -1) (ground)) (ground)))))))))) (then (skolem 1 "Z") (flatten) (inst "gv" "Z") (spread (lemma "subs_append_var" ("sigma" "one_bind(U, t)" "delta" "gamma" "X" "Z")) ((ground) (propax))))))) (then (skolem 1 ("Z1" "Z2")) (flatten) (spread (lemma "subs_append_var" ("sigma" "one_bind(U, t)" "delta" "gamma" "X" "Z1")) ((then (lemma "one_bind_restrict_pre" ("gamma" "gamma" "U" "U" "Z" "Z1" "Z2" "Z2" "t" "t")) (typepred "gamma") (replace "ld") (ground)) (propax)))))) (then (lemma "append_AC_sub" ("sigma" "one_bind(U, t)" "delta" "gamma")) (ground)))))
+%|- QED
+%|- inst_gen_TCC1 : PROOF
+%|- (then (skolem-typepred) (flatten) (skolem-typepred) (flatten) (lemma "one_bind_AC_sub" ("U" "U!1" "t" "t!1")) (spread (case "AC_sub?(gamma!1)") ((spread (case "AC_term?(subs(gamma!1)(aut!1`label))") ((then (lemma "subs_AC_term" ("sigma" "one_bind(U!1, t!1)" "t" "subs(gamma!1)(aut!1`label)")) (lemma "subs_AC_term" ("sigma" "tl2!1" "t" "subs(one_bind(U!1, t!1))(subs(gamma!1)(aut!1`label))")) (assert)) (then (expand "AC_sub?" -1) (inst -1 "aut!1`label")))) (propax))))
+%|- QED
+%|- inst_gen_TCC2 : PROOF
+%|- (then (skolem-typepred) (flatten) (skolem-typepred) (flatten) (lemma "one_bind_AC_sub" ("U" "U!1" "t" "t!1")) (spread (case "AC_sub?(gamma!1)") ((spread (case "AC_term?(subs(gamma!1)(aut!1`label))") ((then (lemma "subs_AC_term" ("sigma" "one_bind(U!1, t!1)" "t" "subs(gamma!1)(aut!1`label)")) (lemma "subs_AC_term" ("sigma" "tr2!1" "t" "subs(one_bind(U!1, t!1))(subs(gamma!1)(aut!1`label))")) (assert)) (then (expand "AC_sub?" -1) (inst -1 "aut!1`label")))) (propax))))
+%|- QED
+
+% unsolved labels are not in the domain of the substitution
+unsolved_not_dom : LEMMA
+  FORALL (c : (validConfiguration?), Z : variable) :
+    member(Z, labels(c`unsolved)) IMPLIES subs(c`substitution)(Z) = variable(Z)
+%|- unsolved_not_dom : PROOF
+%|- (then (skeep) (lemma "invariance_labels_in_validConf" ("c" "c")) (beta) (lemma "labels_allAUTs_as_union" ("c" "c")) (lemma "subs_var_term" ("sigma" "c`substitution" "X" "Z")) (spread (inst -3 "Z") ((ground) (then (replace -2) (hide-all-but (-3 1)) (expand "union") (expand "member") (ground)))))
+%|- QED
+
+%%%%%%%%%%%%%% 5b. DecP %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Notation: c = car(plc`1) with first AUT X: (l1, l2) =? (r1, r2),
+% cp = car(DecP(plc)`1) with first AUTs Y1: l1 =? r1 and Y2: l2 =? r2.
+% Same plan as for DecF, with pairs instead of applications.
+
+% shape facts of a configuration to which DecP applies
+DecP_facts : LEMMA
+  FORALL (c : (validConfiguration?)) :
+    match_DecP_conf?(c) IMPLIES
+      cons?(c`unsolved) AND pair?(car(c`unsolved)`lhs) AND pair?(car(c`unsolved)`rhs)
+%|- DecP_facts : PROOF
+%|- (then (skeep) (expand "match_DecP_conf?") (expand "match_DecP?") (expand "match_DecP?") (propax))
+%|- QED
+
+% decomposition of a pair under a lateral substitution
+DecP_head_aut : LEMMA
+  FORALL (tau : AC_sub, u, t : Term) :
+    pair?(u) AND eq_AC(subs(tau)(u), t) IMPLIES
+      pair?(t) AND eq_AC(subs(tau)(term1(u)), term1(t)) AND
+      eq_AC(subs(tau)(term2(u)), term2(t))
+%|- DecP_head_aut : PROOF
+%|- (then (skeep) (spread (lemma "first_order_term_pair_eta" ("pair?_var" "u")) ((then (lemma "eq_AC_pair_cases" ("s" "subs(tau)(u)" "t" "t")) (lemma "subs_pair" ("sigma" "tau" "s" "term1(u)" "t" "term2(u)")) (hide -1) (lemma "subs_pair" ("sigma" "tau" "t" "term1(u)" "s" "term2(u)")) (replace -3 -1) (replace -1) (assert)) (propax))))
+%|- QED
+%|- DecP_head_aut_TCC1 : PROOF
+%|- (then (skeep :preds? t) (lemma "AC_term_unfold" ("t" "u")) (lemma "AC_term_unfold" ("t" "t")) (lemma "subs_AC_term" ("sigma" "tau" "t" "term1(u)")) (ground))
+%|- QED
+%|- DecP_head_aut_TCC2 : PROOF
+%|- (then (skeep :preds? t) (lemma "AC_term_unfold" ("t" "u")) (lemma "AC_term_unfold" ("t" "t")) (spread (lemma "subs_AC_term" ("sigma" "tau" "t" "term1(u)")) ((ground) (propax))))
+%|- QED
+%|- DecP_head_aut_TCC3 : PROOF
+%|- (then (skeep :preds? t) (lemma "AC_term_unfold" ("t" "u")) (lemma "AC_term_unfold" ("t" "t")) (lemma "subs_AC_term" ("sigma" "tau" "t" "term2(u)")) (ground))
+%|- QED
+%|- DecP_head_aut_TCC4 : PROOF
+%|- (then (skeep :preds? t) (lemma "AC_term_unfold" ("t" "u")) (lemma "AC_term_unfold" ("t" "t")) (lemma "subs_AC_term" ("sigma" "tau" "t" "term2(u)")) (ground))
+%|- QED
+
+%%%%%%%%%%%%%% 5c. Completeness with lateral substitutions: Synt, Solve %%%%%%
+% For Synt and Solve complete_AC_for? is too weak as a hypothesis on the
+% successor. If gamma(X) = U is a variable that also occurs in other values of
+% gamma, the witness delta obtained for the successor may map U to a term
+% different from the value of X in the final configuration nc. For instance,
+% with f commutative, X: y =? y, Z: f(y, b) =? f(y, b), gamma(X) = U and
+% gamma(Z) = f(U, W), the crossed branch Z -> f(L3, L4) with L3: y =? b and
+% L4: b =? y gives delta(U) = L3, while X requires delta(U) = y.
+% The stronger property complete_AC_lat? also relates delta to the lateral
+% substitutions tl, tr of gamma: composed with the substitutions built from
+% the solved AUTs of nc, delta coincides modulo AC with tl and tr on the
+% variables of the range of gamma. Since the solved AUTs of nc are in solved
+% form and not repeated modulo AC, delta(U) is then the value of X in nc
+% (solved_inj_AC). Injectivity is needed only for AUTs to which no
+% decomposition applies, where it holds modulo AC.
+
+% delta witnesses that gamma is more general than the substitution of nc on
+% V, in agreement with the lateral substitutions tl, tr of gamma
+lat_witness?(V : finite_set[variable], gamma, tl, tr : AC_sub, nc : (validConfiguration?),
+             delta : AC_sub) : bool =
+  FORALL (Z : variable) : member(Z, V) IMPLIES
+    eq_AC(subs(nc`substitution)(Z), subs(delta)(subs(gamma)(Z))) AND
+    (FORALL (W : variable) : member(W, vars(subs(gamma)(Z))) IMPLIES
+       eq_AC(subs(build_subs_left(nc`solved))(subs(delta)(W)), subs(tl)(W)) AND
+       eq_AC(subs(build_subs_right(nc`solved))(subs(delta)(W)), subs(tr)(W)))
+%|- lat_witness?_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- lat_witness?_TCC2 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- lat_witness?_TCC3 : PROOF
+%|- (then (skeep*) (hide-all-but 1) (lemma "validity_append_valid_AUTs" ("laut1" "nc`unsolved" "laut2" "nc`solved")) (typepred "nc") (expand "validConfiguration?" -1) (ground))
+%|- QED
+%|- lat_witness?_TCC4 : PROOF
+%|- (then (skeep*) (hide-all-but 1) (lemma "validity_append_valid_AUTs" ("laut1" "nc`unsolved" "laut2" "nc`solved")) (typepred "nc") (expand "validConfiguration?" -1) (flatten) (assert) (flatten) (lemma "subs_AC_var" ("sigma" "delta" "X" "W")) (spread (lemma "subs_AC_closed" ("sigma" "build_subs_left(nc`solved)" "t" "subs(delta)(W)")) ((propax) (propax))))
+%|- QED
+%|- lat_witness?_TCC5 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- lat_witness?_TCC6 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- lat_witness?_TCC7 : PROOF
+%|- (then (skeep*) (hide-all-but 1) (lemma "subs_AC_var" ("sigma" "tr" "X" "W")) (propax))
+%|- QED
+%|- lat_witness?_TCC1 : PROOF
+%|- (then (skeep*) (typepred "nc") (lemma "validity_append_valid_AUTs")
+%|-       (inst - "nc`unsolved" "nc`solved") (expand "validConfiguration?" -2) (flatten) (assert))
+%|- QED
+
+complete_AC_lat?(plc : (valid_plc?))(c : (validConfiguration?)) : bool =
+  FORALL (gamma : (generalizer_AC_conf?(c)), tl, tr : AC_sub) :
+    lateral_subs_AC?(c)(gamma)(tl, tr) IMPLIES
+      EXISTS (nc : qs_normal_conf, delta : AC_sub) :
+        member(nc, antiunifyAC(plc)`2) AND ancestor?(c, nc) AND gen_conf?(c, nc) AND
+        lat_witness?(labels(c`unsolved), gamma, tl, tr, nc, delta)
+
+% the stronger property implies completeness
+complete_AC_lat_for : LEMMA
+  FORALL (plc : (valid_plc?), c : (validConfiguration?)) :
+    complete_AC_lat?(plc)(c) IMPLIES complete_AC_for?(plc)(c)
+%|- complete_AC_lat_for : PROOF
+%|- (then (skeep) (expand "complete_AC_for?") (skolem 1 "gamma") (lemma "generalizer_AC_lateral_subs") (inst -1 "c" "gamma") (skolem -1 ("tl" "tr")) (expand "complete_AC_lat?") (inst -2 "gamma" "tl" "tr") (assert) (skolem -2 ("nc" "delta")) (flatten) (inst 1 "nc") (assert) (expand "more_general_AC?") (inst 1 "delta") (expand "eq_AC_sub?") (skolem 1 "X") (flatten) (expand "lat_witness?") (inst - "X") (assert) (flatten) (rewrite "subs_append_var"))
+%|- QED
+
+% the lateral substitutions applied to the values of gamma
+lateral_AC_values : LEMMA
+  FORALL (c : (validConfiguration?), gamma : nice_AC_sub, tl, tr : AC_sub) :
+    lateral_subs_AC?(c)(gamma)(tl, tr) IFF
+    (FORALL (aut : AUT) : member(aut, c`unsolved) IMPLIES
+       eq_AC(subs(tl)(subs(gamma)(aut`label)), aut`lhs) AND
+       eq_AC(subs(tr)(subs(gamma)(aut`label)), aut`rhs))
+%|- lateral_AC_values : PROOF
+%|- (then (skeep) (expand "lateral_subs_AC?") (spread (prop) ((then (skeep) (inst - "aut") (assert) (lemma "subs_append_var" ("sigma" "tl" "delta" "gamma" "X" "aut`label")) (lemma "subs_append_var" ("sigma" "tr" "delta" "gamma" "X" "aut`label")) (replace -1) (replace -2) (propax)) (then (skeep) (inst - "aut") (assert) (lemma "subs_append_var" ("sigma" "tl" "delta" "gamma" "X" "aut`label")) (lemma "subs_append_var" ("sigma" "tr" "delta" "gamma" "X" "aut`label")) (replace -1) (replace -2) (propax)))))
+%|- QED
+%|- lateral_AC_values_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- lateral_AC_values_TCC2 : PROOF
+%|- (then (skeep*) (hide-all-but 1) (lemma "subs_AC_var" ("sigma" "gamma" "X" "aut`label")) (spread (lemma "subs_AC_closed" ("sigma" "tr" "t" "subs(gamma)(aut`label)")) ((propax) (propax))))
+%|- QED
+
+% two AUTs of a list without repetitions that are repeated are equal
+nonrepeated_unique_AC : LEMMA
+  FORALL (S : list[AUT]) : FORALL (aut1, aut2 : AUT) :
+    nonrepeated?(S) AND member(aut1, S) AND member(aut2, S) AND repeated_AUT?(aut1, aut2) IMPLIES
+      aut1 = aut2
+%|- nonrepeated_unique_AC : PROOF
+%|- (spread (case "FORALL (s : list[AUT]) : FORALL (a, e : AUT) : member(e, s) AND repeated_AUT?(a, e) IMPLIES AUT_repeated_in?(a, s)") ((then (label "R" -1) (spread (induct "S") ((then (skeep) (expand "member" -2) (propax)) (then (skolem 1 ("a0" "s0")) (flatten) (skeep) (expand "member" -3) (expand "member" -4) (spread (case "s0 = null") ((then (replace -1) (expand "member") (ground)) (then (expand "nonrepeated?" -2) (expand "length" -2) (expand "length" -2) (inst-cp "R" "s0" "a0" "aut1") (inst "R" "s0" "a0" "aut2") (inst - "aut1" "aut2") (expand "first_AUT_repeated?") (expand "repeated_AUT?") (lemma "eq_AC_symmetric") (inst-cp - "aut1`lhs" "aut2`lhs") (inst - "aut1`rhs" "aut2`rhs") (lift-if) (ground)))))))) (then (hide 2) (spread (induct "s") ((then (skeep) (expand "member" -1) (propax)) (then (skolem 1 ("a0" "s0")) (flatten) (skeep) (expand "member" -2) (expand "AUT_repeated_in?" 1) (inst - "a" "e") (ground)))))))
+%|- QED
+
+% values of the substitutions built from a list of AUTs
+build_subs_label_AC : LEMMA
+  FORALL (S : (valid_AUTs?), v : variable) :
+    member(v, labels(S)) IMPLIES
+      EXISTS (aut : AUT) : member(aut, S) AND aut`label = v AND
+        subs(build_subs_left(S))(v) = aut`lhs AND subs(build_subs_right(S))(v) = aut`rhs
+%|- build_subs_label_AC : PROOF
+%|- (then (skeep) (lemma "AUTs_label_AUT_this_label" ("laut" "S" "lbl" "v")) (assert) (skolem -1 "e") (flatten) (lemma "images_of_build_subs_left_right" ("laut" "S" "aut" "e")) (beta -1) (assert) (flatten) (inst 1 "e") (replace -4 :dir rl) (assert))
+%|- QED
+
+build_subs_non_label_AC : LEMMA
+  FORALL (S : (valid_AUTs?), v : variable) :
+    NOT member(v, labels(S)) IMPLIES
+      subs(build_subs_left(S))(v) = variable(v) AND subs(build_subs_right(S))(v) = variable(v)
+%|- build_subs_non_label_AC : PROOF
+%|- (then (skeep) (lemma "supset_dom_correct" ("sigma" "build_subs_left(S)" "X" "v")) (lemma "super_domain_subs_left" ("laut" "S")) (replace -1 -2) (assert) (lemma "supset_dom_correct" ("sigma" "build_subs_right(S)" "X" "v")) (lemma "super_domain_subs_right" ("laut" "S")) (replace -1 -2) (assert))
+%|- QED
+
+% a term w instantiated modulo AC to the sides of an AUT aut to which no
+% decomposition applies is the label of a solved AUT that repeats aut, or aut
+% is syntactic and w is its left-hand side
+solved_value_AC : LEMMA
+  FORALL (S : (valid_AUTs?), aut : AUT, w : Term) :
+    NOT match_DecF?(aut) AND NOT match_DecP?(aut) AND
+    eq_AC(subs(build_subs_left(S))(w), aut`lhs) AND
+    eq_AC(subs(build_subs_right(S))(w), aut`rhs) IMPLIES
+      (w = aut`lhs AND match_Synt?(aut)) OR
+      (EXISTS (saut : AUT) : member(saut, S) AND w = variable(saut`label) AND
+         eq_AC(saut`lhs, aut`lhs) AND eq_AC(saut`rhs, aut`rhs))
+%|- solved_value_AC : PROOF
+%|- (then (skeep) (lemma "shape_of_AC_instances" ("u" "w" "l" "aut`lhs" "r" "aut`rhs" "tau_l" "build_subs_left(S)" "tau_r" "build_subs_right(S)")) (assert) (spread (split -1) ((spread (case "EXISTS (v : variable) : w = variable(v)") ((then (skolem -1 "v") (replace -1) (hide -2) (lemma "subs_var_term" ("sigma" "build_subs_left(S)" "X" "v")) (lemma "subs_var_term" ("sigma" "build_subs_right(S)" "X" "v")) (spread (case "member(v, labels(S))") ((then (lemma "build_subs_label_AC" ("S" "S" "v" "v")) (assert) (skolem -1 "e") (flatten) (inst 4 "e") (ground)) (then (lemma "build_subs_non_label_AC" ("S" "S" "v" "v")) (assert) (flatten) (lemma "eq_AC_atomic" ("s" "variable(v)" "t" "aut`lhs")) (lemma "eq_AC_atomic" ("s" "variable(v)" "t" "aut`rhs")) (expand "match_Synt?") (ground))))) (then (hide-all-but (-1 1)) (inst 1 "V(w)") (apply-extensionality 1 :hide? t)))) (then (expand "match_DecF?") (expand "sym") (ground)) (then (expand "match_DecP?") (ground)) (then (expand "match_Synt?") (spread (ground) ((then (replace -3 -1) (assert)) (then (replace -3 -1) (assert)) (then (replace -3 -1) (assert)) (then (replace -3 -1) (assert))))))))
+%|- QED
+
+% hence w is unique for a valid list of solved AUTs
+solved_inj_AC : LEMMA
+  FORALL (S : (valid_AUTs?), aut : AUT, w1, w2 : Term) :
+    validSolvedAUTs?(S) AND NOT match_DecF?(aut) AND NOT match_DecP?(aut) AND
+    eq_AC(subs(build_subs_left(S))(w1), aut`lhs) AND
+    eq_AC(subs(build_subs_right(S))(w1), aut`rhs) AND
+    eq_AC(subs(build_subs_left(S))(w2), aut`lhs) AND
+    eq_AC(subs(build_subs_right(S))(w2), aut`rhs) IMPLIES w1 = w2
+%|- solved_inj_AC : PROOF
+%|- (spread (apply (then (skeep) (expand "validSolvedAUTs?") (flatten) (branch (case "match_Synt?(aut) IMPLIES (FORALL (e : AUT) : member(e, S) IMPLIES NOT (eq_AC(e`lhs, aut`lhs) AND eq_AC(e`rhs, aut`rhs)))") ((then (label "CL" -1) (lemma "solved_value_AC" ("S" "S" "aut" "aut" "w" "w1")) (label "V1" -1) (lemma "solved_value_AC" ("S" "S" "aut" "aut" "w" "w2")) (label "V2" -1) (assert) (branch (split "V2") ((branch (split "V1") ((then (flatten) (assert)) (then (skolem "V1" "e1") (flatten) (inst "CL" "e1") (assert)))) (then (skolem "V2" "e2") (branch (split "V1") ((then (flatten) (inst "CL" "e2") (assert)) (then (skolem "V1" "e1") (flatten) (lemma "nonrepeated_unique_AC" ("S" "S")) (inst - "e1" "e2") (expand "repeated_AUT?") (lemma "eq_AC_symmetric" ("s" "e2`lhs" "t" "aut`lhs")) (lemma "eq_AC_symmetric" ("s" "e2`rhs" "t" "aut`rhs")) (lemma "eq_AC_transitive" ("s" "e1`lhs" "t" "aut`lhs" "r" "e2`lhs")) (lemma "eq_AC_transitive" ("s" "e1`rhs" "t" "aut`rhs" "r" "e2`rhs")) (ground)))))))) (then (flatten) (skeep) (flatten) (lemma "allSolvedAUTs_member" ("laut" "S" "aut" "e")) (lemma "eq_AC_symmetric" ("s" "e`lhs" "t" "aut`lhs")) (lemma "eq_AC_symmetric" ("s" "e`rhs" "t" "aut`rhs")) (lemma "eq_AC_atomic" ("s" "aut`lhs" "t" "e`lhs")) (lemma "eq_AC_atomic" ("s" "aut`rhs" "t" "e`rhs")) (expand "match_Sol?") (expand "match_Synt?") (lemma "first_order_term_inclusive") (inst - "aut`lhs") (ground)))))) ((apply (then (inst "CL" "e1") (assert))) (apply (then (assert) (inst "CL" "e2") (assert)))))
+%|- QED
+
+% changing the value of a substitution on one variable
+override_AC : LEMMA
+  FORALL (d : AC_sub, U : variable, r : Term, V : finite_set[variable]) :
+    EXISTS (d2 : AC_sub) :
+      subs(d2)(U) = r AND
+      (FORALL (v : variable) : v /= U AND member(v, V) IMPLIES subs(d2)(v) = subs(d)(v))
+%|- override_AC : PROOF
+%|- (then (skeep) (lemma "fresh_avoid" ("g" "d" "tl" "d" "tr" "d" "V" "V" "U" "U")) (skolem -1 "K") (flatten) (lemma "one_bind_AC_sub" ("U" "U" "t" "variable(K)")) (spread (case "AC_sub?(cons((K, r), append(d, one_bind(U, variable(K)))))") ((spread (case "FORALL (Z : variable) : subs(cons((K, r), append(d, one_bind(U, variable(K)))))(Z) = subs((K, r), subs(d)(subs(one_bind(U, variable(K)))(Z)))") ((then (inst 6 "cons((K, r), append(d, one_bind(U, variable(K))))") (spread (split 6) ((then (inst - "U") (replace -1) (rewrite "one_bind_value") (spread (case "subs(d)(variable(K)) = variable(K)") ((then (replace -1) (expand "subs" 1) (propax)) (then (hide -) (expand "dom") (expand "member") (expand "subs" 5) (ground))))) (then (skeep) (inst - "v") (rewrite "one_bind_value") (assert) (lemma "avoids_value" ("tau" "d" "U" "v" "W" "K")) (lemma "subs_var_term" ("sigma" "d" "X" "v")) (lemma "basic_sub_no_effect" ("X" "K" "s" "r" "t" "subs(d)(v)")) (replace -2 :dir rl) (spread (case "v = K") ((then (replace -1) (propax)) (assert))))))) (then (hide-all-but (-2 1)) (skolem 1 "Z") (rewrite "subs_cons_variable") (spread (lemma "subs_append_var" ("sigma" "d" "delta" "one_bind(U, variable(K))" "X" "Z")) ((assert) (propax)))))) (then (hide-all-but (-1 1)) (lemma "append_AC_sub" ("sigma" "d" "delta" "one_bind(U, variable(K))")) (lemma "AC_sub_cons" ("X" "K" "t" "r" "sigma" "append(d, one_bind(U, variable(K)))")) (typepred "r") (typepred "d") (ground)))))
+%|- QED
+
+% the variables of the values of gamma on V form a finite set
+range_vars_AC : LEMMA
+  FORALL (gamma : AC_sub, V : finite_set[variable]) :
+    EXISTS (R : finite_set[variable]) :
+      FORALL (Z, W : variable) :
+        member(Z, V) AND member(W, vars(subs(gamma)(Z))) IMPLIES member(W, R)
+%|- range_vars_AC : PROOF
+%|- (then (skeep) (inst 1 "union(V, vars(img(gamma)))") (skeep) (lemma "fresh_variable_not_in_terms_range" ("X" "W" "sigma" "gamma" "t" "variable(Z)")) (lemma "subs_var_term" ("sigma" "gamma" "X" "Z")) (replace -1 :dir rl) (hide -1) (expand "vars" -1 1) (expand "singleton") (expand "union") (expand "member") (ground))
+%|- QED
+
+% delta also witnesses the first AUT, if it agrees with tl and tr on the
+% variables of the value of its label
+lat_head : LEMMA
+  FORALL (c : (validConfiguration?), nc : qs_normal_conf, gamma : nice_AC_sub,
+          tl, tr, delta : AC_sub) :
+    cons?(c`unsolved) AND
+    NOT match_DecF?(car(c`unsolved)) AND NOT match_DecP?(car(c`unsolved)) AND
+    lateral_subs_AC?(c)(gamma)(tl, tr) AND gen_conf?(c, nc) AND
+    (FORALL (W : variable) :
+       member(W, vars(subs(gamma)(car(c`unsolved)`label))) IMPLIES
+         eq_AC(subs(build_subs_left(nc`solved))(subs(delta)(W)), subs(tl)(W)) AND
+         eq_AC(subs(build_subs_right(nc`solved))(subs(delta)(W)), subs(tr)(W))) IMPLIES
+      subs(nc`substitution)(car(c`unsolved)`label) =
+        subs(delta)(subs(gamma)(car(c`unsolved)`label))
+%|- lat_head : PROOF
+%|- (spread (apply (then (skeep) (label "LT" -2) (label "GC" -3) (label "PW" -4) (lemma "subs_AC_var" ("sigma" "gamma" "X" "car(c`unsolved)`label")) (label "CT" -1) (lemma "subs_AC_var" ("sigma" "nc`substitution" "X" "car(c`unsolved)`label")) (label "CT" -1) (lemma "subs_AC_closed" ("sigma" "delta" "t" "subs(gamma)(car(c`unsolved)`label)")) (label "CT" -1) (lemma "validity_append_valid_AUTs" ("laut1" "nc`unsolved" "laut2" "nc`solved")) (label "CT" -1) (typepred "nc") (expand "validConfiguration?" -1) (flatten) (assert) (flatten) (label "CT" -1) (label "CT" -2) (label "CT" -3) (label "CT" -4) (label "CT" -5) (label "CT" -6) (label "CT" -7) (lemma "member_car_AUT" ("laut" "c`unsolved")) (assert) (label "M" -1) (lemma "lateral_AC_values" ("c" "c" "gamma" "gamma" "tl" "tl" "tr" "tr")) (label "LV" -1) (assert) (inst "LV" "car(c`unsolved)") (assert) (expand "gen_conf?") (inst "GC" "car(c`unsolved)") (assert) (lemma "subs_append_var" ("sigma" "build_subs_left(nc`solved)" "delta" "nc`substitution" "X" "car(c`unsolved)`label")) (replace -1 "GC") (hide -1) (lemma "subs_append_var" ("sigma" "build_subs_right(nc`solved)" "delta" "nc`substitution" "X" "car(c`unsolved)`label")) (replace -1 "GC") (hide -1) (branch (case "eq_AC(subs(build_subs_left(nc`solved))(subs(delta)(subs(gamma)(car(c`unsolved)`label))), car(c`unsolved)`lhs)") ((branch (case "eq_AC(subs(build_subs_right(nc`solved))(subs(delta)(subs(gamma)(car(c`unsolved)`label))), car(c`unsolved)`rhs)") ((then (lemma "solved_inj_AC" ("S" "nc`solved" "aut" "car(c`unsolved)" "w1" "subs(nc`substitution)(car(c`unsolved)`label)" "w2" "subs(delta)(subs(gamma)(car(c`unsolved)`label))")) (ground)) (then (hide-all-but ("CT" "PW" "LV" 1)) (branch (case "eq_AC_sub?(append(build_subs_right(nc`solved), delta), tr, vars(subs(gamma)(car(c`unsolved)`label)))") ((then (lemma "eq_AC_sub_subs_restricted" ("sigma" "append(build_subs_right(nc`solved), delta)" "delta" "tr" "set_vars" "vars(subs(gamma)(car(c`unsolved)`label))" "t" "subs(gamma)(car(c`unsolved)`label)")) (lemma "subs_append2" ("sigma" "build_subs_right(nc`solved)" "delta" "delta" "t" "subs(gamma)(car(c`unsolved)`label)")) (replace -1) (hide -1) (assert) (lemma "eq_AC_transitive" ("s" "subs(build_subs_right(nc`solved))(subs(delta)(subs(gamma)(car(c`unsolved)`label)))" "t" "subs(tr)(subs(gamma)(car(c`unsolved)`label))" "r" "car(c`unsolved)`rhs")) (expand "subset?") (ground) (skeep) (ground)) (then (hide-all-but ("CT" "PW" 1)) (expand "eq_AC_sub?") (skolem 1 "W") (flatten) (inst "PW" "W") (lemma "subs_append_var" ("sigma" "build_subs_right(nc`solved)" "delta" "delta" "X" "W")) (replace -1) (ground))))))) (then (hide-all-but ("CT" "PW" "LV" 1)) (branch (case "eq_AC_sub?(append(build_subs_left(nc`solved), delta), tl, vars(subs(gamma)(car(c`unsolved)`label)))") ((then (lemma "eq_AC_sub_subs_restricted" ("sigma" "append(build_subs_left(nc`solved), delta)" "delta" "tl" "set_vars" "vars(subs(gamma)(car(c`unsolved)`label))" "t" "subs(gamma)(car(c`unsolved)`label)")) (lemma "subs_append2" ("sigma" "build_subs_left(nc`solved)" "delta" "delta" "t" "subs(gamma)(car(c`unsolved)`label)")) (replace -1) (hide -1) (assert) (lemma "eq_AC_transitive" ("s" "subs(build_subs_left(nc`solved))(subs(delta)(subs(gamma)(car(c`unsolved)`label)))" "t" "subs(tl)(subs(gamma)(car(c`unsolved)`label))" "r" "car(c`unsolved)`lhs")) (expand "subset?") (ground) (skeep) (ground)) (then (hide-all-but ("CT" "PW" 1)) (expand "eq_AC_sub?") (skolem 1 "W") (flatten) (inst "PW" "W") (lemma "subs_append_var" ("sigma" "build_subs_left(nc`solved)" "delta" "delta" "X" "W")) (replace -1) (ground))))))))) ((then (hide-all-but 1) (skosimp*)) (then (lemma "subs_AC_closed" ("sigma" "build_subs_right(nc`solved)" "t" "subs(delta)(subs(gamma)(car(c`unsolved)`label))")) (propax)) (then (lemma "subs_AC_closed" ("sigma" "tr" "t" "subs(gamma)(car(c`unsolved)`label)")) (assert) (hide-all-but 1) (skosimp*)) (then (lemma "subs_AC_closed" ("sigma" "build_subs_left(nc`solved)" "t" "subs(delta)(subs(gamma)(car(c`unsolved)`label))")) (assert) (lemma "subs_AC_closed" ("sigma" "tl" "t" "subs(gamma)(car(c`unsolved)`label)")) (assert) (hide-all-but 1) (skosimp*)) (then (lemma "subs_AC_closed" ("sigma" "build_subs_left(nc`solved)" "t" "subs(delta)(subs(gamma)(car(c`unsolved)`label))")) (propax)) (then (lemma "subs_AC_closed" ("sigma" "build_subs_left(nc`solved)" "t" "subs(delta)(subs(gamma)(car(c`unsolved)`label))")) (propax))))
+%|- QED
+%|- lat_head_TCC1 : PROOF
+%|- (then (skeep*) (hide 1 2) (hide-all-but 1) (lemma "validity_append_valid_AUTs" ("laut1" "nc`unsolved" "laut2" "nc`solved")) (typepred "nc") (expand "validConfiguration?" -1) (ground))
+%|- QED
+%|- lat_head_TCC2 : PROOF
+%|- (then (skeep*) (hide-all-but 1) (lemma "validity_append_valid_AUTs" ("laut1" "nc`unsolved" "laut2" "nc`solved")) (typepred "nc") (expand "validConfiguration?" -1) (flatten) (assert) (flatten) (lemma "subs_AC_var" ("sigma" "delta" "X" "W")) (spread (lemma "subs_AC_closed" ("sigma" "build_subs_left(nc`solved)" "t" "subs(delta)(W)")) ((then (assert) (reveal +) (propax)) (propax) (propax))))
+%|- QED
+%|- lat_head_TCC3 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- lat_head_TCC4 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- lat_head_TCC5 : PROOF
+%|- (subtype-tcc)
+%|- QED
+
+% a witness for the remaining labels that agrees with tl and tr on the
+% variables of the value of the first label is a witness for all labels
+lat_cons : LEMMA
+  FORALL (c : (validConfiguration?), nc : qs_normal_conf, gamma : nice_AC_sub,
+          tl, tr, delta : AC_sub) :
+    cons?(c`unsolved) AND
+    NOT match_DecF?(car(c`unsolved)) AND NOT match_DecP?(car(c`unsolved)) AND
+    lateral_subs_AC?(c)(gamma)(tl, tr) AND gen_conf?(c, nc) AND
+    lat_witness?(labels(cdr(c`unsolved)), gamma, tl, tr, nc, delta) AND
+    (FORALL (W : variable) :
+       member(W, vars(subs(gamma)(car(c`unsolved)`label))) IMPLIES
+         eq_AC(subs(build_subs_left(nc`solved))(subs(delta)(W)), subs(tl)(W)) AND
+         eq_AC(subs(build_subs_right(nc`solved))(subs(delta)(W)), subs(tr)(W))) IMPLIES
+      lat_witness?(labels(c`unsolved), gamma, tl, tr, nc, delta)
+%|- lat_cons : PROOF
+%|- (spread (apply (then (skeep) (label "LT" -2) (label "GC" -3) (label "LW" -4) (label "PW" -5) (lemma "lat_head" ("c" "c" "nc" "nc" "gamma" "gamma" "tl" "tl" "tr" "tr" "delta" "delta")) (label "HD" -1) (assert) (split "HD") (label "HD" -1) (lemma "subs_AC_var" ("sigma" "nc`substitution" "X" "car(c`unsolved)`label")) (label "CT" -1) (lemma "labels_car_cdr" ("laut" "c`unsolved")) (label "LB" -1) (assert) (expand "lat_witness?") (skolem 3 "Z") (flatten) (label "MZ" -1) (inst "LW" "Z") (replace "LB" "MZ") (hide "LB") (hide "LT" "GC") (case "car(c`unsolved)`label = Z"))) ((then (replace -1 3 rl) (hide -1 "LW" "MZ") (replace "HD" 3 rl) (ground) (lemma "eq_AC_reflexive" ("t" "subs(nc`substitution)(car(c`unsolved)`label)")) (propax)) (apply (then (case "member(Z, labels(cdr(c`unsolved)))") (assert) (hide "LW" "PW" 4) (replace "MZ") (hide "MZ") (expand "add") (expand "member") (assert)))))
+%|- QED
+
+% a witness can be changed on a variable that does not occur in the values
+lat_override : LEMMA
+  FORALL (V : finite_set[variable], nc : (validConfiguration?), gamma, tl, tr, delta : AC_sub,
+          U : variable, r : Term) :
+    lat_witness?(V, gamma, tl, tr, nc, delta) AND
+    (FORALL (Z : variable) : member(Z, V) IMPLIES NOT member(U, vars(subs(gamma)(Z)))) IMPLIES
+      EXISTS (d2 : AC_sub) : subs(d2)(U) = r AND lat_witness?(V, gamma, tl, tr, nc, d2)
+%|- lat_override : PROOF
+%|- (then (apply (then (skeep) (label "LW" -1) (label "NO" -2) (lemma "range_vars_AC" ("gamma" "gamma" "V" "V")) (skolem -1 "R") (label "RR" -1) (lemma "override_AC" ("d" "delta" "U" "U" "r" "r" "V" "R")) (skolem -1 "d2") (flatten) (label "EQ" -1) (label "AG" -2) (inst 1 "d2") (assert) (expand "lat_witness?") (skolem 1 "Z") (flatten) (label "MZ" -1) (inst "LW" "Z") (inst "NO" "Z") (assert) (flatten "LW"))) (spread (case "FORALL (W: variable): member(W, vars(subs(gamma)(Z))) IMPLIES subs(d2)(W) = subs(delta)(W)") ((then (label "SA" -1) (lemma "subs_agree_term" ("s" "subs(gamma)(Z)")) (inst -1 "d2" "delta") (assert) (replace "SA") (assert) (skolem 2 "W") (flatten) (inst "SA" "W") (assert) (replace "SA") (inst "LW" "W") (assert)) (then (skolem 1 "W") (flatten) (inst "AG" "W") (inst "RR" "Z" "W") (assert)))))
+%|- QED
+
+% from the remaining unsolved labels to all the unsolved labels
+lat_step_core : LEMMA
+  FORALL (c : (validConfiguration?), nc : qs_normal_conf, gamma : nice_AC_sub,
+          tl, tr, delta : AC_sub) :
+    cons?(c`unsolved) AND
+    NOT match_DecF?(car(c`unsolved)) AND NOT match_DecP?(car(c`unsolved)) AND
+    lateral_subs_AC?(c)(gamma)(tl, tr) AND gen_conf?(c, nc) AND
+    lat_witness?(labels(cdr(c`unsolved)), gamma, tl, tr, nc, delta) IMPLIES
+      EXISTS (d2 : AC_sub) : lat_witness?(labels(c`unsolved), gamma, tl, tr, nc, d2)
+%|- lat_step_core : PROOF
+%|- (then (skeep) (label "GO" 3) (label "LT" -2) (label "GC" -3) (label "LW" -4) (lemma "member_car_AUT" ("laut" "c`unsolved")) (assert) (label "M" -1) (lemma "subs_AC_var" ("sigma" "gamma" "X" "car(c`unsolved)`label")) (label "CT" -1) (lemma "subs_AC_var" ("sigma" "nc`substitution" "X" "car(c`unsolved)`label")) (label "CT" -1) (lemma "lateral_AC_values" ("c" "c" "gamma" "gamma" "tl" "tl" "tr" "tr")) (label "LV" -1) (assert) (inst "LV" "car(c`unsolved)") (assert) (flatten "LV") (spread (case "EXISTS (W: variable): member(W, vars(subs(gamma)(car(c`unsolved)`label))) AND (FORALL (Z: variable): member(Z, labels(cdr(c`unsolved))) IMPLIES NOT member(W, vars(subs(gamma)(Z))))") ((then (skolem -1 "W") (flatten) (label "MW" -1) (label "NO" -2) (spread (case "var?(subs(gamma)(car(c`unsolved)`label))") ((then (label "VG" -1) (spread (case "subs(gamma)(car(c`unsolved)`label) = variable(W)") ((then (label "GW" -1) (lemma "lat_override" ("V" "labels(cdr(c`unsolved))" "nc" "nc" "gamma" "gamma" "tl" "tl" "tr" "tr" "delta" "delta" "U" "W" "r" "subs(nc`substitution)(car(c`unsolved)`label)")) (label "OV" -1) (assert) (spread (split "OV") ((then (skolem "OV" "d2") (flatten "OV") (label "EQ" -1) (inst "GO" "d2") (lemma "lat_cons" ("c" "c" "nc" "nc" "gamma" "gamma" "tl" "tl" "tr" "tr" "delta" "d2")) (label "LC" -1) (assert) (hide "LT" "LW" "NO" "GO") (skolem "LC" "W0") (flatten "LC") (spread (case "W0 = W") ((then (replace -1) (hide -1) (replace "EQ") (lemma "validity_append_valid_AUTs" ("laut1" "nc`unsolved" "laut2" "nc`solved")) (typepred "nc") (expand "validConfiguration?" -1) (flatten) (assert) (flatten) (expand "gen_conf?") (inst "GC" "car(c`unsolved)") (assert) (lemma "subs_append_var" ("sigma" "build_subs_left(nc`solved)" "delta" "nc`substitution" "X" "car(c`unsolved)`label")) (replace -1 "GC") (hide -1) (lemma "subs_append_var" ("sigma" "build_subs_right(nc`solved)" "delta" "nc`substitution" "X" "car(c`unsolved)`label")) (replace -1 "GC") (hide -1) (flatten "GC") (replace "GW" "LV") (spread (case "subs(tl)(variable(W)) = subs(tl)(W) AND subs(tr)(variable(W)) = subs(tr)(W)") ((then (flatten) (replace -1 "LV") (replace -2 "LV") (hide -1 -2) (spread (split "LC") ((then (lemma "subs_AC_closed" ("sigma" "build_subs_left(nc`solved)" "t" "subs(nc`substitution)(car(c`unsolved)`label)")) (lemma "subs_AC_var" ("sigma" "tl" "X" "W")) (lemma "eq_AC_symmetric" ("s" "subs(tl)(W)" "t" "car(c`unsolved)`lhs")) (lemma "eq_AC_transitive" ("s" "subs(build_subs_left(nc`solved))(subs(nc`substitution)(car(c`unsolved)`label))" "t" "car(c`unsolved)`lhs" "r" "subs(tl)(W)")) (ground)) (then (lemma "subs_AC_closed" ("sigma" "build_subs_right(nc`solved)" "t" "subs(nc`substitution)(car(c`unsolved)`label)")) (lemma "subs_AC_var" ("sigma" "tr" "X" "W")) (lemma "eq_AC_symmetric" ("s" "subs(tr)(W)" "t" "car(c`unsolved)`rhs")) (lemma "eq_AC_transitive" ("s" "subs(build_subs_right(nc`solved))(subs(nc`substitution)(car(c`unsolved)`label))" "t" "car(c`unsolved)`rhs" "r" "subs(tr)(W)")) (ground))))) (then (hide-all-but 1) (spread (split 1) ((then (expand "subs" 1 2) (propax)) (then (expand "subs" 1 2) (propax)))))))) (then (replace "GW" "LC") (expand "member" "LC") (expand "vars" "LC") (expand "singleton" "LC") (propax))))) (propax)))) (then (hide-all-but ("VG" "MW" 1)) (expand "member") (expand "vars") (assert) (expand "singleton") (replace "MW") (apply-extensionality 1))))) (then (lemma "shape_of_AC_instances" ("u" "subs(gamma)(car(c`unsolved)`label)" "l" "car(c`unsolved)`lhs" "r" "car(c`unsolved)`rhs" "tau_l" "tl" "tau_r" "tr")) (assert) (hide "LT" "GC" "LW" "NO") (expand "member" "MW") (expand "vars" "MW") (expand "match_DecF?") (expand "match_DecP?") (expand "sym") (expand "emptyset") (ground))))) (then (label "EX" 1) (inst "GO" "delta") (lemma "lat_cons" ("c" "c" "nc" "nc" "gamma" "gamma" "tl" "tl" "tr" "tr" "delta" "delta")) (label "LC" -1) (assert) (hide "LT" "GC" "LV") (skolem "LC" "W0") (flatten "LC") (inst "EX" "W0") (assert) (skolem "EX" "Z") (flatten "EX") (expand "lat_witness?" "LW") (inst "LW" "Z") (assert) (flatten "LW") (inst "LW" "W0") (assert)))))
+%|- QED
+
+% the restriction of gamma to the remaining unsolved labels
+lat_restrict : LEMMA
+  FORALL (c, n : (validConfiguration?), gamma : (generalizer_AC_conf?(c)), tl, tr : AC_sub) :
+    cons?(c`unsolved) AND n`unsolved = cdr(c`unsolved) AND
+    lateral_subs_AC?(c)(gamma)(tl, tr) IMPLIES
+      EXISTS (g : (generalizer_AC_conf?(n))) :
+        lateral_subs_AC?(n)(g)(tl, tr) AND
+        (FORALL (Z : variable) : member(Z, labels(n`unsolved)) IMPLIES
+           subs(g)(Z) = subs(gamma)(Z))
+%|- lat_restrict : PROOF
+%|- (then (skeep) (label "UN" -2) (label "LT" -3) (lemma "gen_AC_elim" ("c" "c" "gamma" "gamma")) (flatten) (hide -2) (label "DM" -1) (lemma "lateral_AC_values" ("c" "c" "gamma" "gamma" "tl" "tl" "tr" "tr")) (label "LV" -1) (assert) (lemma "labels_car_cdr" ("laut" "c`unsolved")) (assert) (label "LB" -1) (lemma "restrict_nice_AC" ("theta" "gamma" "V" "labels(n`unsolved)")) (spread (split -1) ((then (skolem -1 "g") (flatten) (label "DG" -1) (label "AG" -2) (spread (case "FORALL (aut: AUT): member(aut, n`unsolved) IMPLIES eq_AC(subs(tl)(subs(g)(aut`label)), aut`lhs) AND eq_AC(subs(tr)(subs(g)(aut`label)), aut`rhs)") ((then (label "FE" -1) (lemma "gen_AC_intro" ("c" "n" "g" "g" "tau_l" "tl" "tau_r" "tr")) (spread (split -1) ((then (inst 1 "g") (lemma "lateral_AC_values" ("c" "n" "gamma" "g" "tl" "tl" "tr" "tr")) (ground)) (then (lemma "lateral_AC_values" ("c" "n" "gamma" "g" "tl" "tl" "tr" "tr")) (ground)) (propax)))) (then (hide 2) (skolem 1 "aut") (flatten) (lemma "AUT_member_AUT_label_in_labels" ("laut" "n`unsolved" "aut" "aut")) (lemma "member_cdr_AUT" ("laut" "c`unsolved" "aut" "aut")) (inst "AG" "aut`label") (inst "LV" "aut") (replace "UN" -) (assert) (replace "AG") (propax)) (then (hide 2) (skolem 1 "aut") (flatten) (lemma "AUT_member_AUT_label_in_labels" ("laut" "n`unsolved" "aut" "aut")) (lemma "member_cdr_AUT" ("laut" "c`unsolved" "aut" "aut")) (inst "AG" "aut`label") (inst "LV" "aut") (replace "UN" -) (assert) (lemma "subs_AC_var" ("sigma" "g" "X" "aut`label")) (spread (lemma "subs_AC_closed" ("sigma" "tr" "t" "subs(g)(aut`label)")) ((propax) (propax)))) (then (hide 2) (skolem 1 "aut") (flatten) (lemma "AUT_member_AUT_label_in_labels" ("laut" "n`unsolved" "aut" "aut")) (lemma "member_cdr_AUT" ("laut" "c`unsolved" "aut" "aut")) (inst "AG" "aut`label") (inst "LV" "aut") (replace "UN" -) (assert) (lemma "subs_AC_var" ("sigma" "g" "X" "aut`label")) (spread (lemma "subs_AC_closed" ("sigma" "tl" "t" "subs(g)(aut`label)")) ((propax) (propax))))))) (then (hide "LV" "LT" 2) (skolem 1 ("Z" "W")) (flatten) (typepred "gamma") (lemma "nice_dom_vars" ("gamma" "gamma" "Z" "Z" "W" "Z")) (lemma "nice_dom_vars" ("gamma" "gamma" "Z" "Z" "W" "W")) (replace "DM" (-1 -2) rl) (replace "LB" (-1 -2)) (replace "UN" -) (expand "add") (expand "member") (assert) (flatten) (expand "vars") (expand "singleton") (assert) (replace -6 2) (assert)))))
+%|- QED
+
+AC_compl_lat_rest : LEMMA
+  FORALL (plc, plcp : (valid_plc?), c : (validConfiguration?)) :
+    antiunifyAC(plcp)`2 = antiunifyAC(plc)`2 AND complete_AC_lat?(plcp)(c) IMPLIES
+      complete_AC_lat?(plc)(c)
+%|- AC_compl_lat_rest : PROOF
+%|- (then (skeep) (expand "complete_AC_lat?") (skolem 1 ("gamma" "tl" "tr")) (flatten) (inst -2 "gamma" "tl" "tr") (assert) (skolem -2 ("nc" "delta")) (inst 1 "nc" "delta") (replace -1) (propax))
+%|- QED
+
+%%%%%%%%%%%%%% 5d. Transfer of lateral substitutions; DecF %%%%%%%%%%%%%%%%%%%
+% The decomposition steps replace gamma by gamma1 = theta o gamma, where theta
+% is the renaming of the range (lat_ren) or the instantiation of a variable
+% (lat_inst). If the new lateral substitutions satisfy tl1 o theta = tl and
+% tr1 o theta = tr on the variables of the range of gamma, then a witness
+% delta1 for gamma1 gives the witness delta1 o theta for gamma (lat_transfer).
+
+% variables of the value of a variable of t are variables of the instance of t
+vars_subs_var : LEMMA
+  FORALL (t : first_order_term) : FORALL (theta : sub, W, W2 : variable) :
+    member(W, vars(t)) AND member(W2, vars(subs(theta)(W))) IMPLIES
+      member(W2, vars(subs(theta)(t)))
+%|- vars_subs_var : PROOF
+%|- (spread (induct "t") ((then (skeep*) (expand "vars" -1) (expand "emptyset") (expand "member" -1) (propax)) (then (skolem 1 "Z") (skeep) (expand "vars" -1) (expand "member" -1) (expand "singleton" -1) (lemma "subs_var_term" ("sigma" "theta" "X" "Z")) (replace -2) (ground)) (then (skeep*) (expand "vars" -1) (expand "emptyset") (expand "member" -1) (propax)) (then (skolem 1 ("t1" "t2")) (flatten) (skeep) (inst -1 "theta" "W" "W2") (inst -2 "theta" "W" "W2") (rewrite "subs_pair") (expand "vars" -3) (expand "vars" 1) (expand "union") (expand "member") (ground)) (then (skolem 1 ("g" "a1")) (flatten) (skeep) (inst -1 "theta" "W" "W2") (rewrite "subs_app") (expand "vars" -2) (expand "vars" 1) (ground))))
+%|- QED
+
+% every witness for gamma1, tl1, tr1 gives a witness for gamma, tl, tr
+lat_above?(V : finite_set[variable])(gamma, tl, tr : AC_sub)(gamma1, tl1, tr1 : AC_sub) : bool =
+  FORALL (nc : qs_normal_conf, d1 : AC_sub) :
+    lat_witness?(V, gamma1, tl1, tr1, nc, d1) IMPLIES
+      EXISTS (d : AC_sub) : lat_witness?(V, gamma, tl, tr, nc, d)
+
+lat_transfer : LEMMA
+  FORALL (V : finite_set[variable], gamma, gamma1, theta, tl, tr, tl1, tr1 : AC_sub) :
+    (FORALL (Z : variable) : member(Z, V) IMPLIES
+       subs(gamma1)(Z) = subs(theta)(subs(gamma)(Z))) AND
+    (FORALL (Z, W : variable) : member(Z, V) AND member(W, vars(subs(gamma)(Z))) IMPLIES
+       subs(tl1)(subs(theta)(W)) = subs(tl)(W) AND
+       subs(tr1)(subs(theta)(W)) = subs(tr)(W)) IMPLIES
+      lat_above?(V)(gamma, tl, tr)(gamma1, tl1, tr1)
+%|- lat_transfer : PROOF
+%|- (then (skeep) (label "G1" -1) (label "TT" -2) (expand "lat_above?") (skolem 1 ("nc" "d1")) (flatten) (label "LW" -3) (spread (case "FORALL (bl, t1 : AC_sub, s : Term) : (FORALL (X : variable) : member(X, vars(s)) IMPLIES eq_AC(subs(bl)(subs(d1)(X)), subs(t1)(X))) IMPLIES eq_AC(subs(bl)(subs(d1)(s)), subs(t1)(s))") ((then (label "AUX" -1) (inst 1 "append(d1, theta)") (expand "lat_witness?") (skolem 1 "Z") (flatten) (inst "LW" "Z") (inst "G1" "Z") (assert) (flatten "LW") (replace "G1") (rewrite "subs_append2" 1) (assert) (skolem 1 "W") (flatten) (inst "TT" "Z" "W") (assert) (flatten "TT") (lemma "subs_append_var" ("sigma" "d1" "delta" "theta" "X" "W")) (replace -1 1) (hide -1) (replace "TT" 1 rl) (spread (split 1) ((spread (inst "AUX" "build_subs_left(nc`solved)" "tl1" "subs(theta)(W)") ((spread (split "AUX") ((propax) (then (skolem 1 "X") (flatten) (inst "LW" "X") (lemma "vars_subs_var" ("t" "subs(gamma)(Z)")) (inst -1 "theta" "W" "X") (assert)))) (then (lemma "subs_AC_var" ("sigma" "theta" "X" "W")) (propax)))) (spread (inst "AUX" "build_subs_right(nc`solved)" "tr1" "subs(theta)(W)") ((spread (split "AUX") ((ground) (then (skolem 1 "X") (flatten) (inst "LW" "X") (lemma "vars_subs_var" ("t" "subs(gamma)(Z)")) (inst -1 "theta" "W" "X") (assert)))) (then (lemma "subs_AC_var" ("sigma" "theta" "X" "W")) (propax))))))) (then (hide-all-but 1) (skeep) (label "H" -1) (lemma "eq_AC_sub_subs_restricted" ("sigma" "append(bl, d1)" "delta" "t1" "t" "s" "set_vars" "vars(s)")) (rewrite "subs_append2" -1) (spread (split -1) ((propax) (then (expand "eq_AC_sub?") (skolem 1 "X") (flatten) (inst "H" "X") (lemma "subs_append_var" ("sigma" "bl" "delta" "d1" "X" "X")) (assert)) (rewrite "subset_reflexive")))) (then (hide-all-but 1) (skeep) (label "H" -1) (lemma "subs_AC_var" ("sigma" "t1" "X" "X")) (propax)) (then (hide-all-but 1) (skeep) (label "H" -1) (lemma "subs_AC_var" ("sigma" "d1" "X" "X")) (spread (lemma "subs_AC_closed" ("sigma" "bl" "t" "subs(d1)(X)")) ((propax) (propax)))))))
+%|- QED
+
+% renaming the range of gamma away from V
+lat_ren : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c)), tl, tr : AC_sub,
+          V : finite_set[variable]) :
+    lateral_subs_AC?(c)(gamma)(tl, tr) IMPLIES
+      EXISTS (gamma1 : (generalizer_AC_conf?(c)), tl1, tr1 : AC_sub) :
+        disjoint?(vars(img(gamma1)), V) AND
+        lateral_subs_AC?(c)(gamma1)(tl1, tr1) AND
+        lat_above?(labels(c`unsolved))(gamma, tl, tr)(gamma1, tl1, tr1)
+%|- lat_ren : PROOF
+%|- (then (skeep) (label "LT" -1) (lemma "gen_AC_elim" ("c" "c" "gamma" "gamma")) (flatten) (hide -2) (label "LD" -1) (lemma "ren_inv_AC_sub" ("gamma" "gamma" "V" "V")) (flatten) (label "NI" -1) (label "IC" -2) (lemma "ren_gen_generalizer" ("c" "c" "gamma" "gamma" "V" "V")) (label "GG" -1) (typepred "tl") (typepred "tr") (lemma "append_AC_sub" ("sigma" "tl" "delta" "inv_renaming(ren_rho(gamma)(V))")) (lemma "append_AC_sub" ("sigma" "tr" "delta" "inv_renaming(ren_rho(gamma)(V))")) (assert) (inst 1 "ren_gen(gamma)(V)" "append(tl, inv_renaming(ren_rho(gamma)(V)))" "append(tr, inv_renaming(ren_rho(gamma)(V)))") (spread (split 1) ((then (lemma "ren_gen_disjoint" ("gamma" "gamma" "V" "V")) (propax)) (then (expand "lateral_subs_AC?") (skolem 1 "aut") (typepred "aut") (inst "LT" "aut") (lemma "AUT_member_AUT_label_in_labels" ("laut" "c`unsolved" "aut" "aut")) (assert) (replace "LD") (lemma "ren_gen_comp" ("gamma" "gamma" "V" "V" "tau" "tl" "X" "aut`label")) (lemma "ren_gen_comp" ("gamma" "gamma" "V" "V" "tau" "tr" "X" "aut`label")) (assert) (ground)) (then (lemma "lat_transfer" ("V" "labels(c`unsolved)" "gamma" "gamma" "gamma1" "ren_gen(gamma)(V)" "theta" "ren_rho(gamma)(V)" "tl" "tl" "tr" "tr" "tl1" "append(tl, inv_renaming(ren_rho(gamma)(V)))" "tr1" "append(tr, inv_renaming(ren_rho(gamma)(V)))")) (spread (split -1) ((propax) (then (skolem 1 "Z") (flatten) (lemma "ren_action_agree" ("gamma" "gamma" "V" "V" "X" "Z")) (lemma "subs_append_var" ("sigma" "ren_rho(gamma)(V)" "delta" "gamma" "X" "Z")) (expand "ren_gen") (replace "LD") (assert)) (then (skolem 1 ("Z" "W")) (flatten) (replace "LD") (lemma "vars_term_subset" ("t" "subs(gamma)(Z)" "fin_set_t" "img(gamma)::finite_set[first_order_term]")) (spread (split -1) ((then (expand "subset?" -1) (inst -1 "W") (assert) (lemma "disj_var_renaming_dom" ("V" "vars(img(gamma))" "DV" "union(dom(gamma), V)")) (lemma "inv_renaming_correct" ("X" "W" "gamma" "ren_rho(gamma)(V)")) (beta) (flatten) (hide -2) (expand "ren_rho" -1 1) (replace -2 -1) (assert) (lemma "subs_append_var" ("sigma" "inv_renaming(ren_rho(gamma)(V))" "delta" "ren_rho(gamma)(V)" "X" "W")) (rewrite "subs_append2" 1) (rewrite "subs_append2" 1) (replace -1 -2) (replace -2 1) (lemma "subs_var_term" ("sigma" "tl" "X" "W")) (lemma "subs_var_term" ("sigma" "tr" "X" "W")) (assert)) (then (expand "img" 1) (expand "member" 1 1) (inst 1 "Z")))))))))))
+%|- QED
+
+% instantiating gamma by U -> t
+lat_inst : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c)), U : variable, t : Term,
+          tl, tr, tl1, tr1 : AC_sub) :
+    lateral_subs_AC?(c)(gamma)(tl, tr) AND
+    (FORALL (W : variable) : member(W, vars(t)) IMPLIES NOT member(W, dom(gamma))) AND
+    (FORALL (Z, W : variable) :
+       member(Z, labels(c`unsolved)) AND member(W, vars(subs(gamma)(Z))) IMPLIES
+         subs(tl1)(subs(one_bind(U, t))(W)) = subs(tl)(W) AND
+         subs(tr1)(subs(one_bind(U, t))(W)) = subs(tr)(W)) IMPLIES
+      EXISTS (gamma1 : (generalizer_AC_conf?(c))) :
+        (FORALL (Z : variable) : member(Z, labels(c`unsolved)) IMPLIES
+           subs(gamma1)(Z) = subs(one_bind(U, t))(subs(gamma)(Z))) AND
+        lateral_subs_AC?(c)(gamma1)(tl1, tr1) AND
+        lat_above?(labels(c`unsolved))(gamma, tl, tr)(gamma1, tl1, tr1)
+%|- lat_inst : PROOF
+%|- (then (skeep) (label "LT" -1) (label "FR" -2) (label "TT" -3) (label "GO" 1) (lemma "one_bind_AC_sub" ("U" "U" "t" "t")) (spread (case "FORALL (Z : variable) : member(Z, labels(c`unsolved)) IMPLIES subs(tl1)(subs(one_bind(U, t))(subs(gamma)(Z))) = subs(tl)(subs(gamma)(Z)) AND subs(tr1)(subs(one_bind(U, t))(subs(gamma)(Z))) = subs(tr)(subs(gamma)(Z))") ((then (label "KK" -1) (lemma "lateral_AC_values" ("c" "c" "gamma" "gamma" "tl" "tl" "tr" "tr")) (label "LV" -1) (assert) (lemma "inst_gen" ("c" "c" "gamma" "gamma" "U" "U" "t" "t" "tl2" "tl1" "tr2" "tr1")) (spread (split -1) ((then (skolem -1 "g1") (flatten) (label "G1" -1) (hide -2) (inst "GO" "g1") (spread (split "GO") ((propax) (then (lemma "lateral_AC_values" ("c" "c" "gamma" "g1" "tl" "tl1" "tr" "tr1")) (replace -1 1) (hide -1) (skolem 1 "e") (flatten) (lemma "AUT_member_AUT_label_in_labels" ("laut" "c`unsolved" "aut" "e")) (inst "LV" "e") (inst "KK" "e`label") (inst "G1" "e`label") (assert) (flatten "KK") (replace "G1") (replace "KK") (ground)) (then (lemma "lat_transfer" ("V" "labels(c`unsolved)" "gamma" "gamma" "gamma1" "g1" "theta" "one_bind(U, t)" "tl" "tl" "tr" "tr" "tl1" "tl1" "tr1" "tr1")) (spread (split -1) ((propax) (propax) (propax))))))) (propax) (then (skolem 1 "e") (flatten) (lemma "AUT_member_AUT_label_in_labels" ("laut" "c`unsolved" "aut" "e")) (inst "LV" "e") (inst "KK" "e`label") (assert) (flatten "KK") (replace "KK") (ground))))) (then (hide "GO") (skolem 1 "Z") (flatten) (spread (split 1) ((then (lemma "subs_agree_term" ("s" "subs(gamma)(Z)")) (inst -1 "append(tl1, one_bind(U, t))" "tl") (spread (split -1) ((rewrite "subs_append2" -1) (then (skolem 1 "W") (flatten) (inst "TT" "Z" "W") (spread (lemma "subs_append_var" ("sigma" "tl1" "delta" "one_bind(U, t)" "X" "W")) ((ground) (propax))))))) (then (lemma "subs_agree_term" ("s" "subs(gamma)(Z)")) (inst -1 "append(tr1, one_bind(U, t))" "tr") (spread (split -1) ((rewrite "subs_append2" -1) (then (skolem 1 "W") (flatten) (inst "TT" "Z" "W") (spread (lemma "subs_append_var" ("sigma" "tr1" "delta" "one_bind(U, t)" "X" "W")) ((ground) (propax)))))))))))))
+%|- QED
+
+% DecF, variable case: gamma(X) = U is instantiated by f(W), W fresh
+lat_DecF_var : LEMMA
+  FORALL (c : (validConfiguration?), gamma : (generalizer_AC_conf?(c)), tl, tr : AC_sub, Y : variable) :
+    cons?(c`unsolved) AND app?(car(c`unsolved)`lhs) AND app?(car(c`unsolved)`rhs) AND
+    NOT A_symbol(f_sym(car(c`unsolved)`lhs)) AND NOT C_symbol(f_sym(car(c`unsolved)`lhs)) AND
+    f_sym(car(c`unsolved)`rhs) = f_sym(car(c`unsolved)`lhs) AND
+    avoids_var?(gamma, Y) AND var?(subs(gamma)(car(c`unsolved)`label)) AND
+    lateral_subs_AC?(c)(gamma)(tl, tr) IMPLIES
+      EXISTS (gamma1 : (generalizer_AC_conf?(c)), tl1, tr1 : AC_sub) :
+        avoids_var?(gamma1, Y) AND app?(subs(gamma1)(car(c`unsolved)`label)) AND
+        lateral_subs_AC?(c)(gamma1)(tl1, tr1) AND
+        lat_above?(labels(c`unsolved))(gamma, tl, tr)(gamma1, tl1, tr1)
+%|- lat_DecF_var : PROOF
+%|- (then (skeep) (label "cs" -1) (label "al" -2) (label "ar" -3) (label "fr" -4) (label "av" -5) (label "vx" -6) (label "LT" -7) (label "na" 1) (label "nc" 2) (label "goal" 3) (lemma "gen_AC_elim" ("c" "c" "gamma" "gamma")) (flatten) (hide -2) (label "ld" -1) (lemma "lateral_AC_values" ("c" "c" "gamma" "gamma" "tl" "tl" "tr" "tr")) (label "tt" -1) (assert) (name "U" "V(subs(gamma)(car(c`unsolved)`label))") (label "un" -1) (spread (case "subs(gamma)(car(c`unsolved)`label) = variable(U)") ((then (label "ux" -1) (lemma "fresh_var_6" ("Y" "Y" "U" "U" "A" "dom(gamma)" "B" "vars(img(gamma))" "AC" "dom(tl)" "D" "vars(img(tl))" "E" "dom(tr)" "G" "vars(img(tr))")) (skolem -1 "W") (flatten) (spread (case "eq_AC(subs(tl)(variable(U)), car(c`unsolved)`lhs) AND eq_AC(subs(tr)(variable(U)), car(c`unsolved)`rhs)") ((then (flatten) (label "el" -1) (label "er" -2) (spread (case "app?(subs(tl)(U)) AND f_sym(subs(tl)(U)) = f_sym(car(c`unsolved)`lhs) AND app?(subs(tr)(U)) AND f_sym(subs(tr)(U)) = f_sym(car(c`unsolved)`lhs)") ((then (flatten) (spread (case "AC_term?(app(f_sym(car(c`unsolved)`lhs), variable(W))) AND AC_sub?(cons((W, arg(subs(tl)(U))), tl)) AND AC_sub?(cons((W, arg(subs(tr)(U))), tr))") ((then (flatten) (spread (lemma "lat_inst" ("c" "c" "gamma" "gamma" "U" "U" "t" "app(f_sym(car(c`unsolved)`lhs), variable(W))" "tl" "tl" "tr" "tr" "tl1" "cons((W, arg(subs(tl)(U))), tl)" "tr1" "cons((W, arg(subs(tr)(U))), tr)")) ((spread (split -1) ((then (skolem -1 "g1") (flatten) (label "g1v" -1) (inst "goal" "g1" "cons((W, arg(subs(tl)(U))), tl)" "cons((W, arg(subs(tr)(U))), tr)") (spread (split "goal") ((then (expand "avoids_var?") (skolem 1 "Z") (flatten) (lemma "gen_AC_elim" ("c" "c" "gamma" "g1")) (flatten) (hide -2) (inst "g1v" "Z") (inst "av" "Z") (lemma "one_bind_vars" ("U" "U" "Z" "Y" "t" "app(f_sym(car(c`unsolved)`lhs), variable(W))" "s" "subs(gamma)(Z)")) (expand "vars" -1 2) (expand "vars" -1 2) (expand "singleton" -1) (expand "member" -1 2) (replace "ld" "g1v") (ground)) (then (inst "g1v" "car(c`unsolved)`label") (lemma "AUT_member_AUT_label_in_labels" ("laut" "c`unsolved" "aut" "car(c`unsolved)")) (lemma "member_car_AUT" ("laut" "c`unsolved")) (lemma "rho_at_U" ("U" "U" "W" "W" "f" "f_sym(car(c`unsolved)`lhs)")) (expand "one_bind") (assert) (replace "g1v") (replace "ux") (assert) (replace -1 1) (assert)) (propax) (propax)))) (propax) (then (skolem 1 "W3") (flatten) (expand "vars" -1) (expand "vars" -1) (expand "singleton" -1) (expand "member" -1) (assert)) (then (skolem 1 ("Z" "Z2")) (flatten) (expand "one_bind") (spread (case "W /= Z2") ((then (flatten) (lemma "subs_rho_extend_var" ("tau" "tl" "U" "U" "W" "W" "Z" "Z2" "f" "f_sym(car(c`unsolved)`lhs)")) (lemma "subs_rho_extend_var" ("tau" "tr" "U" "U" "W" "W" "Z" "Z2" "f" "f_sym(car(c`unsolved)`lhs)")) (lemma "subs_var_term" ("sigma" "tl" "X" "Z2")) (lemma "subs_var_term" ("sigma" "tr" "X" "Z2")) (lemma "subs_var_term" ("sigma" "cons((U, app(f_sym(car(c`unsolved)`lhs), variable(W))), null)" "X" "Z2")) (replace -1) (replace -2) (replace -3) (ground)) (then (flatten) (replace -1 * rl) (lemma "vars_term_subset" ("t" "subs(gamma)(Z)" "fin_set_t" "img(gamma)::finite_set[first_order_term]")) (spread (split -1) ((then (expand "subset?" -1) (inst -1 "W") (ground)) (then (expand "img" 1) (expand "member" 1 1) (inst 1 "Z") (ground)))))))))) (propax) (propax) (propax)))) (spread (split 1) ((then (hide-all-but ("fr" 1 "nc" "na")) (expand "AC_term?" 1) (expand "bin_symbol?") (ground)) (then (hide "goal" "tt" "LT" "ld" "av" "vx" "un" "el" "er") (lemma "AC_sub_cons" ("t" "arg(subs(tl)(U))" "sigma" "tl" "X" "W")) (lemma "AC_sub_cons" ("t" "arg(subs(tr)(U))" "sigma" "tr" "X" "W")) (lemma "AC_term_unfold" ("t" "subs(tl)(U)")) (lemma "AC_term_unfold" ("t" "subs(tr)(U)")) (lemma "subs_AC_var" ("sigma" "tl" "X" "U")) (lemma "subs_AC_var" ("sigma" "tr" "X" "U")) (typepred "tl") (typepred "tr") (ground)) (then (hide "goal" "tt" "LT" "ld" "av" "vx" "un" "el" "er") (lemma "AC_sub_cons" ("t" "arg(subs(tl)(U))" "sigma" "tl" "X" "W")) (lemma "AC_sub_cons" ("t" "arg(subs(tr)(U))" "sigma" "tr" "X" "W")) (lemma "AC_term_unfold" ("t" "subs(tl)(U)")) (lemma "AC_term_unfold" ("t" "subs(tr)(U)")) (lemma "subs_AC_var" ("sigma" "tl" "X" "U")) (lemma "subs_AC_var" ("sigma" "tr" "X" "U")) (typepred "tl") (typepred "tr") (ground))))))) (then (hide "goal" "tt" "LT" "ld" "av" "vx" "un") (lemma "subs_var_term" ("sigma" "tl" "X" "U")) (lemma "subs_var_term" ("sigma" "tr" "X" "U")) (lemma "eq_AC_same_kind" ("s" "subs(tl)(variable(U))" "t" "car(c`unsolved)`lhs")) (lemma "eq_AC_same_kind" ("s" "subs(tr)(variable(U))" "t" "car(c`unsolved)`rhs")) (ground))))) (then (inst "tt" "car(c`unsolved)") (lemma "member_car_AUT" ("laut" "c`unsolved")) (replace "ux" "tt") (ground))))) (then (hide-all-but ("vx" "un" 1)) (replace "un" :dir rl) (lemma "first_order_term_variable_eta") (inst?) (assert)))))
+%|- QED
+
+% DecF, application case: the successor generalizer has the same lateral
+% substitutions
+lat_DecF_gen : LEMMA
+  FORALL (c, cp : (validConfiguration?), gamma : (generalizer_AC_conf?(c)), tl, tr : AC_sub) :
+    cons?(c`unsolved) AND cons?(cp`unsolved) AND
+    app?(car(c`unsolved)`lhs) AND app?(car(c`unsolved)`rhs) AND
+    NOT member(car(cp`unsolved)`label, vars(c)) AND
+    car(cp`unsolved)`lhs = arg(car(c`unsolved)`lhs) AND
+    car(cp`unsolved)`rhs = arg(car(c`unsolved)`rhs) AND
+    cdr(cp`unsolved) = cdr(c`unsolved) AND
+    app?(subs(gamma)(car(c`unsolved)`label)) AND
+    NOT A_symbol(f_sym(subs(gamma)(car(c`unsolved)`label))) AND
+    NOT C_symbol(f_sym(subs(gamma)(car(c`unsolved)`label))) AND
+    avoids_var?(gamma, car(cp`unsolved)`label) AND
+    lateral_subs_AC?(c)(gamma)(tl, tr) IMPLIES
+      EXISTS (gamma2 : (generalizer_AC_conf?(cp))) :
+        subs(gamma2)(car(cp`unsolved)`label) = arg(subs(gamma)(car(c`unsolved)`label)) AND
+        (FORALL (Z : variable) : member(Z, labels(cdr(c`unsolved))) IMPLIES
+           subs(gamma2)(Z) = subs(gamma)(Z)) AND
+        lateral_subs_AC?(cp)(gamma2)(tl, tr)
+%|- lat_DecF_gen : PROOF
+%|- (then (skeep) (label "c1" -1) (label "c2" -2) (label "al" -3) (label "ar" -4) (label "hl" -5) (label "hr" -6) (label "hd" -7) (label "ga" -8) (label "av" -9) (label "LT" -10) (label "goal" 4) (lemma "gen_AC_elim" ("c" "c" "gamma" "gamma")) (flatten) (hide -2) (label "ld" -1) (lemma "lateral_AC_values" ("c" "c" "gamma" "gamma" "tl" "tl" "tr" "tr")) (label "tt" -1) (assert) (lemma "labels_car_cdr" ("laut" "c`unsolved")) (assert) (label "lc" -1) (lemma "labels_car_cdr" ("laut" "cp`unsolved")) (assert) (label "lcp" -1) (spread (case "AC_term?(arg(subs(gamma)(car(c`unsolved)`label)))") ((spread (lemma "ext_nice_AC" ("gamma" "gamma" "X" "car(c`unsolved)`label" "Y" "car(cp`unsolved)`label" "A" "arg(subs(gamma)(car(c`unsolved)`label))" "D" "labels(cdr(c`unsolved))")) ((spread (split -1) ((then (skolem -1 "g") (flatten) (label "gd" -1) (label "gy" -2) (label "gz" -3) (spread (case "labels(cp`unsolved) = dom(g) AND (FORALL (aut : AUT) : member(aut, cp`unsolved) IMPLIES eq_AC(subs(tl)(subs(g)(aut`label)), aut`lhs) AND eq_AC(subs(tr)(subs(g)(aut`label)), aut`rhs))") ((then (flatten) (lemma "gen_AC_intro" ("c" "cp" "g" "g" "tau_l" "tl" "tau_r" "tr")) (lemma "lateral_AC_values" ("c" "cp" "gamma" "g" "tl" "tl" "tr" "tr")) (spread (inst "goal" "g") ((ground) (ground)))) (spread (split 1) ((then (replace "lcp") (replace "hd") (replace "gd") (propax)) (then (skolem 1 "e1") (flatten) (hide "goal") (spread (case "e1 = car(cp`unsolved)") ((then (replace -1) (replace "gy") (replace "hl") (replace "hr") (lemma "member_car_AUT" ("laut" "c`unsolved")) (inst "tt" "car(c`unsolved)") (spread (lemma "DecF_head_aut" ("tau" "tl" "u" "subs(gamma)(car(c`unsolved)`label)" "t" "car(c`unsolved)`lhs")) ((then (lemma "DecF_head_aut" ("tau" "tr" "u" "subs(gamma)(car(c`unsolved)`label)" "t" "car(c`unsolved)`rhs")) (ground)) (then (hide-all-but 1) (lemma "subs_AC_var" ("sigma" "gamma" "X" "car(c`unsolved)`label")) (propax))))) (then (lemma "member_car_cdr" ("laut" "cp`unsolved" "aut" "e1")) (replace "hd") (lemma "AUT_member_AUT_label_in_labels" ("laut" "cdr(c`unsolved)" "aut" "e1")) (inst "gz" "e1`label") (lemma "member_cdr_AUT" ("laut" "c`unsolved" "aut" "e1")) (inst "tt" "e1") (ground))))))) (then (replace "lcp") (replace "hd") (replace "gd") (hide-all-but 1) (skolem 1 "aut") (flatten) (lemma "subs_AC_var" ("sigma" "g" "X" "aut`label")) (spread (lemma "subs_AC_closed" ("sigma" "tr" "t" "subs(g)(aut`label)")) ((propax) (propax)))) (then (replace "lcp") (replace "hd") (replace "gd") (hide-all-but 1) (skolem 1 "aut") (flatten) (lemma "subs_AC_var" ("sigma" "g" "X" "aut`label")) (spread (lemma "subs_AC_closed" ("sigma" "tl" "t" "subs(g)(aut`label)")) ((propax) (propax))))))) (then (lemma "labels_in_vars" ("c" "c" "Z" "car(cp`unsolved)`label")) (lemma "vars_app_term" ("u" "subs(gamma)(car(c`unsolved)`label)")) (spread (split -1) ((then (lemma "subset_reflexive" ("a" "vars(arg(subs(gamma)(car(c`unsolved)`label)))")) (replace "ld" :dir rl) (replace "lc") (lemma "subset_add" ("a" "labels(cdr(c`unsolved))" "x" "car(c`unsolved)`label")) (lemma "member_add_reduce" ("x" "car(c`unsolved)`label" "y" "car(c`unsolved)`label" "a" "labels(cdr(c`unsolved))")) (ground)) (propax)))) (then (lemma "labels_in_vars" ("c" "c" "Z" "car(cp`unsolved)`label")) (lemma "vars_app_term" ("u" "subs(gamma)(car(c`unsolved)`label)")) (spread (split -1) ((then (lemma "subset_reflexive" ("a" "vars(arg(subs(gamma)(car(c`unsolved)`label)))")) (replace "ld" :dir rl) (replace "lc") (lemma "subset_add" ("a" "labels(cdr(c`unsolved))" "x" "car(c`unsolved)`label")) (propax)) (propax)))) (then (lemma "labels_in_vars" ("c" "c" "Z" "car(cp`unsolved)`label")) (lemma "vars_app_term" ("u" "subs(gamma)(car(c`unsolved)`label)")) (spread (split -1) ((then (lemma "subset_reflexive" ("a" "vars(arg(subs(gamma)(car(c`unsolved)`label)))")) (replace "ld" :dir rl) (replace "lc") (lemma "subset_add" ("a" "labels(cdr(c`unsolved))" "x" "car(c`unsolved)`label")) (lemma "member_add_reduce" ("x" "car(c`unsolved)`label" "y" "car(c`unsolved)`label" "a" "labels(cdr(c`unsolved))")) (ground)) (propax)))) (propax) (then (lemma "labels_in_vars" ("c" "c" "Z" "car(cp`unsolved)`label")) (lemma "vars_app_term" ("u" "subs(gamma)(car(c`unsolved)`label)")) (spread (split -1) ((then (replace -1) (lemma "subset_reflexive" ("a" "vars(arg(subs(gamma)(car(c`unsolved)`label)))")) (propax)) (propax)))))) (propax))) (then (hide "goal" "tt" "LT" "av") (lemma "AC_term_unfold" ("t" "subs(gamma)(car(c`unsolved)`label)")) (lemma "subs_AC_var" ("sigma" "gamma" "X" "car(c`unsolved)`label")) (ground)))))
+%|- QED
+
+% DecF, application case: the witness is the same
+lat_DecF_app_aux : LEMMA
+  FORALL (gamma, gamma2, tl, tr, delta : AC_sub, nc : (validConfiguration?),
+          X, Y : variable, D : finite_set[variable], f : f_symbol) :
+    app?(subs(gamma)(X)) AND f_sym(subs(gamma)(X)) = f AND
+    subs(gamma2)(Y) = arg(subs(gamma)(X)) AND
+    (FORALL (Z : variable) : member(Z, D) IMPLIES subs(gamma2)(Z) = subs(gamma)(Z)) AND
+    subs(nc`substitution)(X) = app(f, subs(nc`substitution)(Y)) AND
+    lat_witness?(add(Y, D), gamma2, tl, tr, nc, delta) IMPLIES
+      lat_witness?(add(X, D), gamma, tl, tr, nc, delta)
+%|- lat_DecF_app_aux : PROOF
+%|- (then (skeep) (label "ap" -1) (label "fs" -2) (label "gy" -3) (label "dz" -4) (label "ns" -5) (label "LW" -6) (expand "lat_witness?") (skolem 1 "Z") (flatten) (expand "add") (expand "member") (spread (case "Z = X") ((then (replace -1 :hide? t) (inst "LW" "Y") (lemma "vars_app_term" ("u" "subs(gamma)(X)")) (label "VV" -1) (assert) (flatten "LW") (replace "gy" "LW") (replace "VV" 1) (lemma "subs_arg" ("sigma" "delta" "t" "subs(gamma)(X)")) (lemma "subs_AC_var" ("sigma" "gamma" "X" "X")) (lemma "subs_AC_var" ("sigma" "nc`substitution" "X" "X")) (spread (lemma "subs_AC_closed" ("sigma" "delta" "t" "subs(gamma)(X)")) ((then (replace "ns") (lemma "eq_AC_compatible_app" ("s" "subs(nc`substitution)(Y)" "t" "subs(delta)(arg(subs(gamma)(X)))" "f" "f")) (lemma "first_order_term_app_eta") (inst - "subs(gamma)(X)") (lemma "subs_app" ("sigma" "delta" "f" "f" "arg" "arg(subs(gamma)(X))")) (replace "fs") (ground)) (propax)))) (then (inst "LW" "Z") (inst "dz" "Z") (ground) (replace "dz") (propax)))))
+%|- QED
+
+% a witness for the successor, with labels Y1, Y2, is a witness for gamma
+lat_dec2 : LEMMA
+  FORALL (gamma, gamma2, tl, tr, delta : AC_sub, nc : (validConfiguration?),
+          X, Y1, Y2 : variable, D : finite_set[variable]) :
+    (FORALL (W : variable) : member(W, vars(subs(gamma)(X))) IMPLIES
+       member(W, vars(subs(gamma2)(Y1))) OR member(W, vars(subs(gamma2)(Y2)))) AND
+    (eq_AC(subs(nc`substitution)(Y1), subs(delta)(subs(gamma2)(Y1))) AND
+     eq_AC(subs(nc`substitution)(Y2), subs(delta)(subs(gamma2)(Y2))) IMPLIES
+       eq_AC(subs(nc`substitution)(X), subs(delta)(subs(gamma)(X)))) AND
+    (FORALL (Z : variable) : member(Z, D) IMPLIES subs(gamma2)(Z) = subs(gamma)(Z)) AND
+    lat_witness?(add(Y1, add(Y2, D)), gamma2, tl, tr, nc, delta) IMPLIES
+      lat_witness?(add(X, D), gamma, tl, tr, nc, delta)
+%|- lat_dec2 : PROOF
+%|- (then (skeep) (label "vs" -1) (label "aut" -2) (label "dz" -3) (label "LW" -4) (expand "lat_witness?") (skolem 1 "Z") (flatten) (expand "add") (expand "member") (spread (case "Z = X") ((then (replace -1 :hide? t) (inst-cp "LW" "Y1") (inst "LW" "Y2") (assert) (flatten) (spread (split 1) ((ground) (then (skolem 1 "W") (flatten) (inst "LW" "W") (inst "LW" "W") (inst "vs" "W") (ground))))) (then (inst "LW" "Z") (inst "dz" "Z") (spread (ground) ((then (replace "dz" "LW") (propax)) (then (replace "dz" "LW") (propax)) (then (replace "dz" "LW") (propax))))))))
+%|- QED
+%|- lat_dec2_TCC1 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- lat_dec2_TCC2 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- lat_dec2_TCC3 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- lat_dec2_TCC4 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- lat_dec2_TCC5 : PROOF
+%|- (subtype-tcc)
+%|- QED
+%|- lat_dec2_TCC6 : PROOF
+%|- (subtype-tcc)
+%|- QED
+
+% AC-equality of commutative applications from the arguments, in any order
+eq_AC_app_AC_intro : LEMMA
+  FORALL (f : f_symbol, s, t, s1, s2, t1, t2 : Term) :
+    C_symbol(f) AND NOT A_symbol(f) AND s = app(f, pair(s1, s2)) AND t = app(f, pair(t1, t2)) AND
+    ((eq_AC(s1, t1) AND eq_AC(s2, t2)) OR (eq_AC(s1, t2) AND eq_AC(s2, t1))) IMPLIES
+      eq_AC(s, t)
+%|- eq_AC_app_AC_intro : PROOF
+%|- (then (skeep) (replace*)
+%|-       (use "eq_AC_app_else" ("s" "app(f, pair(s1, s2))" "t" "app(f, pair(t1, t2))")) (assert)
+%|-       (use "eq_AC_pair" ("s" "pair(s1, s2)" "t" "pair(t1, t2)")) (assert) (ground))
+%|- QED
+
+END antiunif_AC_completeness

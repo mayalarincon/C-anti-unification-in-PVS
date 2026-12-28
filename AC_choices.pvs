@@ -1,0 +1,405 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%  Verification of Anti-unification modulo A, C, AC  %%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Mariano Miguel Moscato      AMA/NASA LaRC Formal Methods
+% Maria Julia Dias Lima       Universidade de Brasilia
+% Marcos Mercandeli Rodrigues Universidade de Brasilia
+% Temur Kutsia                RISC/Johannes Kepler Universitaet Linz
+% Thaynara Arielly de Lima    Universidade Federal de Goias
+% Mauricio Ayala-Rincon       Universidade Federal de Goias,
+%                             Universidade de Brasilia
+%
+%    Last modified 20th December, 2026
+%
+% Development theory (to be merged into the AC substitution layer).
+% Enumeration of the choices of the decomposition rules for A and AC
+% symbols. A choice is a pair of lists of terms (the flattened arguments of
+% the two new sides).
+%  - splits(l): all ways of cutting l into a nonempty prefix and a nonempty
+%    suffix (rule DecFA);
+%  - bipartitions(l): all ways of distributing the elements of l into two
+%    nonempty lists, keeping their relative order (rule DecFAC).
+% A decomposition step generates one configuration for every pair of
+% choices, one for each side of the decomposed AUT (prod).
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+AC_choices[(IMPORTING first_order_substitution)
+           A_symbol, C_symbol: PRED[f_symbol]]: THEORY
+BEGIN
+
+  IMPORTING first_order_AC_substitution[A_symbol, C_symbol]
+
+  tl, tl1, tl2 : VAR list[first_order_term]
+  v, w : VAR first_order_term
+
+  choice: TYPE = [list[first_order_term], list[first_order_term]]
+  ch : VAR choice
+  lch, lch1, lch2 : VAR list[choice]
+
+  q : VAR [choice, choice]
+  lq, lq1, lq2 : VAR list[[choice, choice]]
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Generic list facts, for lists of choices and of pairs of choices
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+  length_cdr_ch: LEMMA cons?(lch) IMPLIES length(cdr(lch)) < length(lch)
+%|- length_cdr_ch : PROOF
+%|- (then (skeep) (expand "length" 1 2) (assert))
+%|- QED
+
+  length_cdr_q: LEMMA cons?(lq) IMPLIES length(cdr(lq)) < length(lq)
+%|- length_cdr_q : PROOF
+%|- (then (skeep) (expand "length" 1 2) (assert))
+%|- QED
+
+  member_ch_cons: LEMMA
+    cons?(lch) IMPLIES (member(ch, lch) IFF (ch = car(lch) OR member(ch, cdr(lch))))
+%|- member_ch_cons : PROOF
+%|- (then (skeep) (expand "member" 1 1) (assert))
+%|- QED
+
+  member_ch_nonempty: LEMMA member(ch, lch) IMPLIES cons?(lch)
+%|- member_ch_nonempty : PROOF
+%|- (then (skeep) (expand "member" -1) (assert))
+%|- QED
+
+  member_append_ch: LEMMA
+    member(ch, append(lch1, lch2)) IFF (member(ch, lch1) OR member(ch, lch2))
+%|- member_append_ch : PROOF
+%|- (then (induct "lch1") (grind))
+%|- QED
+
+  member_append_q: LEMMA
+    member(q, append(lq1, lq2)) IFF (member(q, lq1) OR member(q, lq2))
+%|- member_append_q : PROOF
+%|- (then (induct "lq1") (grind))
+%|- QED
+
+  null_tl_eq: LEMMA null?(tl) IMPLIES tl = null
+%|- null_tl_eq : PROOF
+%|- (grind)
+%|- QED
+
+  append_cons_term: LEMMA append(cons(v, tl1), tl2) = cons(v, append(tl1, tl2))
+%|- append_cons_term : PROOF
+%|- (then (skeep) (expand "append" 1 1) (assert))
+%|- QED
+
+  member_tl_cons: LEMMA member(v, cons(w, tl)) IFF (v = w OR member(v, tl))
+%|- member_tl_cons : PROOF
+%|- (grind)
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Adding an element in front of the left (right) list of every choice
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+  cons_left(v, lch): RECURSIVE list[choice] =
+    IF null?(lch) THEN null
+    ELSE cons((cons(v, car(lch)`1), car(lch)`2), cons_left(v, cdr(lch)))
+    ENDIF
+  MEASURE length(lch)
+
+  cons_right(v, lch): RECURSIVE list[choice] =
+    IF null?(lch) THEN null
+    ELSE cons((car(lch)`1, cons(v, car(lch)`2)), cons_right(v, cdr(lch)))
+    ENDIF
+  MEASURE length(lch)
+
+  member_cons_left: LEMMA
+    member(ch, cons_left(v, lch)) IMPLIES
+      EXISTS (ch0: choice): member(ch0, lch) AND ch = (cons(v, ch0`1), ch0`2)
+%|- member_cons_left : PROOF
+%|- (then (measure-induct+ "length(lch)" ("lch")) (label "ih" -1) (skeep) (label "m" -2) (label "g" 1)
+%|-  (expand "cons_left" "m")
+%|-  (spread (case "null?(x!1)")
+%|-   ((then (assert) (expand "member" "m") (propax))
+%|-    (then (assert) (expand "member" "m") (assert)
+%|-     (spread (split "m")
+%|-      ((then (inst "g" "car(x!1)") (expand "member" "g") (assert))
+%|-       (then (inst "ih" "cdr(x!1)") (inst "ih" "ch" "v") (use "length_cdr_ch" ("lch" "x!1"))
+%|-             (assert) (skolem "ih" "ch0") (flatten) (inst "g" "ch0")
+%|-             (expand "member" "g") (assert))))))))
+%|- QED
+
+  member_cons_right: LEMMA
+    member(ch, cons_right(v, lch)) IMPLIES
+      EXISTS (ch0: choice): member(ch0, lch) AND ch = (ch0`1, cons(v, ch0`2))
+%|- member_cons_right : PROOF
+%|- (then (measure-induct+ "length(lch)" ("lch")) (label "ih" -1) (skeep) (label "m" -2) (label "g" 1)
+%|-  (expand "cons_right" "m")
+%|-  (spread (case "null?(x!1)")
+%|-   ((then (assert) (expand "member" "m") (propax))
+%|-    (then (assert) (expand "member" "m") (assert)
+%|-     (spread (split "m")
+%|-      ((then (inst "g" "car(x!1)") (expand "member" "g") (assert))
+%|-       (then (inst "ih" "cdr(x!1)") (inst "ih" "ch" "v") (use "length_cdr_ch" ("lch" "x!1"))
+%|-             (assert) (skolem "ih" "ch0") (flatten) (inst "g" "ch0")
+%|-             (expand "member" "g") (assert))))))))
+%|- QED
+
+  cons_left_member: LEMMA
+    member(ch, lch) IMPLIES member((cons(v, ch`1), ch`2), cons_left(v, lch))
+%|- cons_left_member : PROOF
+%|- (then (measure-induct+ "length(lch)" ("lch")) (label "ih" -1) (skeep) (label "m" -2) (label "g" 1)
+%|-  (spread (case "null?(x!1)")
+%|-   ((then (expand "member" "m") (assert))
+%|-    (then (expand "cons_left" "g") (assert) (expand "member" "g") (assert)
+%|-          (expand "member" "m") (assert)
+%|-          (spread (split "m")
+%|-           ((then (replace "m" "g") (assert))
+%|-            (then (inst "ih" "cdr(x!1)") (inst "ih" "ch" "v")
+%|-                  (use "length_cdr_ch" ("lch" "x!1")) (assert))))))))
+%|- QED
+
+  cons_right_member: LEMMA
+    member(ch, lch) IMPLIES member((ch`1, cons(v, ch`2)), cons_right(v, lch))
+%|- cons_right_member : PROOF
+%|- (then (measure-induct+ "length(lch)" ("lch")) (label "ih" -1) (skeep) (label "m" -2) (label "g" 1)
+%|-  (spread (case "null?(x!1)")
+%|-   ((then (expand "member" "m") (assert))
+%|-    (then (expand "cons_right" "g") (assert) (expand "member" "g") (assert)
+%|-          (expand "member" "m") (assert)
+%|-          (spread (split "m")
+%|-           ((then (replace "m" "g") (assert))
+%|-            (then (inst "ih" "cdr(x!1)") (inst "ih" "ch" "v")
+%|-                  (use "length_cdr_ch" ("lch" "x!1")) (assert))))))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Splittings (rule DecFA)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+  splits(tl): RECURSIVE list[choice] =
+    IF null?(tl) OR null?(cdr(tl)) THEN null
+    ELSE cons(((: car(tl) :), cdr(tl)), cons_left(car(tl), splits(cdr(tl))))
+    ENDIF
+  MEASURE length(tl)
+%|- splits_TCC* : PROOF
+%|- (then (skeep*) (use "length_cdr_lt" ("l" "tl")) (assert))
+%|- QED
+
+% every splitting cuts tl into a nonempty prefix and a nonempty suffix
+  splits_prop: LEMMA
+    member(ch, splits(tl)) IMPLIES cons?(ch`1) AND cons?(ch`2) AND append(ch`1, ch`2) = tl
+%|- splits_prop : PROOF
+%|- (then (measure-induct+ "length(tl)" ("tl")) (label "ih" -1) (skeep) (label "m" -2) (label "g" 1)
+%|-  (expand "splits" "m")
+%|-  (spread (case "null?(x!1) OR null?(cdr(x!1))")
+%|-   ((then (split -1) (assert) (expand "member" "m") (assert))
+%|-    (then (flatten) (assert) (expand "member" "m") (assert)
+%|-     (spread (split "m")
+%|-      ((then (replace "m" "g") (assert) (rewrite "append_singleton" "g")
+%|-             (use "cons_car_cdr" ("l" "x!1")) (assert))
+%|-       (then (use "member_cons_left" ("ch" "ch" "v" "car(x!1)" "lch" "splits(cdr(x!1))"))
+%|-             (assert) (skolem -1 "ch0") (flatten) (replace -2 "g")
+%|-             (inst "ih" "cdr(x!1)") (inst "ih" "ch0")
+%|-             (use "length_cdr_lt" ("l" "x!1")) (assert) (flatten)
+%|-             (rewrite "append_cons_term" "g") (assert)
+%|-             (use "cons_car_cdr" ("l" "x!1")) (assert)))))
+%|-    (grind))))
+%|- QED
+
+% a list with at least two elements has a splitting
+  splits_nonempty: LEMMA cons?(tl) AND cons?(cdr(tl)) IMPLIES cons?(splits(tl))
+%|- splits_nonempty : PROOF
+%|- (then (skeep) (expand "splits") (assert))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Bipartitions (rule DecFAC)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% all distributions of the elements of tl into a left and a right list
+  parts(tl): RECURSIVE list[choice] =
+    IF null?(tl) THEN (: (null, null) :)
+    ELSE append(cons_left(car(tl), parts(cdr(tl))), cons_right(car(tl), parts(cdr(tl))))
+    ENDIF
+  MEASURE length(tl)
+%|- parts_TCC* : PROOF
+%|- (then (skeep*) (use "length_cdr_lt" ("l" "tl")) (assert))
+%|- QED
+
+  perm_AC_cons_cong: LEMMA perm_AC(tl1, tl2) IMPLIES perm_AC(cons(v, tl1), cons(v, tl2))
+%|- perm_AC_cons_cong : PROOF
+%|- (then (skeep) (use "perm_AC_reflexive" ("l" "(: v :)"))
+%|-       (use "perm_AC_append" ("l1" "(: v :)" "l2" "(: v :)" "l3" "tl1" "l4" "tl2"))
+%|-       (assert) (rewrite "append_singleton") (rewrite "append_singleton"))
+%|- QED
+
+% the two lists of a distribution are, together, a permutation of tl
+  parts_perm: LEMMA member(ch, parts(tl)) IMPLIES perm_AC(append(ch`1, ch`2), tl)
+%|- parts_perm : PROOF
+%|- (then (measure-induct+ "length(tl)" ("tl")) (label "ih" -1) (skeep) (label "m" -2) (label "g" 1)
+%|-  (expand "parts" "m")
+%|-  (spread (case "null?(x!1)")
+%|-   ((then (assert) (expand "member" "m") (expand "member" "m") (assert) (replace "m" "g")
+%|-          (assert) (expand "append" "g") (use "null_tl_eq" ("tl" "x!1")) (assert)
+%|-          (replace -1 "g") (use "perm_AC_reflexive" ("l" "null[first_order_term]")) (assert))
+%|-    (then (assert) (rewrite "member_append_ch" "m")
+%|-          (inst "ih" "cdr(x!1)") (use "length_cdr_lt" ("l" "x!1")) (assert)
+%|-          (use "cons_car_cdr" ("l" "x!1")) (assert)
+%|-          (spread (split "m")
+%|-           ((then (use "member_cons_left" ("ch" "ch" "v" "car(x!1)" "lch" "parts(cdr(x!1))"))
+%|-                  (assert) (skolem -1 "ch0") (flatten) (replace -2 "g") (inst "ih" "ch0") (assert)
+%|-                  (rewrite "append_cons_term" "g")
+%|-                  (use "perm_AC_cons_cong" ("tl1" "append(ch0`1, ch0`2)"
+%|-                                            "tl2" "cdr(x!1)" "v" "car(x!1)"))
+%|-                  (assert))
+%|-            (then (use "member_cons_right" ("ch" "ch" "v" "car(x!1)" "lch" "parts(cdr(x!1))"))
+%|-                  (assert) (skolem -1 "ch0") (flatten) (replace -2 "g") (inst "ih" "ch0") (assert)
+%|-                  (use "perm_AC_swap" ("l1" "ch0`1" "l2" "(: car(x!1) :)" "l3" "ch0`2"))
+%|-                  (rewrite "append_singleton" -1) (rewrite "append_singleton" -1)
+%|-                  (use "perm_AC_cons_cong" ("tl1" "append(ch0`1, ch0`2)"
+%|-                                            "tl2" "cdr(x!1)" "v" "car(x!1)"))
+%|-                  (assert)
+%|-                  (use "perm_AC_trans" ("l1" "append(ch0`1, cons(car(x!1), ch0`2))"
+%|-                                        "l2" "cons(car(x!1), append(ch0`1, ch0`2))"
+%|-                                        "l3" "x!1"))
+%|-                  (assert))))))))
+%|- QED
+
+% the elements of the two lists of a distribution are elements of tl
+  parts_members: LEMMA
+    member(ch, parts(tl)) IMPLIES
+      (FORALL v: member(v, ch`1) OR member(v, ch`2) IMPLIES member(v, tl))
+%|- parts_members : PROOF
+%|- (then (measure-induct+ "length(tl)" ("tl")) (label "ih" -1) (skeep) (label "m" -2) (label "g" 1)
+%|-  (expand "parts" "m")
+%|-  (spread (case "null?(x!1)")
+%|-   ((then (assert) (expand "member" "m") (expand "member" "m") (assert) (replace "m" "g")
+%|-          (assert) (skeep) (expand "member") (assert))
+%|-    (then (assert) (rewrite "member_append_ch" "m")
+%|-          (inst "ih" "cdr(x!1)") (use "length_cdr_lt" ("l" "x!1")) (assert)
+%|-          (spread (split "m")
+%|-           ((then (use "member_cons_left" ("ch" "ch" "v" "car(x!1)" "lch" "parts(cdr(x!1))"))
+%|-                  (assert) (skolem -1 "ch0") (flatten) (replace -2 "g") (inst "ih" "ch0") (assert)
+%|-                  (skeep) (inst "ih" "v") (rewrite "member_tl_cons")
+%|-                  (use "member_cdr" ("u" "v" "l" "x!1")) (use "member_car" ("l" "x!1")) (ground))
+%|-            (then (use "member_cons_right" ("ch" "ch" "v" "car(x!1)" "lch" "parts(cdr(x!1))"))
+%|-                  (assert) (skolem -1 "ch0") (flatten) (replace -2 "g") (inst "ih" "ch0") (assert)
+%|-                  (skeep) (inst "ih" "v") (rewrite "member_tl_cons")
+%|-                  (use "member_cdr" ("u" "v" "l" "x!1")) (use "member_car" ("l" "x!1")) (ground))))))))
+%|- QED
+
+  parts_prop: LEMMA
+    member(ch, parts(tl)) IMPLIES
+      perm_AC(append(ch`1, ch`2), tl) AND
+      (FORALL v: member(v, ch`1) OR member(v, ch`2) IMPLIES member(v, tl))
+%|- parts_prop : PROOF
+%|- (then (skeep) (use "parts_perm") (use "parts_members") (assert))
+%|- QED
+
+% the distribution of all elements to the right list
+  parts_all_right: LEMMA member((null, tl), parts(tl))
+%|- parts_all_right : PROOF
+%|- (then (measure-induct+ "length(tl)" ("tl")) (label "ih" -1) (skeep) (label "g" 1)
+%|-  (expand "parts" "g")
+%|-  (spread (case "null?(x!1)")
+%|-   ((then (assert) (use "null_tl_eq" ("tl" "x!1")) (assert) (replace -1 "g")
+%|-          (expand "member" "g") (assert))
+%|-    (then (assert) (rewrite "member_append_ch" "g") (flatten)
+%|-          (inst "ih" "cdr(x!1)") (use "length_cdr_lt" ("l" "x!1")) (assert)
+%|-          (use "cons_right_member" ("ch" "(null[first_order_term], cdr(x!1))" "lch" "parts(cdr(x!1))"
+%|-                                    "v" "car(x!1)"))
+%|-          (assert) (use "cons_car_cdr" ("l" "x!1")) (assert)))))
+%|- QED
+
+% proper distributions: both lists nonempty
+  proper(lch): RECURSIVE list[choice] =
+    IF null?(lch) THEN null
+    ELSIF cons?(car(lch)`1) AND cons?(car(lch)`2) THEN cons(car(lch), proper(cdr(lch)))
+    ELSE proper(cdr(lch))
+    ENDIF
+  MEASURE length(lch)
+
+  member_proper: LEMMA
+    member(ch, proper(lch)) IFF (member(ch, lch) AND cons?(ch`1) AND cons?(ch`2))
+%|- member_proper : PROOF
+%|- (then (measure-induct+ "length(lch)" ("lch")) (label "ih" -1) (skeep) (label "g" 1)
+%|-  (spread (case "null?(x!1)")
+%|-   ((then (expand "proper" "g") (expand "member" "g") (assert))
+%|-    (then (inst "ih" "cdr(x!1)") (inst "ih" "ch") (use "length_cdr_ch" ("lch" "x!1")) (assert)
+%|-          (expand "proper" "g") (assert) (lift-if "g")
+%|-          (use "member_ch_cons" ("ch" "ch" "lch" "x!1"))
+%|-          (use "member_ch_cons" ("ch" "ch" "lch" "cons(car(x!1), proper(cdr(x!1)))"))
+%|-          (assert) (ground)))))
+%|- QED
+
+  bipartitions(tl): list[choice] = proper(parts(tl))
+
+  bipartitions_prop: LEMMA
+    member(ch, bipartitions(tl)) IMPLIES
+      cons?(ch`1) AND cons?(ch`2) AND perm_AC(append(ch`1, ch`2), tl) AND
+      (FORALL v: member(v, ch`1) OR member(v, ch`2) IMPLIES member(v, tl))
+%|- bipartitions_prop : PROOF
+%|- (then (skeep) (expand "bipartitions") (rewrite "member_proper") (flatten)
+%|-       (use "parts_prop") (assert))
+%|- QED
+
+  bipartitions_nonempty: LEMMA cons?(tl) AND cons?(cdr(tl)) IMPLIES cons?(bipartitions(tl))
+%|- bipartitions_nonempty : PROOF
+%|- (then (skeep) (use "parts_all_right" ("tl" "cdr(tl)"))
+%|-       (use "cons_left_member" ("ch" "(null[first_order_term], cdr(tl))" "lch" "parts(cdr(tl))" "v" "car(tl)"))
+%|-       (assert)
+%|-       (use "member_ch_nonempty" ("ch" "((: car(tl) :), cdr(tl))" "lch" "bipartitions(tl)"))
+%|-       (spread (split -1)
+%|-        ((propax)
+%|-         (then (hide 2) (expand "bipartitions") (rewrite "member_proper") (expand "parts" 1)
+%|-               (assert) (rewrite "member_append_ch") (assert)))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Pairs of choices: one for each side of the decomposed AUT
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+  quad: TYPE = [choice, choice]
+
+  pairs_with(ch, lch): RECURSIVE list[quad] =
+    IF null?(lch) THEN null ELSE cons((ch, car(lch)), pairs_with(ch, cdr(lch))) ENDIF
+  MEASURE length(lch)
+
+  prod(lch1, lch2): RECURSIVE list[quad] =
+    IF null?(lch1) THEN null
+    ELSE append(pairs_with(car(lch1), lch2), prod(cdr(lch1), lch2))
+    ENDIF
+  MEASURE length(lch1)
+
+  member_pairs_with: LEMMA
+    member(q, pairs_with(ch, lch)) IMPLIES q`1 = ch AND member(q`2, lch)
+%|- member_pairs_with : PROOF
+%|- (then (measure-induct+ "length(lch)" ("lch")) (label "ih" -1) (skeep) (label "m" -2) (label "g" 1)
+%|-  (expand "pairs_with" "m")
+%|-  (spread (case "null?(x!1)")
+%|-   ((then (assert) (expand "member" "m") (propax))
+%|-    (then (assert) (expand "member" "m") (assert)
+%|-     (spread (split "m")
+%|-      ((then (replace "m" "g") (assert) (expand "member" "g") (assert))
+%|-       (then (inst "ih" "cdr(x!1)") (inst "ih" "ch" "q") (use "length_cdr_ch" ("lch" "x!1"))
+%|-             (assert) (flatten) (assert) (expand "member" "g") (assert))))))))
+%|- QED
+
+  member_prod: LEMMA
+    member(q, prod(lch1, lch2)) IMPLIES member(q`1, lch1) AND member(q`2, lch2)
+%|- member_prod : PROOF
+%|- (then (measure-induct+ "length(lch1)" ("lch1")) (label "ih" -1) (skeep) (label "m" -2) (label "g" 1)
+%|-  (expand "prod" "m")
+%|-  (spread (case "null?(x!1)")
+%|-   ((then (assert) (expand "member" "m") (propax))
+%|-    (then (assert) (rewrite "member_append_q" "m")
+%|-     (spread (split "m")
+%|-      ((then (use "member_pairs_with" ("q" "q" "ch" "car(x!1)" "lch" "lch2")) (assert) (flatten)
+%|-             (expand "member" "g" 1) (assert))
+%|-       (then (inst "ih" "cdr(x!1)") (inst "ih" "lch2" "q") (use "length_cdr_ch" ("lch" "x!1"))
+%|-             (assert) (flatten) (expand "member" "g" 1) (assert))))))))
+%|- QED
+
+  prod_nonempty: LEMMA cons?(lch1) AND cons?(lch2) IMPLIES cons?(prod(lch1, lch2))
+%|- prod_nonempty : PROOF
+%|- (then (skeep) (expand "prod") (assert) (expand "pairs_with") (assert)
+%|-       (expand "append") (assert))
+%|- QED
+
+END AC_choices

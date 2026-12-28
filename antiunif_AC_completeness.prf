@@ -1,0 +1,2033 @@
+(|antiunif_AC_completeness|
+ (|eq_AC_atomic| 0
+  (|eq_AC_atomic-1| NIL 4007308496
+   ("" (THEN (SKEEP) (USE "eq_AC_atom" ("s" "s" "t" "t")) (GROUND)) NIL) NIL
+   SHOSTAK))
+ (|eq_AC_pair_cases| 0
+  (|eq_AC_pair_cases-1| NIL 4007308496
+   ("" (THEN (SKEEP) (USE "eq_AC_pair" ("s" "s" "t" "t")) (GROUND)) NIL) NIL
+   SHOSTAK))
+ (|subs_app_head| 0
+  (|subs_app_head-1| NIL 4007308496
+   (""
+    (THEN (SKEEP)
+     (SPREAD (LEMMA "subs_app" ("sigma" "sigma" "f" "f_sym(t)" "arg" "arg(t)"))
+      ((THEN (LEMMA "first_order_term_app_eta") (INST - "t") (REPLACE -1)
+        (REPLACE -2) (ASSERT))
+       (PROPAX))))
+    NIL)
+   NIL SHOSTAK))
+ (|generalizer_AC_lateral_subs| 0
+  (|generalizer_AC_lateral_subs-1| NIL 4007308496
+   (""
+    (THEN (SKEEP :PREDS? T) (EXPAND "generalizer_AC_conf?") (FLATTEN)
+     (EXPAND "lateral_subs_AC?") (PROPAX))
+    NIL)
+   NIL SHOSTAK))
+ (|generalizer_AC_null_TCC1| 0
+  (|generalizer_AC_null_TCC1-1| NIL 4007308492
+   (""
+    (THEN (SKEEP)
+     (SPREAD (SPLIT)
+      ((THEN (EXPAND "AC_sub?") (SKEEP) (EXPAND "subs") (ASSERT)
+        (EXPAND "subs" 1) (PROPAX))
+       (THEN (EXPAND "nice?") (PROPAX)))))
+    NIL)
+   NIL NIL
+   (|generalizer_AC_null| SUBTYPE "null[basic_sub]"
+    "nice_AC_sub[A_symbol, C_symbol]" (127 54 127 58))))
+ (|generalizer_AC_null| 0
+  (|generalizer_AC_null-1| NIL 4007308496
+   (""
+    (THEN (SKEEP) (EXPAND "generalizer_AC_conf?")
+     (SPREAD (SPLIT)
+      ((THEN (EXPAND "labels") (EXPAND "dom") (APPLY-EXTENSIONALITY :HIDE? T)
+        (EXPAND "subs") (GRIND))
+       (SPREAD (INST 1 "null" "null")
+        ((THEN (SKEEP :PREDS? T) (EXPAND "member") (ASSERT))
+         (THEN (ASSERT) (EXPAND "AC_sub?") (SKEEP) (EXPAND "subs")
+          (EXPAND "subs" 1) (PROPAX)))))))
+    NIL)
+   NIL SHOSTAK))
+ (|more_general_AC_emptyset| 0
+  (|more_general_AC_emptyset-1| NIL 4007308496
+   (""
+    (THEN (SKEEP) (EXPAND "more_general_AC?")
+     (SPREAD (INST 1 "null")
+      ((THEN (EXPAND "eq_AC_sub?") (SKEEP) (GRIND)) (GRIND))))
+    NIL)
+   NIL SHOSTAK))
+ (|more_general_AC_trans_set| 0
+  (|more_general_AC_trans_set-1| NIL 4007308496
+   (""
+    (THEN (SKEEP) (EXPAND "more_general_AC?") (SKOLEM -1 "g1") (SKOLEM -2 "g2")
+     (INST 1 "append(g2, g1)") (EXPAND "eq_AC_sub?") (SKOLEM 1 "X") (FLATTEN)
+     (INST -1 "X") (INST -2 "X") (EXPAND "subset?") (INST -3 "X") (ASSERT)
+     (SPREAD
+      (CASE
+          "subs(append(g2, sigma2))(X) = subs(g2)(subs(sigma2)(X)) AND subs(append(append(g2, g1), sigma1))(X) = subs(g2)(subs(append(g1, sigma1))(X))")
+      ((THEN (FLATTEN) (REPLACE -1) (REPLACE -2) (ASSERT)
+        (LEMMA "eq_AC_stable") (ASSERT) (LEMMA "eq_AC_transitive")
+        (INST - "subs(g2)(subs(append(g1, sigma1))(X))" "subs(sigma3)(X)"
+         "subs(g2)(subs(sigma2)(X))")
+        (ASSERT) (INST -1 "subs(sigma2)(X)" "g2" "subs(append(g1, sigma1))(X)")
+        (ASSERT))
+       (THEN (HIDE-ALL-BUT 1) (LEMMA "subs_append2")
+        (INST-CP - "g2" "sigma2" "variable(X)")
+        (INST-CP - "g2" "append(g1, sigma1)" "variable(X)")
+        (INST - "append(g2, g1)" "sigma1" "variable(X)") (LEMMA "subs_append2")
+        (INST - "g2" "g1" "subs(sigma1)(variable(X))") (LEMMA "subs_append2")
+        (INST - "g1" "sigma1" "variable(X)")
+        (SPREAD (GRIND :DEFS NIL)
+         ((THEN (HIDE -1 -2 -3 -4 -5) (EXPAND "subs" 1 1) (EXPAND "subs" 1 3)
+           (REWRITE "subs_append2") (REWRITE "subs_append2")
+           (REWRITE "subs_append2"))
+          (THEN (EXPAND "subs" 1 1) (EXPAND "subs" 1 3)
+           (REWRITE "subs_append2") (REWRITE "subs_append2" 1))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|subs_dom_img_AC_sub| 0
+  (|subs_dom_img_AC_sub-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (EXPAND "AC_sub?" 1) (SKOLEM 1 "X")
+     (SPREAD (CASE "member(X, V)")
+      ((THEN (LEMMA "subs_dom_img_equality_general") (INST - "theta" "V")
+        (ASSERT) (EXPAND "equal?") (INST - "X") (ASSERT) (TYPEPRED "theta")
+        (EXPAND "AC_sub?" -1) (INST - "X") (REPLACE -2 -1) (PROPAX))
+       (THEN (LEMMA "subs_dom_img_dom_subset") (INST - "theta" "V") (ASSERT)
+        (EXPAND "subset?" -1) (INST - "X") (EXPAND "member" -1)
+        (EXPAND "dom" -1) (ASSERT) (EXPAND "member" 1)
+        (SPREAD (CASE "subs(subs_dom_img(theta)(V))(X) = variable(X)")
+         ((THEN (REPLACES -1) (ASSERT)) (THEN (HIDE 3) (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|ren_action_agree| 0
+  (|ren_action_agree-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (EXPAND "rename_vars_img_action")
+     (LEMMA "subs_dom_img_equality")
+     (INST - "rename_vars_img(gamma)(V)" "dom(gamma)")
+     (LEMMA "nice_disjoint_dom_img") (INST - "rename_vars_img(gamma)(V)")
+     (LEMMA "rename_vars_img_is_nice") (INST - "gamma" "V")
+     (LEMMA "rename_vars_img_dom") (INST - "gamma" "V") (REPLACE -1)
+     (SPREAD (CASE "subset?(dom(gamma), union(dom(gamma), vars(img(gamma))))")
+      ((THEN (ASSERT) (EXPAND "rename_vars_img") (EXPAND "ren_rho")
+        (EXPAND "equal?" -5) (INST - "X") (ASSERT))
+       (THEN (HIDE-ALL-BUT 1) (GRIND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|ren_action_nice| 0
+  (|ren_action_nice-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (EXPAND "rename_vars_img_action")
+     (LEMMA "subs_dom_img_niceness")
+     (INST - "rename_vars_img(gamma)(V)" "dom(gamma)")
+     (LEMMA "nice_disjoint_dom_img") (INST - "rename_vars_img(gamma)(V)")
+     (LEMMA "rename_vars_img_is_nice") (INST - "gamma" "V")
+     (LEMMA "rename_vars_img_dom") (INST - "gamma" "V") (REPLACE -1)
+     (SPREAD (CASE "subset?(dom(gamma), union(dom(gamma), vars(img(gamma))))")
+      ((ASSERT) (THEN (HIDE-ALL-BUT 1) (GRIND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|ren_action_AC_sub| 0
+  (|ren_action_AC_sub-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (EXPAND "AC_sub?" 1) (SKOLEM 1 "X")
+     (SPREAD (CASE "member(X, dom(gamma))")
+      ((THEN (LEMMA "ren_action_agree") (INST - "gamma" "V" "X") (ASSERT)
+        (REPLACE -1) (TYPEPRED "gamma") (LEMMA "renaming_is_AC_sub")
+        (INST - "ren_rho(gamma)(V)") (LEMMA "append_AC_sub")
+        (INST - "ren_rho(gamma)(V)" "gamma") (ASSERT) (LEMMA "append_AC_sub")
+        (INST - "gamma" "ren_rho(gamma)(V)") (ASSERT) (LEMMA "subs_AC_term")
+        (INST - "append(ren_rho(gamma)(V), gamma)" "variable(X)")
+        (EXPAND "subs" 1) (PROPAX))
+       (THEN (LEMMA "rename_vars_img_action_dom") (INST - "gamma" "V")
+        (REPLACE -1 :DIR RL) (EXPAND "dom" 1) (EXPAND "member" 1) (FLATTEN)
+        (EXPAND "AC_term?") (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|ren_inv_AC_sub| 0
+  (|ren_inv_AC_sub-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (EXPAND "ren_rho")
+     (LEMMA "disj_var_renaming_nice_and_renaming")
+     (INST - "vars(img(gamma))" "union(dom(gamma), V)") (FLATTEN) (ASSERT)
+     (LEMMA "inv_nice_renaming_is_nice_renaming")
+     (INST - "disj_var_renaming(vars(img(gamma)), union(dom(gamma), V))")
+     (FLATTEN) (LEMMA "renaming_is_AC_sub")
+     (INST -
+      "inv_renaming(disj_var_renaming(vars(img(gamma)), union(dom(gamma), V)))"))
+    NIL)
+   NIL SHOSTAK))
+ (|ren_gen_TCC1| 0
+  (|ren_gen_TCC1-1| NIL 4007308492
+   (""
+    (THEN (SKEEP) (LEMMA "ren_action_nice") (INST - "gamma" "V")
+     (LEMMA "ren_action_AC_sub") (INST - "gamma" "V") (ASSERT))
+    NIL)
+   NIL NIL
+   (|ren_gen| SUBTYPE "rename_vars_img_action(gamma)(V)"
+    "nice_AC_sub[A_symbol, C_symbol]" (204 2 204 34))))
+ (|ren_gen_dom| 0
+  (|ren_gen_dom-1| NIL 4007308497
+   ("" (THEN (SKEEP) (EXPAND "ren_gen") (REWRITE "rename_vars_img_action_dom"))
+    NIL)
+   NIL SHOSTAK))
+ (|ren_gen_disjoint| 0
+  (|ren_gen_disjoint-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (EXPAND "ren_gen")
+     (REWRITE "rename_vars_img_action_vars_img")
+     (REWRITE "rename_vars_img_vars_img_disjoint"))
+    NIL)
+   NIL SHOSTAK))
+ (|ren_gen_comp_TCC1| 0
+  (|ren_gen_comp_TCC1-1| NIL 4007308492
+   ("" (THEN (SKEEP) (LEMMA "ren_inv_AC_sub") (INST - "gamma" "V") (FLATTEN))
+    NIL)
+   NIL NIL
+   (|ren_gen_comp| SUBTYPE "ren_rho(gamma)(V)"
+    "{gamma: first_order_substitution.renaming | first_order_substitution.nice?(gamma)}"
+    (226 43 226 60))))
+ (|ren_gen_comp| 0
+  (|ren_gen_comp-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (EXPAND "ren_gen") (EXPAND "ren_rho")
+     (LEMMA "rename_vars_img_action_comp"
+      ("tau" "tau" "sigma" "gamma" "FV" "V" "X" "X"))
+     (BETA) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|ren_gen_generalizer| 0
+  (|ren_gen_generalizer-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (LEMMA "generalizer_AC_lateral_subs") (INST - "c" "gamma")
+     (SKOLEM -1 ("tl" "tr")) (EXPAND "lateral_subs_AC?" -1) (LABEL "lat" -1)
+     (LEMMA "ren_inv_AC_sub") (INST - "gamma" "V") (FLATTEN) (TYPEPRED "gamma")
+     (EXPAND "generalizer_AC_conf?") (FLATTEN)
+     (SPREAD (SPLIT 1)
+      ((REWRITE "ren_gen_dom")
+       (SPREAD
+        (INST 1 "append(tl, inv_renaming(ren_rho(gamma)(V)))"
+         "append(tr, inv_renaming(ren_rho(gamma)(V)))")
+        ((THEN (TYPEPRED "tl") (TYPEPRED "tr") (LEMMA "append_AC_sub")
+          (INST - "inv_renaming(ren_rho(gamma)(V))" "tl")
+          (LEMMA "append_AC_sub")
+          (INST - "inv_renaming(ren_rho(gamma)(V))" "tr") (ASSERT) (SKEEP)
+          (INST "lat" "aut") (FLATTEN) (LEMMA "AUT_member_AUT_label_in_labels")
+          (INST - "c`unsolved" "aut") (LEMMA "ren_gen_comp")
+          (INST - "gamma" "V" "tl" "aut`label") (LEMMA "ren_gen_comp")
+          (INST - "gamma" "V" "tr" "aut`label") (ASSERT) (REPLACE -10 -3)
+          (ASSERT))
+         (THEN (TYPEPRED "tl") (TYPEPRED "tr") (LEMMA "append_AC_sub")
+          (INST - "inv_renaming(ren_rho(gamma)(V))" "tl")
+          (LEMMA "append_AC_sub")
+          (INST - "inv_renaming(ren_rho(gamma)(V))" "tr") (ASSERT))
+         (THEN (TYPEPRED "tl") (TYPEPRED "tr") (LEMMA "append_AC_sub")
+          (INST - "inv_renaming(ren_rho(gamma)(V))" "tl")
+          (LEMMA "append_AC_sub")
+          (INST - "inv_renaming(ren_rho(gamma)(V))" "tr") (ASSERT)))))))
+    NIL)
+   NIL SHOSTAK))
+ (|ren_gen_more_general| 0
+  (|ren_gen_more_general-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (LEMMA "ren_inv_AC_sub") (INST - "gamma" "V") (FLATTEN)
+     (SPREAD (SPLIT 1)
+      ((THEN (EXPAND "more_general_AC?") (INST 1 "ren_rho(gamma)(V)")
+        (EXPAND "eq_AC_sub?") (SKEEP) (EXPAND "subset?") (INST - "X") (ASSERT)
+        (LEMMA "ren_action_agree") (INST - "gamma" "V" "X") (ASSERT)
+        (EXPAND "ren_gen") (REPLACE -1) (REWRITE "eq_AC_reflexive"))
+       (THEN (EXPAND "more_general_AC?")
+        (INST 1 "inv_renaming(ren_rho(gamma)(V))") (EXPAND "eq_AC_sub?")
+        (SKEEP) (EXPAND "subset?") (INST - "X") (ASSERT) (LEMMA "ren_gen_comp")
+        (INST - "gamma" "V" "null" "X") (ASSERT) (EXPAND "append" -1 3)
+        (EXPAND "append" -1 2) (REPLACE -1) (REWRITE "eq_AC_reflexive")))))
+    NIL)
+   NIL SHOSTAK))
+ (|gen_AC_fresh_range| 0
+  (|gen_AC_fresh_range-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (LEMMA "ren_gen_generalizer") (INST - "c" "gamma" "V")
+     (INST 1 "ren_gen(gamma)(V)") (LEMMA "ren_gen_disjoint")
+     (INST - "gamma" "V") (LEMMA "ren_gen_more_general")
+     (INST - "gamma" "V" "labels(c`unsolved)") (TYPEPRED "gamma")
+     (EXPAND "generalizer_AC_conf?" -3) (FLATTEN)
+     (SPREAD (GROUND)
+      ((THEN (REPLACE -3 2) (EXPAND "subset?" 2) (SKEEP))
+       (THEN (REPLACE -3 2) (EXPAND "subset?" 2) (SKEEP)))))
+    NIL)
+   NIL SHOSTAK))
+ (|subs_append_var| 0
+  (|subs_append_var-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (EXPAND "subs" 1 1) (EXPAND "subs" 1 3)
+     (REWRITE "subs_append2" 1))
+    NIL)
+   NIL SHOSTAK))
+ (|subs_nonvar_kind| 0
+  (|subs_nonvar_kind-1| NIL 4007308497
+   (""
+    (SPREAD (INDUCT "t")
+     ((THEN (SKOSIMP* :PREDS? T) (ASSERT))
+      (THEN (SKOSIMP* :PREDS? T) (ASSERT) (REWRITE "subs_const") (ASSERT))
+      (SKOSIMP* :PREDS? T)
+      (THEN (SKOSIMP* :PREDS? T) (ASSERT) (REWRITE "subs_unit") (ASSERT))
+      (THEN (SKOSIMP* :PREDS? T) (ASSERT) (REWRITE "subs_pair") (ASSERT))
+      (THEN (SKOSIMP* :PREDS? T) (ASSERT) (REWRITE "subs_app") (ASSERT))))
+    NIL)
+   NIL SHOSTAK))
+ (|shape_of_AC_instances| 0
+  (|shape_of_AC_instances-1| NIL 4007308497
+   (""
+    (THEN (SKEEP)
+     (SPREAD (CASE "var?(u)")
+      ((PROPAX)
+       (THEN (ASSERT) (USE "subs_nonvar_kind" ("sigma" "tau_l" "t" "u"))
+        (USE "subs_nonvar_kind" ("sigma" "tau_r" "t" "u")) (ASSERT)
+        (USE "eq_AC_same_kind" ("s" "subs(tau_l)(u)" "t" "l"))
+        (USE "eq_AC_same_kind" ("s" "subs(tau_r)(u)" "t" "r")) (ASSERT)
+        (SPREAD (CASE "app?(u)")
+         ((THEN (USE "subs_app_head" ("sigma" "tau_l" "t" "u"))
+           (USE "subs_app_head" ("sigma" "tau_r" "t" "u"))
+           (USE "eq_AC_unfold" ("s" "subs(tau_l)(u)" "t" "l"))
+           (USE "eq_AC_unfold" ("s" "subs(tau_r)(u)" "t" "r")) (ASSERT)
+           (GROUND))
+          (SPREAD (CASE "const?(u) OR unit?(u)")
+           ((THEN (USE "eq_AC_atomic" ("s" "subs(tau_l)(u)" "t" "l"))
+             (USE "eq_AC_atomic" ("s" "subs(tau_r)(u)" "t" "r")) (GROUND))
+            (THEN (LEMMA "first_order_term_inclusive") (INST - "u")
+             (GROUND))))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|gen_AC_first_aut| 0
+  (|gen_AC_first_aut-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (TYPEPRED "gamma") (ASSERT)
+     (EXPAND "generalizer_AC_conf?" -3) (FLATTEN) (SKOLEM -4 ("tl" "tr"))
+     (INST 1 "tl" "tr")
+     (SPREAD (INST -4 "car(c`unsolved)")
+      ((THEN (REWRITE "subs_append_var" -4) (REWRITE "subs_append_var" -4))
+       (THEN (ASSERT) (EXPAND "member" 1) (PROPAX)))))
+    NIL)
+   NIL SHOSTAK))
+ (|gen_AC_first_shape| 0
+  (|gen_AC_first_shape-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (LEMMA "gen_AC_first_aut") (INST - "c" "gamma") (ASSERT)
+     (SKOLEM -1 ("tl" "tr")) (FLATTEN) (LEMMA "shape_of_AC_instances")
+     (SPREAD
+      (INST - "subs(gamma)(car(c`unsolved)`label)" "car(c`unsolved)`lhs"
+       "car(c`unsolved)`rhs" "tl" "tr")
+      ((THEN (ASSERT) (PROP))
+       (THEN (ASSERT) (HIDE-ALL-BUT 1) (EXPAND "subs" 1 1) (PROPAX)))))
+    NIL)
+   NIL SHOSTAK))
+ (|DecFfree_AC_classification_TCC1| 0
+  (|DecFfree_AC_classification_TCC1-1| NIL 4007308492
+   (""
+    (THEN (SKEEP*) (TYPEPRED "c") (EXPAND "match_DecFfree_conf?")
+     (EXPAND "match_DecF_conf?") (EXPAND "match_DecF?") (EXPAND "match_DecF?")
+     (FLATTEN) (ASSERT))
+    NIL)
+   NIL NIL
+   (|DecFfree_AC_classification| SUBTYPE "c`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (337 18 337 28))))
+ (|DecFfree_AC_classification_TCC2| 0
+  (|DecFfree_AC_classification_TCC2-1| NIL 4007308492
+   (""
+    (THEN (SKEEP*) (TYPEPRED "c") (EXPAND "match_DecFfree_conf?")
+     (EXPAND "match_DecF_conf?") (EXPAND "match_DecF?") (EXPAND "match_DecF?")
+     (FLATTEN) (ASSERT))
+    NIL)
+   NIL NIL
+   (|DecFfree_AC_classification| SUBTYPE
+    "car[AUT[A_symbol, C_symbol]](c`unsolved)`lhs"
+    "(first_order_term_adt[constant, variable, f_symbol].app?)"
+    (338 49 338 68))))
+ (|DecFfree_AC_classification| 0
+  (|DecFfree_AC_classification-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (EXPAND "match_DecFfree_conf?") (EXPAND "match_DecF_conf?")
+     (EXPAND "match_DecF?") (EXPAND "match_DecF?") (FLATTEN)
+     (LEMMA "gen_AC_first_shape") (INST - "c" "gamma") (ASSERT) (EXPAND "sym")
+     (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|bin_AC_classification_TCC1| 0
+  (|bin_AC_classification_TCC1-1| NIL 4007308492
+   (""
+    (THEN (SKEEP*) (TYPEPRED "c") (EXPAND "match_DecF_conf?")
+     (EXPAND "match_DecF?") (EXPAND "match_DecF?") (FLATTEN) (ASSERT))
+    NIL)
+   NIL NIL
+   (|bin_AC_classification| SUBTYPE "c`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (350 50 350 60))))
+ (|bin_AC_classification_TCC2| 0
+  (|bin_AC_classification_TCC2-1| NIL 4007308492
+   (""
+    (THEN (SKEEP*) (TYPEPRED "c") (EXPAND "match_DecF_conf?")
+     (EXPAND "match_DecF?") (EXPAND "match_DecF?") (FLATTEN) (ASSERT))
+    NIL)
+   NIL NIL
+   (|bin_AC_classification| SUBTYPE
+    "car[AUT[A_symbol, C_symbol]](c`unsolved)`lhs"
+    "(first_order_term_adt[constant, variable, f_symbol].app?)"
+    (350 46 350 65))))
+ (|bin_AC_classification| 0
+  (|bin_AC_classification-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (EXPAND "match_DecF_conf?") (EXPAND "match_DecF?")
+     (EXPAND "match_DecF?") (FLATTEN) (LEMMA "gen_AC_first_shape")
+     (INST - "c" "gamma") (ASSERT) (EXPAND "bin_symbol?")
+     (LEMMA "AC_term_arg_pair") (INST - "subs(gamma)(car(c`unsolved)`label)")
+     (LEMMA "AC_term_arg_pair_A") (INST - "subs(gamma)(car(c`unsolved)`label)")
+     (EXPAND "sym") (LEMMA "subs_AC_var")
+     (INST - "gamma" "car(c`unsolved)`label") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|DecP_AC_classification_TCC1| 0
+  (|DecP_AC_classification_TCC1-1| NIL 4007308492 ("" (SUBTYPE-TCC) NIL) NIL
+   NIL
+   (|DecP_AC_classification| SUBTYPE "c`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (364 30 364 40))))
+ (|DecP_AC_classification| 0
+  (|DecP_AC_classification-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (EXPAND "match_DecP_conf?") (EXPAND "match_DecP?")
+     (EXPAND "match_DecP?") (FLATTEN) (LEMMA "gen_AC_first_shape")
+     (INST - "c" "gamma") (ASSERT) (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|Synt_AC_classification_TCC1| 0
+  (|Synt_AC_classification_TCC1-1| NIL 4007308492 ("" (SUBTYPE-TCC) NIL) NIL
+   NIL
+   (|Synt_AC_classification| SUBTYPE "c`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (375 30 375 40))))
+ (|Synt_AC_classification| 0
+  (|Synt_AC_classification-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (EXPAND "match_Synt_conf?") (EXPAND "match_Synt?")
+     (EXPAND "match_Synt?") (FLATTEN) (LEMMA "gen_AC_first_shape")
+     (INST - "c" "gamma") (ASSERT) (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|Solve_AC_classification| 0
+  (|Solve_AC_classification-1| NIL 4007308497
+   (""
+    (THEN (SKEEP) (LEMMA "gen_AC_first_shape") (INST - "c" "gamma") (ASSERT)
+     (EXPAND "match_Sol?") (EXPAND "match_DecF?") (EXPAND "match_DecP?")
+     (EXPAND "match_Synt?") (EXPAND "sym") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|subs_AC_closed| 0
+  (|subs_AC_closed-1| NIL 4007308715
+   ("" (THEN (SKOSIMP* :PREDS? T) (USE "subs_AC_term") (ASSERT)) NIL) NIL
+   SHOSTAK))
+ (|eq_AC_sub_subs_restricted| 0
+  (|eq_AC_sub_subs_restricted-1| NIL 4007308715
+   (""
+    (SPREAD (INDUCT "t")
+     ((THEN (SKOSIMP*) (REWRITE "subs_const") (REWRITE "subs_const")
+       (REWRITE "eq_AC_reflexive"))
+      (THEN (SKOSIMP*) (EXPAND "eq_AC_sub?") (EXPAND "vars" -2)
+       (EXPAND "subset?" -2) (INST -2 "variable1_var!1")
+       (EXPAND "singleton" -2) (EXPAND "member" -2) (ASSERT)
+       (INST -1 "variable1_var!1") (EXPAND "member" -1) (ASSERT)
+       (EXPAND "subs" -1) (PROPAX))
+      (THEN (SKOSIMP*) (REWRITE "subs_unit") (REWRITE "subs_unit")
+       (REWRITE "eq_AC_reflexive"))
+      (THEN (SKOSIMP*) (REWRITE "subs_pair") (REWRITE "subs_pair")
+       (EXPAND "vars" -4) (INST - "sigma!1" "delta!1" "set_vars!1")
+       (INST - "sigma!1" "delta!1" "set_vars!1")
+       (USE "subset_union"
+            ("a" "vars(pair1_var!1)" "b" "vars(pair2_var!1)" "c" "set_vars!1"))
+       (ASSERT)
+       (USE "eq_AC_compatible_pair"
+            ("s1" "subs(sigma!1)(pair1_var!1)" "t1"
+             "subs(delta!1)(pair1_var!1)" "s2" "subs(sigma!1)(pair2_var!1)"
+             "t2" "subs(delta!1)(pair2_var!1)"))
+       (GROUND))
+      (THEN (SKOSIMP*) (REWRITE "subs_app") (REWRITE "subs_app")
+       (EXPAND "vars" -3) (INST - "sigma!1" "delta!1" "set_vars!1") (ASSERT)
+       (USE "eq_AC_compatible_app"
+            ("s" "subs(sigma!1)(app2_var!1)" "t" "subs(delta!1)(app2_var!1)"
+             "f" "app1_var!1"))
+       (GROUND))))
+    NIL)
+   NIL SHOSTAK))
+ (|restrict_nice_AC| 0
+  (|restrict_nice_AC-1| NIL 4007308715
+   (""
+    (THEN (SKEEP)
+     (SPREAD (CASE "subset?(V, dom(theta))")
+      ((SPREAD (CASE "disjoint?(V, vars(img(theta)(V)))")
+        ((SPREAD (INST 1 "subs_dom_img(theta)(V)")
+          ((SPREAD (SPLIT 1)
+            ((THEN
+              (LEMMA "subs_dom_img_dom_equals_V" ("sigma" "theta" "V" "V"))
+              (ASSERT))
+             (THEN (SKEEP)
+              (LEMMA "subs_dom_img_equality_general" ("sigma" "theta" "V" "V"))
+              (EXPAND "equal?") (ASSERT) (INST - "Z") (ASSERT))))
+           (SPREAD (SPLIT 1)
+            ((THEN (LEMMA "subs_dom_img_AC_sub" ("theta" "theta" "V" "V"))
+              (ASSERT))
+             (THEN (LEMMA "disjoint_dom_im_delta" ("sigma" "theta" "V" "V"))
+              (ASSERT))))))
+         (THEN (EXPAND "disjoint?") (EXPAND "empty?") (SKEEP)
+          (EXPAND "intersection") (EXPAND "member" -1) (FLATTEN)
+          (LEMMA "vars_finset") (INST - "x" "img(theta)(V)")
+          (EXPAND "member" -1) (ASSERT) (SKEEP -1) (EXPAND "img" -1) (SKEEP -1)
+          (EXPAND "member") (ASSERT) (INST -7 "X" "x") (ASSERT))
+         (PROPAX)))
+       (THEN (EXPAND "subset?") (SKEEP) (INST - "x" "x") (ASSERT) (FLATTEN)
+        (EXPAND "dom" 1) (EXPAND "member" 1) (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|gen_AC_intro| 0
+  (|gen_AC_intro-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (EXPAND "generalizer_AC_conf?")
+     (SPREAD (SPLIT 1)
+      ((PROPAX)
+       (THEN (INST 1 "tau_l" "tau_r") (SKEEP) (INST - "aut") (ASSERT) (FLATTEN)
+        (REWRITE "subs_append_var" 1) (REWRITE "subs_append_var" 1)
+        (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|gen_AC_elim| 0
+  (|gen_AC_elim-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (TYPEPRED "gamma") (EXPAND "generalizer_AC_conf?" -3)
+     (FLATTEN)
+     (SPREAD (SPLIT 1)
+      ((PROPAX)
+       (THEN (SKEEP -4) (INST 1 "tau_l" "tau_r") (SKEEP) (INST - "aut")
+        (ASSERT) (FLATTEN) (ASSERT)
+        (LEMMA "subs_append_var"
+         ("sigma" "tau_l" "delta" "gamma" "X" "aut`label"))
+        (LEMMA "subs_append_var"
+         ("sigma" "tau_r" "delta" "gamma" "X" "aut`label"))
+        (REPLACE -1) (REPLACE -2) (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|subs_cons_fresh| 0
+  (|subs_cons_fresh-1| NIL 4007308715
+   (""
+    (THEN (SKEEP)
+     (LEMMA "subs_no_effect_t_var" ("X" "Y" "sigma" "gamma" "t" "u")) (ASSERT)
+     (SPREAD (CASE "Z = Y")
+      ((THEN (REPLACE -1) (PROPAX))
+       (THEN (ASSERT) (EXPAND "subs" 3) (EXPAND "subs" 3 1)
+        (LEMMA "basic_sub_no_effect"
+         ("X" "Y" "t" "subs(gamma)(variable(Z))" "s" "u"))
+        (ASSERT)
+        (SPREAD (CASE "member(Z, dom(gamma))")
+         ((THEN (EXPAND "avoids_var?") (INST - "Z") (EXPAND "subs" -2) (ASSERT)
+           (EXPAND "subs" 3) (EXPAND "subs" 3) (PROPAX))
+          (THEN (EXPAND "dom" 1) (EXPAND "member" 1) (EXPAND "subs" 1)
+           (EXPAND "member") (ASSERT) (EXPAND "/=" 1) (REPLACE -1 -2)
+           (EXPAND "vars" -2) (EXPAND "singleton" -2) (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|nice_dom_vars| 0
+  (|nice_dom_vars-1| NIL 4007308715
+   (""
+    (THEN (SKEEP)
+     (SPREAD
+      (LEMMA "nice_disjoint_dom_img2"
+       ("sigma" "gamma" "X" "W" "t" "subs(gamma)(Z)"))
+      ((THEN (ASSERT) (EXPAND "img" 1) (EXPAND "member" 1) (INST 1 "Z")
+        (ASSERT) (EXPAND "member" -2) (PROPAX))
+       (PROPAX))))
+    NIL)
+   NIL SHOSTAK))
+ (|labels_in_vars| 0
+  (|labels_in_vars-1| NIL 4007308715
+   (""
+    (THEN (SKEEP)
+     (LEMMA "AUTs_label_AUT_this_label" ("laut" "c`unsolved" "lbl" "Z"))
+     (ASSERT) (SKEEP -1) (LEMMA "AUT_label_in_vars_conf" ("c" "c" "aut" "aut"))
+     (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|labels_car_cdr| 0
+  (|labels_car_cdr-1| NIL 4007308715
+   ("" (THEN (SKEEP) (EXPAND "labels" 1 1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|member_car_cdr| 0
+  (|member_car_cdr-1| NIL 4007308715
+   ("" (THEN (SKEEP) (EXPAND "member" -2) (ASSERT)) NIL) NIL SHOSTAK))
+ (|member_car_AUT| 0
+  (|member_car_AUT-1| NIL 4007308715
+   ("" (THEN (SKEEP) (EXPAND "member") (ASSERT)) NIL) NIL SHOSTAK))
+ (|subs_arg| 0
+  (|subs_arg-1| NIL 4007308715
+   (""
+    (THEN (SKEEP)
+     (SPREAD (LEMMA "subs_app" ("sigma" "sigma" "f" "f_sym(t)" "arg" "arg(t)"))
+      ((THEN (LEMMA "first_order_term_app_eta") (INST - "t") (ASSERT)
+        (REPLACE -1) (REPLACE -2 1) (ASSERT))
+       (PROPAX))))
+    NIL)
+   NIL SHOSTAK))
+ (|ext_nice_AC_pre| 0
+  (|ext_nice_AC_pre-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (LABEL "nice" -1) (LABEL "xd" -2) (LABEL "dd" -3)
+     (LABEL "av" -4) (LABEL "va" -5) (EXPAND "avoids_var?" "av")
+     (EXPAND "subset?" "dd") (EXPAND "subset?" "va")
+     (LEMMA "nice_dom_vars" ("gamma" "gamma" "Z" "X" "W" "W"))
+     (LEMMA "nice_dom_vars" ("gamma" "gamma" "Z" "Z" "W" "W"))
+     (INST-CP "va" "W") (INST "va" "Y") (INST-CP "av" "X") (INST "av" "Z")
+     (INST-CP "dd" "Z") (INST "dd" "W")
+     (SPREAD
+      (CASE "member(Z, dom(gamma)) IMPLIES subs(gamma)(Z) /= variable(Z)")
+      ((SPREAD (CASE "A = variable(Y) IMPLIES member(Y, vars(A))")
+        ((SPREAD (CASE "Z = Y")
+          ((THEN (REPLACE -1 :HIDE? T) (GROUND)) (THEN (LIFT-IF) (GROUND))))
+         (THEN (HIDE-ALL-BUT 1) (FLATTEN) (REPLACE -1) (EXPAND "vars") (ASSERT)
+          (GRIND))))
+       (THEN (HIDE-ALL-BUT 1) (EXPAND "dom") (EXPAND "member") (FLATTEN)))))
+    NIL)
+   NIL SHOSTAK))
+ (|ext_nice_AC| 0
+  (|ext_nice_AC-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (LABEL "xd" -1) (LABEL "dd" -2) (LABEL "av" -3)
+     (LABEL "va" -4) (LABEL "yd" 1)
+     (SPREAD
+      (LEMMA "restrict_nice_AC"
+       ("theta" "cons((Y, A), gamma)" "V" "add(Y, D)"))
+      ((SPREAD (SPLIT -1)
+        ((THEN (SKOLEM -1 "g") (FLATTEN) (LABEL "gv" -2) (INST 2 "g")
+          (SPREAD (SPLIT 2)
+           ((PROPAX)
+            (THEN (INST "gv" "Y")
+             (LEMMA "subs_cons_fresh"
+              ("gamma" "gamma" "Y" "Y" "Z" "Y" "u" "A"))
+             (REWRITE "member_add_reduce") (GROUND))
+            (THEN (SKEEP) (INST "gv" "Z") (EXPAND "subset?" "dd")
+             (INST "dd" "Z")
+             (LEMMA "subs_cons_fresh"
+              ("gamma" "gamma" "Y" "Y" "Z" "Z" "u" "A"))
+             (REWRITE "member_add_reduce") (GROUND)))))
+         (THEN (SKEEP) (REWRITE "member_add_reduce" -1)
+          (REWRITE "member_add_reduce" -2)
+          (LEMMA "subs_cons_fresh" ("gamma" "gamma" "Y" "Y" "Z" "Z" "u" "A"))
+          (SPREAD (SPLIT -1)
+           ((THEN (REPLACE -1)
+             (LEMMA "ext_nice_AC_pre"
+              ("gamma" "gamma" "X" "X" "Y" "Y" "Z" "Z" "W" "W" "A" "A" "D"
+               "D"))
+             (TYPEPRED "gamma") (PROP))
+            (PROPAX) (PROPAX))))))
+       (THEN (TYPEPRED "A") (TYPEPRED "gamma")
+        (LEMMA "AC_sub_cons" ("t" "A" "sigma" "gamma" "X" "Y")) (PROP)))))
+    NIL)
+   NIL SHOSTAK))
+ (|member_cdr_AUT| 0
+  (|member_cdr_AUT-1| NIL 4007308715
+   ("" (THEN (SKEEP) (EXPAND "member" 1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|DecF_head_aut| 0
+  (|DecF_head_aut-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (USE "subs_app_head" ("sigma" "tau" "t" "u")) (ASSERT)
+     (FLATTEN) (USE "eq_AC_app_args" ("s" "subs(tau)(u)" "t" "t")) (ASSERT)
+     (FLATTEN) (USE "eq_AC_app_else" ("s" "subs(tau)(u)" "t" "t")) (ASSERT)
+     (LEMMA "subs_arg" ("sigma" "tau" "t" "u")) (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|subs_rho_extend_var| 0
+  (|subs_rho_extend_var-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (EXPAND "subs" -1) (EXPAND "subs" -2) (EXPAND "subs" 5 2)
+     (EXPAND "dom" 3) (EXPAND "member" 3) (EXPAND "subs" 3)
+     (SPREAD
+      (CASE
+          "subs(cons((U, app(f, variable(W))), null))(variable(Z)) = IF U = Z THEN app(f, variable(W)) ELSE variable(Z) ENDIF")
+      ((THEN (HIDE -1) (REVEAL -1) (REPLACE -1 5) (HIDE -1)
+        (REWRITE "subs_cons_term" 5)
+        (SPREAD (CASE "U = Z")
+         ((THEN (REPLACE -1) (ASSERT) (FLATTEN) (REWRITE "subs_app")
+           (SPREAD
+            (CASE
+                "subs((W, arg(subs(tau)(variable(Z)))), app(f, variable(W))) = app(f, arg(subs(tau)(variable(Z))))")
+            ((THEN (LEMMA "first_order_term_app_eta")
+              (INST -1 "subs(tau)(variable(Z))") (ASSERT))
+             (THEN (HIDE-ALL-BUT 1) (GRIND)))))
+          (THEN (ASSERT) (REWRITE "basic_sub_no_effect") (FLATTEN)
+           (SPREAD (CASE "member(Z, dom(tau))")
+            ((THEN (LEMMA "vars_finset") (INST -1 "W" "img(tau)") (REPLACE -1)
+              (HIDE -1) (INST + "subs(tau)(variable(Z))") (ASSERT)
+              (EXPAND "img") (EXPAND "member") (INST + "Z") (ASSERT)
+              (EXPAND "subs" 4 1) (PROPAX))
+             (THEN (EXPAND "dom" 1) (EXPAND "member" 1) (EXPAND "subs" 1)
+              (FLATTEN) (REPLACE -1) (EXPAND "vars" -2) (EXPAND "member" -2)
+              (EXPAND "singleton" -2) (PROPAX))))))))
+       (THEN (HIDE-ALL-BUT 1) (GRIND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|rho_at_U| 0
+  (|rho_at_U-1| NIL 4007308715
+   ("" (THEN (SKEEP) (EXPAND "subs") (EXPAND "subs") (PROPAX)) NIL) NIL
+   SHOSTAK))
+ (|subs_var_term| 0
+  (|subs_var_term-1| NIL 4007308715
+   ("" (THEN (SKEEP) (EXPAND "subs" 1 1) (PROPAX)) NIL) NIL SHOSTAK))
+ (|fresh_var_6| 0
+  (|fresh_var_6-1| NIL 4007308715
+   (""
+    (THEN (SKEEP)
+     (LEMMA "freshness_membship"
+      ("V"
+       "union(add(Y, add(U, A)), union(B, union(union(AC, D), union(E, G))))"))
+     (EXPAND "union") (EXPAND "add") (EXPAND "member") (GROUND)
+     (INST 9
+      "freshLabel(union(add(Y, add(U, A)), union(B, union(union(AC, D), union(E, G)))))")
+     (EXPAND "union") (EXPAND "add") (EXPAND "member") (PROPAX))
+    NIL)
+   NIL SHOSTAK))
+ (|avoids_var_disjoint| 0
+  (|avoids_var_disjoint-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (EXPAND "avoids_var?") (SKOLEM 1 "Z") (FLATTEN)
+     (LEMMA "vars_term_subset"
+      ("t" "subs(gamma)(Z)" "fin_set_t"
+       "img(gamma)::finite_set[first_order_term]"))
+     (SPREAD (SPLIT -1)
+      ((THEN (EXPAND "subset?" -1) (INST -1 "Y") (EXPAND "disjoint?")
+        (EXPAND "empty?") (EXPAND "intersection") (EXPAND "member")
+        (EXPAND "singleton") (GROUND) (INST -2 "Y"))
+       (THEN (EXPAND "img" 1) (EXPAND "member" 1 1) (INST 1 "Z")))))
+    NIL)
+   NIL SHOSTAK))
+ (|subs_agree_term| 0
+  (|subs_agree_term-1| NIL 4007308715
+   (""
+    (SPREAD (INDUCT "s")
+     ((THEN (SKEEP*) (REWRITE "subs_const") (REWRITE "subs_const"))
+      (THEN (SKOLEM 1 "Z") (SKEEP) (INST -1 "Z") (EXPAND "vars" -1)
+       (EXPAND "member" -1) (EXPAND "singleton" -1)
+       (LEMMA "subs_var_term" ("sigma" "sg" "X" "Z"))
+       (LEMMA "subs_var_term" ("sigma" "tau" "X" "Z")) (GROUND))
+      (THEN (SKEEP*) (REWRITE "subs_unit") (REWRITE "subs_unit"))
+      (THEN (SKOLEM 1 ("t1" "t2")) (FLATTEN) (SKEEP) (INST -1 "sg" "tau")
+       (INST -2 "sg" "tau") (REWRITE "subs_pair") (REWRITE "subs_pair")
+       (SPREAD (SPLIT -1)
+        ((SPREAD (SPLIT -2)
+          ((GROUND)
+           (THEN (SKEEP) (INST -3 "Z") (EXPAND "vars" -3) (EXPAND "union")
+            (EXPAND "member") (GROUND))))
+         (THEN (SKEEP) (INST -3 "Z") (EXPAND "vars" -3) (EXPAND "union")
+          (EXPAND "member") (GROUND)))))
+      (THEN (SKOLEM 1 ("g" "a1")) (FLATTEN) (SKEEP) (INST -1 "sg" "tau")
+       (REWRITE "subs_app") (REWRITE "subs_app")
+       (SPREAD (SPLIT -1)
+        ((GROUND) (THEN (SKEEP) (INST -2 "Z") (EXPAND "vars" -2) (GROUND)))))))
+    NIL)
+   NIL SHOSTAK))
+ (|avoids_value| 0
+  (|avoids_value-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (EXPAND "avoids_var?") (INST -1 "U")
+     (SPREAD (CASE "member(U, dom(tau))")
+      ((GROUND)
+       (THEN (HIDE -1) (EXPAND "dom" 1) (EXPAND "member" 1) (FLATTEN)
+        (REPLACE -1) (EXPAND "vars" -2) (EXPAND "member" -2)
+        (EXPAND "singleton" -2) (PROPAX)))))
+    NIL)
+   NIL SHOSTAK))
+ (|fresh_avoid| 0
+  (|fresh_avoid-1| NIL 4007308715
+   (""
+    (THEN (SKEEP)
+     (LEMMA "fresh_var_6"
+      ("Y" "U" "U" "U" "A" "union(V, dom(g))" "B" "vars(img(g))" "AC" "dom(tl)"
+       "D" "vars(img(tl))" "E" "dom(tr)" "G" "vars(img(tr))"))
+     (SKOLEM -1 "W") (FLATTEN)
+     (LEMMA "avoids_var_disjoint" ("gamma" "g" "Y" "W"))
+     (LEMMA "avoids_var_disjoint" ("gamma" "tl" "Y" "W"))
+     (LEMMA "avoids_var_disjoint" ("gamma" "tr" "Y" "W")) (EXPAND "disjoint?")
+     (EXPAND "empty?") (EXPAND "intersection") (EXPAND "singleton")
+     (EXPAND "union") (EXPAND "member")
+     (SPREAD (GROUND)
+      ((THEN (INST 10 "W") (GROUND)) (THEN (SKEEP*) (GROUND))
+       (THEN (SKEEP*) (GROUND)) (THEN (SKEEP*) (GROUND))
+       (THEN (SKEEP*) (GROUND)) (THEN (SKEEP*) (GROUND))
+       (THEN (SKEEP*) (GROUND)) (THEN (SKEEP*) (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|subs_cons2_fresh| 0
+  (|subs_cons2_fresh-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (LABEL "av1" -1) (LABEL "av2" -2)
+     (SPREAD
+      (CASE
+          "FORALL (T : variable) : subs(cons((W2, a2), tau))(T) = IF T = W2 THEN a2 ELSE subs(tau)(T) ENDIF")
+      ((THEN (LABEL "v2" -1)
+        (LEMMA "subs_cons_fresh"
+         ("gamma" "cons((W2, a2), tau)" "Y" "W1" "Z" "Z" "u" "a1"))
+        (SPREAD (SPLIT -1)
+         ((THEN (REPLACE -1) (INST "v2" "Z") (REPLACE "v2") (PROPAX))
+          (THEN (EXPAND "dom" -1) (EXPAND "member" -1) (INST "v2" "W1")
+           (REPLACE "v2") (EXPAND "dom" 2) (EXPAND "member" 2) (GROUND))
+          (THEN (EXPAND "avoids_var?" 1) (SKOLEM 1 "T") (FLATTEN)
+           (INST "v2" "T") (REPLACE "v2")
+           (LEMMA "avoids_value" ("tau" "tau" "U" "T" "W" "W1"))
+           (SPREAD (CASE "T = W2")
+            ((GROUND)
+             (SPREAD (CASE "W1 = T")
+              ((THEN (REPLACE -1 :DIR RL) (EXPAND "member" -2)
+                (REPLACE "v2" -2) (EXPAND "dom" 3) (EXPAND "member" 3) (GROUND)
+                (EXPAND "dom" -2) (EXPAND "member" -2) (GROUND))
+               (GROUND)))))))))
+       (THEN (SKOLEM 1 "T")
+        (LEMMA "subs_cons_fresh" ("gamma" "tau" "Y" "W2" "Z" "T" "u" "a2"))
+        (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|one_bind_value| 0
+  (|one_bind_value-1| NIL 4007308715
+   ("" (THEN (SKEEP) (EXPAND "one_bind") (GRIND)) NIL) NIL SHOSTAK))
+ (|one_bind_vars| 0
+  (|one_bind_vars-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (EXPAND "one_bind")
+     (LEMMA "subs_cons_term"
+      ("sigma" "null[basic_sub]" "X" "U" "t" "t" "u" "s"))
+     (SPREAD (CASE "subs(null[basic_sub])(s) = s")
+      ((THEN (REPLACE -1 -2) (REPLACE -2 -3) (HIDE -1 -2)
+        (LEMMA "basic_sub_elim_var" ("X" "U" "s" "t" "t" "s"))
+        (LEMMA "basic_sub_not_elim_var" ("X" "U" "Y" "Z" "s" "t" "t" "s"))
+        (SPREAD (CASE "Z = U") ((THEN (REPLACE -1) (GROUND)) (GROUND))))
+       (THEN (HIDE-ALL-BUT 1) (EXPAND "subs" 1) (PROPAX)))))
+    NIL)
+   NIL SHOSTAK))
+ (|one_bind_AC_sub| 0
+  (|one_bind_AC_sub-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (EXPAND "AC_sub?") (SKOLEM 1 "Z") (REWRITE "one_bind_value")
+     (LIFT-IF)
+     (SPREAD (SPLIT 1)
+      ((THEN (FLATTEN) (TYPEPRED "t") (PROPAX))
+       (THEN (FLATTEN) (EXPAND "AC_term?" 2) (PROPAX)))))
+    NIL)
+   NIL SHOSTAK))
+ (|one_bind_extend2| 0
+  (|one_bind_extend2-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (LABEL "tu" -3)
+     (LEMMA "subs_append2"
+      ("sigma" "cons((W1, a1), cons((W2, a2), tau))" "delta" "one_bind(U, t)"
+       "t" "s"))
+     (REPLACE -1 :DIR RL) (HIDE -1) (LEMMA "subs_agree_term" ("s" "s"))
+     (INST -1 "append(cons((W1, a1), cons((W2, a2), tau)), one_bind(U, t))"
+      "tau")
+     (SPREAD (SPLIT -1)
+      ((PROPAX)
+       (THEN (SKOLEM 1 "Z") (FLATTEN)
+        (LEMMA "subs_append2"
+         ("sigma" "cons((W1, a1), cons((W2, a2), tau))" "delta"
+          "one_bind(U, t)" "t" "variable(Z)"))
+        (LEMMA "subs_var_term"
+         ("sigma" "append(cons((W1, a1), cons((W2, a2), tau)), one_bind(U, t))"
+          "X" "Z"))
+        (LEMMA "subs_var_term" ("sigma" "one_bind(U, t)" "X" "Z"))
+        (LEMMA "one_bind_value" ("U" "U" "Z" "Z" "t" "t"))
+        (LEMMA "subs_cons2_fresh"
+         ("tau" "tau" "W1" "W1" "W2" "W2" "Z" "Z" "a1" "a1" "a2" "a2"))
+        (LEMMA "subs_var_term"
+         ("sigma" "cons((W1, a1), cons((W2, a2), tau))" "X" "Z"))
+        (SPREAD (CASE "Z = U")
+         ((THEN (REPLACE -1 :HIDE? T) (GROUND))
+          (SPREAD (CASE "Z /= W1 AND Z /= W2")
+           ((GROUND) (THEN (HIDE 3) (GROUND))))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|one_bind_restrict_pre| 0
+  (|one_bind_restrict_pre-1| NIL 4007308715
+   (""
+    (THEN (SKEEP)
+     (LEMMA "one_bind_vars" ("U" "U" "Z" "Z2" "t" "t" "s" "subs(gamma)(Z)"))
+     (LEMMA "one_bind_vars" ("U" "U" "Z" "Z" "t" "t" "s" "subs(gamma)(Z)"))
+     (LEMMA "nice_dom_vars" ("gamma" "gamma" "Z" "Z" "W" "Z2"))
+     (LEMMA "nice_dom_vars" ("gamma" "gamma" "Z" "Z" "W" "Z")) (INST-CP -6 "Z")
+     (INST -6 "Z2")
+     (SPREAD (CASE "member(Z, vars(variable(Z)))")
+      ((GROUND)
+       (THEN (HIDE-ALL-BUT 1) (EXPAND "vars") (EXPAND "member")
+        (EXPAND "singleton") (PROPAX)))))
+    NIL)
+   NIL SHOSTAK))
+ (|inst_gen| 0
+  (|inst_gen-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (LABEL "fr" -1) (LABEL "lat" -2) (LABEL "goal" 1)
+     (LEMMA "one_bind_AC_sub" ("U" "U" "t" "t")) (LABEL "oc" -1)
+     (LEMMA "gen_AC_elim" ("c" "c" "gamma" "gamma")) (FLATTEN) (LABEL "ld" -1)
+     (HIDE -2)
+     (SPREAD
+      (LEMMA "restrict_nice_AC"
+       ("theta" "append(one_bind(U, t), gamma)" "V" "labels(c`unsolved)"))
+      ((SPREAD (SPLIT -1)
+        ((THEN (SKOLEM -1 "g1") (FLATTEN) (LABEL "gd" -1) (LABEL "gv" -2)
+          (SPREAD
+           (CASE
+               "FORALL (Z : variable) : member(Z, labels(c`unsolved)) IMPLIES subs(g1)(Z) = subs(one_bind(U, t))(subs(gamma)(Z))")
+           ((THEN (LABEL "g1v" -1)
+             (SPREAD (CASE "generalizer_AC_conf?(c)(g1)")
+              ((THEN (INST "goal" "g1")
+                (SPREAD (SPLIT "goal")
+                 ((PROPAX)
+                  (THEN (EXPAND "more_general_AC?" 1) (INST 1 "one_bind(U, t)")
+                   (EXPAND "eq_AC_sub?" 1) (SKOLEM 1 "Z") (FLATTEN)
+                   (INST "gv" "Z")
+                   (SPREAD (SPLIT "gv")
+                    ((THEN (REPLACE -1 1) (REWRITE "eq_AC_reflexive"))
+                     (PROPAX)))))))
+               (THEN
+                (LEMMA "gen_AC_intro"
+                 ("c" "c" "g" "g1" "tau_l" "tl2" "tau_r" "tr2"))
+                (SPREAD (SPLIT -1)
+                 ((PROPAX) (THEN (REPLACE "gd") (PROPAX))
+                  (THEN (SKOLEM 1 "e") (FLATTEN)
+                   (LEMMA "AUT_member_AUT_label_in_labels"
+                    ("laut" "c`unsolved" "aut" "e"))
+                   (INST "g1v" "e`label") (INST "lat" "e")
+                   (SPREAD (SPLIT "g1v")
+                    ((THEN (REPLACE -1) (GROUND)) (GROUND))))))))))
+            (THEN (SKOLEM 1 "Z") (FLATTEN) (INST "gv" "Z")
+             (SPREAD
+              (LEMMA "subs_append_var"
+               ("sigma" "one_bind(U, t)" "delta" "gamma" "X" "Z"))
+              ((GROUND) (PROPAX)))))))
+         (THEN (SKOLEM 1 ("Z1" "Z2")) (FLATTEN)
+          (SPREAD
+           (LEMMA "subs_append_var"
+            ("sigma" "one_bind(U, t)" "delta" "gamma" "X" "Z1"))
+           ((THEN
+             (LEMMA "one_bind_restrict_pre"
+              ("gamma" "gamma" "U" "U" "Z" "Z1" "Z2" "Z2" "t" "t"))
+             (TYPEPRED "gamma") (REPLACE "ld") (GROUND))
+            (PROPAX))))))
+       (THEN (LEMMA "append_AC_sub" ("sigma" "one_bind(U, t)" "delta" "gamma"))
+        (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|unsolved_not_dom| 0
+  (|unsolved_not_dom-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (LEMMA "invariance_labels_in_validConf" ("c" "c")) (BETA)
+     (LEMMA "labels_allAUTs_as_union" ("c" "c"))
+     (LEMMA "subs_var_term" ("sigma" "c`substitution" "X" "Z"))
+     (SPREAD (INST -3 "Z")
+      ((GROUND)
+       (THEN (REPLACE -2) (HIDE-ALL-BUT (-3 1)) (EXPAND "union")
+        (EXPAND "member") (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|DecP_facts| 0
+  (|DecP_facts-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (EXPAND "match_DecP_conf?") (EXPAND "match_DecP?")
+     (EXPAND "match_DecP?") (PROPAX))
+    NIL)
+   NIL SHOSTAK))
+ (|DecP_head_aut| 0
+  (|DecP_head_aut-1| NIL 4007308715
+   (""
+    (THEN (SKEEP)
+     (SPREAD (LEMMA "first_order_term_pair_eta" ("pair?_var" "u"))
+      ((THEN (LEMMA "eq_AC_pair_cases" ("s" "subs(tau)(u)" "t" "t"))
+        (LEMMA "subs_pair" ("sigma" "tau" "s" "term1(u)" "t" "term2(u)"))
+        (HIDE -1)
+        (LEMMA "subs_pair" ("sigma" "tau" "t" "term1(u)" "s" "term2(u)"))
+        (REPLACE -3 -1) (REPLACE -1) (ASSERT))
+       (PROPAX))))
+    NIL)
+   NIL SHOSTAK))
+ (|lat_witness?_TCC1| 0
+  (|lat_witness?_TCC1-1| NIL 4007308709
+   (""
+    (THEN (SKEEP*) (TYPEPRED "nc") (LEMMA "validity_append_valid_AUTs")
+     (INST - "nc`unsolved" "nc`solved") (EXPAND "validConfiguration?" -2)
+     (FLATTEN) (ASSERT))
+    NIL)
+   NIL NIL
+   (|lat_witness?| SUBTYPE "nc`solved"
+    "(antiunif_AC[antiunif_AC_completeness.A_symbol, antiunif_AC_completeness.C_symbol].valid_AUTs?)"
+    (845 34 845 43))))
+ (|complete_AC_lat_for| 0
+  (|complete_AC_lat_for-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (EXPAND "complete_AC_for?") (SKOLEM 1 "gamma")
+     (LEMMA "generalizer_AC_lateral_subs") (INST -1 "c" "gamma")
+     (SKOLEM -1 ("tl" "tr")) (EXPAND "complete_AC_lat?")
+     (INST -2 "gamma" "tl" "tr") (ASSERT) (SKOLEM -2 ("nc" "delta")) (FLATTEN)
+     (INST 1 "nc") (ASSERT) (EXPAND "more_general_AC?") (INST 1 "delta")
+     (EXPAND "eq_AC_sub?") (SKOLEM 1 "X") (FLATTEN) (EXPAND "lat_witness?")
+     (INST - "X") (ASSERT) (FLATTEN) (REWRITE "subs_append_var"))
+    NIL)
+   NIL SHOSTAK))
+ (|lateral_AC_values| 0
+  (|lateral_AC_values-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (EXPAND "lateral_subs_AC?")
+     (SPREAD (PROP)
+      ((THEN (SKEEP) (INST - "aut") (ASSERT)
+        (LEMMA "subs_append_var"
+         ("sigma" "tl" "delta" "gamma" "X" "aut`label"))
+        (LEMMA "subs_append_var"
+         ("sigma" "tr" "delta" "gamma" "X" "aut`label"))
+        (REPLACE -1) (REPLACE -2) (PROPAX))
+       (THEN (SKEEP) (INST - "aut") (ASSERT)
+        (LEMMA "subs_append_var"
+         ("sigma" "tl" "delta" "gamma" "X" "aut`label"))
+        (LEMMA "subs_append_var"
+         ("sigma" "tr" "delta" "gamma" "X" "aut`label"))
+        (REPLACE -1) (REPLACE -2) (PROPAX)))))
+    NIL)
+   NIL SHOSTAK))
+ (|nonrepeated_unique_AC| 0
+  (|nonrepeated_unique_AC-1| NIL 4007308715
+   (""
+    (SPREAD
+     (CASE
+         "FORALL (s : list[AUT]) : FORALL (a, e : AUT) : member(e, s) AND repeated_AUT?(a, e) IMPLIES AUT_repeated_in?(a, s)")
+     ((THEN (LABEL "R" -1)
+       (SPREAD (INDUCT "S")
+        ((THEN (SKEEP) (EXPAND "member" -2) (PROPAX))
+         (THEN (SKOLEM 1 ("a0" "s0")) (FLATTEN) (SKEEP) (EXPAND "member" -3)
+          (EXPAND "member" -4)
+          (SPREAD (CASE "s0 = null")
+           ((THEN (REPLACE -1) (EXPAND "member") (GROUND))
+            (THEN (EXPAND "nonrepeated?" -2) (EXPAND "length" -2)
+             (EXPAND "length" -2) (INST-CP "R" "s0" "a0" "aut1")
+             (INST "R" "s0" "a0" "aut2") (INST - "aut1" "aut2")
+             (EXPAND "first_AUT_repeated?") (EXPAND "repeated_AUT?")
+             (LEMMA "eq_AC_symmetric") (INST-CP - "aut1`lhs" "aut2`lhs")
+             (INST - "aut1`rhs" "aut2`rhs") (LIFT-IF) (GROUND))))))))
+      (THEN (HIDE 2)
+       (SPREAD (INDUCT "s")
+        ((THEN (SKEEP) (EXPAND "member" -1) (PROPAX))
+         (THEN (SKOLEM 1 ("a0" "s0")) (FLATTEN) (SKEEP) (EXPAND "member" -2)
+          (EXPAND "AUT_repeated_in?" 1) (INST - "a" "e") (GROUND)))))))
+    NIL)
+   NIL SHOSTAK))
+ (|build_subs_label_AC| 0
+  (|build_subs_label_AC-1| NIL 4007308715
+   (""
+    (THEN (SKEEP) (LEMMA "AUTs_label_AUT_this_label" ("laut" "S" "lbl" "v"))
+     (ASSERT) (SKOLEM -1 "e") (FLATTEN)
+     (LEMMA "images_of_build_subs_left_right" ("laut" "S" "aut" "e")) (BETA -1)
+     (ASSERT) (FLATTEN) (INST 1 "e") (REPLACE -4 :DIR RL) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|build_subs_non_label_AC| 0
+  (|build_subs_non_label_AC-1| NIL 4007308715
+   (""
+    (THEN (SKEEP)
+     (LEMMA "supset_dom_correct" ("sigma" "build_subs_left(S)" "X" "v"))
+     (LEMMA "super_domain_subs_left" ("laut" "S")) (REPLACE -1 -2) (ASSERT)
+     (LEMMA "supset_dom_correct" ("sigma" "build_subs_right(S)" "X" "v"))
+     (LEMMA "super_domain_subs_right" ("laut" "S")) (REPLACE -1 -2) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|solved_value_AC| 0
+  (|solved_value_AC-1| NIL 4007308716
+   (""
+    (THEN (SKEEP)
+     (LEMMA "shape_of_AC_instances"
+      ("u" "w" "l" "aut`lhs" "r" "aut`rhs" "tau_l" "build_subs_left(S)" "tau_r"
+       "build_subs_right(S)"))
+     (ASSERT)
+     (SPREAD (SPLIT -1)
+      ((SPREAD (CASE "EXISTS (v : variable) : w = variable(v)")
+        ((THEN (SKOLEM -1 "v") (REPLACE -1) (HIDE -2)
+          (LEMMA "subs_var_term" ("sigma" "build_subs_left(S)" "X" "v"))
+          (LEMMA "subs_var_term" ("sigma" "build_subs_right(S)" "X" "v"))
+          (SPREAD (CASE "member(v, labels(S))")
+           ((THEN (LEMMA "build_subs_label_AC" ("S" "S" "v" "v")) (ASSERT)
+             (SKOLEM -1 "e") (FLATTEN) (INST 4 "e") (GROUND))
+            (THEN (LEMMA "build_subs_non_label_AC" ("S" "S" "v" "v")) (ASSERT)
+             (FLATTEN) (LEMMA "eq_AC_atomic" ("s" "variable(v)" "t" "aut`lhs"))
+             (LEMMA "eq_AC_atomic" ("s" "variable(v)" "t" "aut`rhs"))
+             (EXPAND "match_Synt?") (GROUND)))))
+         (THEN (HIDE-ALL-BUT (-1 1)) (INST 1 "V(w)")
+          (APPLY-EXTENSIONALITY 1 :HIDE? T))))
+       (THEN (EXPAND "match_DecF?") (EXPAND "sym") (GROUND))
+       (THEN (EXPAND "match_DecP?") (GROUND))
+       (THEN (EXPAND "match_Synt?")
+        (SPREAD (GROUND)
+         ((THEN (REPLACE -3 -1) (ASSERT)) (THEN (REPLACE -3 -1) (ASSERT))
+          (THEN (REPLACE -3 -1) (ASSERT)) (THEN (REPLACE -3 -1) (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|solved_inj_AC| 0
+  (|solved_inj_AC-1| NIL 4007308716
+   (""
+    (SPREAD
+     (APPLY
+      (THEN (SKEEP) (EXPAND "validSolvedAUTs?") (FLATTEN)
+       (BRANCH
+        (CASE
+            "match_Synt?(aut) IMPLIES (FORALL (e : AUT) : member(e, S) IMPLIES NOT (eq_AC(e`lhs, aut`lhs) AND eq_AC(e`rhs, aut`rhs)))")
+        ((THEN (LABEL "CL" -1)
+          (LEMMA "solved_value_AC" ("S" "S" "aut" "aut" "w" "w1"))
+          (LABEL "V1" -1)
+          (LEMMA "solved_value_AC" ("S" "S" "aut" "aut" "w" "w2"))
+          (LABEL "V2" -1) (ASSERT)
+          (BRANCH (SPLIT "V2")
+           ((BRANCH (SPLIT "V1")
+             ((THEN (FLATTEN) (ASSERT))
+              (THEN (SKOLEM "V1" "e1") (FLATTEN) (INST "CL" "e1") (ASSERT))))
+            (THEN (SKOLEM "V2" "e2")
+             (BRANCH (SPLIT "V1")
+              ((THEN (FLATTEN) (INST "CL" "e2") (ASSERT))
+               (THEN (SKOLEM "V1" "e1") (FLATTEN)
+                (LEMMA "nonrepeated_unique_AC" ("S" "S")) (INST - "e1" "e2")
+                (EXPAND "repeated_AUT?")
+                (LEMMA "eq_AC_symmetric" ("s" "e2`lhs" "t" "aut`lhs"))
+                (LEMMA "eq_AC_symmetric" ("s" "e2`rhs" "t" "aut`rhs"))
+                (LEMMA "eq_AC_transitive"
+                 ("s" "e1`lhs" "t" "aut`lhs" "r" "e2`lhs"))
+                (LEMMA "eq_AC_transitive"
+                 ("s" "e1`rhs" "t" "aut`rhs" "r" "e2`rhs"))
+                (GROUND))))))))
+         (THEN (FLATTEN) (SKEEP) (FLATTEN)
+          (LEMMA "allSolvedAUTs_member" ("laut" "S" "aut" "e"))
+          (LEMMA "eq_AC_symmetric" ("s" "e`lhs" "t" "aut`lhs"))
+          (LEMMA "eq_AC_symmetric" ("s" "e`rhs" "t" "aut`rhs"))
+          (LEMMA "eq_AC_atomic" ("s" "aut`lhs" "t" "e`lhs"))
+          (LEMMA "eq_AC_atomic" ("s" "aut`rhs" "t" "e`rhs"))
+          (EXPAND "match_Sol?") (EXPAND "match_Synt?")
+          (LEMMA "first_order_term_inclusive") (INST - "aut`lhs") (GROUND))))))
+     ((APPLY (THEN (INST "CL" "e1") (ASSERT)))
+      (APPLY (THEN (ASSERT) (INST "CL" "e2") (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|override_AC| 0
+  (|override_AC-1| NIL 4007308716
+   (""
+    (THEN (SKEEP)
+     (LEMMA "fresh_avoid" ("g" "d" "tl" "d" "tr" "d" "V" "V" "U" "U"))
+     (SKOLEM -1 "K") (FLATTEN)
+     (LEMMA "one_bind_AC_sub" ("U" "U" "t" "variable(K)"))
+     (SPREAD
+      (CASE "AC_sub?(cons((K, r), append(d, one_bind(U, variable(K)))))")
+      ((SPREAD
+        (CASE
+            "FORALL (Z : variable) : subs(cons((K, r), append(d, one_bind(U, variable(K)))))(Z) = subs((K, r), subs(d)(subs(one_bind(U, variable(K)))(Z)))")
+        ((THEN (INST 6 "cons((K, r), append(d, one_bind(U, variable(K))))")
+          (SPREAD (SPLIT 6)
+           ((THEN (INST - "U") (REPLACE -1) (REWRITE "one_bind_value")
+             (SPREAD (CASE "subs(d)(variable(K)) = variable(K)")
+              ((THEN (REPLACE -1) (EXPAND "subs" 1) (PROPAX))
+               (THEN (HIDE -) (EXPAND "dom") (EXPAND "member")
+                (EXPAND "subs" 5) (GROUND)))))
+            (THEN (SKEEP) (INST - "v") (REWRITE "one_bind_value") (ASSERT)
+             (LEMMA "avoids_value" ("tau" "d" "U" "v" "W" "K"))
+             (LEMMA "subs_var_term" ("sigma" "d" "X" "v"))
+             (LEMMA "basic_sub_no_effect" ("X" "K" "s" "r" "t" "subs(d)(v)"))
+             (REPLACE -2 :DIR RL)
+             (SPREAD (CASE "v = K")
+              ((THEN (REPLACE -1) (PROPAX)) (ASSERT)))))))
+         (THEN (HIDE-ALL-BUT (-2 1)) (SKOLEM 1 "Z")
+          (REWRITE "subs_cons_variable")
+          (SPREAD
+           (LEMMA "subs_append_var"
+            ("sigma" "d" "delta" "one_bind(U, variable(K))" "X" "Z"))
+           ((ASSERT) (PROPAX))))))
+       (THEN (HIDE-ALL-BUT (-1 1))
+        (LEMMA "append_AC_sub"
+         ("sigma" "d" "delta" "one_bind(U, variable(K))"))
+        (LEMMA "AC_sub_cons"
+         ("X" "K" "t" "r" "sigma" "append(d, one_bind(U, variable(K)))"))
+        (TYPEPRED "r") (TYPEPRED "d") (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|range_vars_AC| 0
+  (|range_vars_AC-1| NIL 4007308716
+   (""
+    (THEN (SKEEP) (INST 1 "union(V, vars(img(gamma)))") (SKEEP)
+     (LEMMA "fresh_variable_not_in_terms_range"
+      ("X" "W" "sigma" "gamma" "t" "variable(Z)"))
+     (LEMMA "subs_var_term" ("sigma" "gamma" "X" "Z")) (REPLACE -1 :DIR RL)
+     (HIDE -1) (EXPAND "vars" -1 1) (EXPAND "singleton") (EXPAND "union")
+     (EXPAND "member") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|lat_head_TCC1| 0
+  (|lat_head_TCC1-1| NIL 4007308709
+   (""
+    (THEN (SKEEP*) (HIDE 1 2) (HIDE-ALL-BUT 1)
+     (LEMMA "validity_append_valid_AUTs"
+      ("laut1" "nc`unsolved" "laut2" "nc`solved"))
+     (TYPEPRED "nc") (EXPAND "validConfiguration?" -1) (GROUND))
+    NIL)
+   NIL NIL
+   (|lat_head| SUBTYPE "nc`solved"
+    "(antiunif_AC[antiunif_AC_completeness.A_symbol, antiunif_AC_completeness.C_symbol].valid_AUTs?)"
+    (989 36 989 45))))
+ (|lat_head| 0
+  (|lat_head-1| NIL 4007308716
+   (""
+    (SPREAD
+     (APPLY
+      (THEN (SKEEP) (LABEL "LT" -2) (LABEL "GC" -3) (LABEL "PW" -4)
+       (LEMMA "subs_AC_var" ("sigma" "gamma" "X" "car(c`unsolved)`label"))
+       (LABEL "CT" -1)
+       (LEMMA "subs_AC_var"
+        ("sigma" "nc`substitution" "X" "car(c`unsolved)`label"))
+       (LABEL "CT" -1)
+       (LEMMA "subs_AC_closed"
+        ("sigma" "delta" "t" "subs(gamma)(car(c`unsolved)`label)"))
+       (LABEL "CT" -1)
+       (LEMMA "validity_append_valid_AUTs"
+        ("laut1" "nc`unsolved" "laut2" "nc`solved"))
+       (LABEL "CT" -1) (TYPEPRED "nc") (EXPAND "validConfiguration?" -1)
+       (FLATTEN) (ASSERT) (FLATTEN) (LABEL "CT" -1) (LABEL "CT" -2)
+       (LABEL "CT" -3) (LABEL "CT" -4) (LABEL "CT" -5) (LABEL "CT" -6)
+       (LABEL "CT" -7) (LEMMA "member_car_AUT" ("laut" "c`unsolved")) (ASSERT)
+       (LABEL "M" -1)
+       (LEMMA "lateral_AC_values"
+        ("c" "c" "gamma" "gamma" "tl" "tl" "tr" "tr"))
+       (LABEL "LV" -1) (ASSERT) (INST "LV" "car(c`unsolved)") (ASSERT)
+       (EXPAND "gen_conf?") (INST "GC" "car(c`unsolved)") (ASSERT)
+       (LEMMA "subs_append_var"
+        ("sigma" "build_subs_left(nc`solved)" "delta" "nc`substitution" "X"
+         "car(c`unsolved)`label"))
+       (REPLACE -1 "GC") (HIDE -1)
+       (LEMMA "subs_append_var"
+        ("sigma" "build_subs_right(nc`solved)" "delta" "nc`substitution" "X"
+         "car(c`unsolved)`label"))
+       (REPLACE -1 "GC") (HIDE -1)
+       (BRANCH
+        (CASE
+            "eq_AC(subs(build_subs_left(nc`solved))(subs(delta)(subs(gamma)(car(c`unsolved)`label))), car(c`unsolved)`lhs)")
+        ((BRANCH
+          (CASE
+              "eq_AC(subs(build_subs_right(nc`solved))(subs(delta)(subs(gamma)(car(c`unsolved)`label))), car(c`unsolved)`rhs)")
+          ((THEN
+            (LEMMA "solved_inj_AC"
+             ("S" "nc`solved" "aut" "car(c`unsolved)" "w1"
+              "subs(nc`substitution)(car(c`unsolved)`label)" "w2"
+              "subs(delta)(subs(gamma)(car(c`unsolved)`label))"))
+            (GROUND))
+           (THEN (HIDE-ALL-BUT ("CT" "PW" "LV" 1))
+            (BRANCH
+             (CASE
+                 "eq_AC_sub?(append(build_subs_right(nc`solved), delta), tr, vars(subs(gamma)(car(c`unsolved)`label)))")
+             ((THEN
+               (LEMMA "eq_AC_sub_subs_restricted"
+                ("sigma" "append(build_subs_right(nc`solved), delta)" "delta"
+                 "tr" "set_vars" "vars(subs(gamma)(car(c`unsolved)`label))" "t"
+                 "subs(gamma)(car(c`unsolved)`label)"))
+               (LEMMA "subs_append2"
+                ("sigma" "build_subs_right(nc`solved)" "delta" "delta" "t"
+                 "subs(gamma)(car(c`unsolved)`label)"))
+               (REPLACE -1) (HIDE -1) (ASSERT)
+               (LEMMA "eq_AC_transitive"
+                ("s"
+                 "subs(build_subs_right(nc`solved))(subs(delta)(subs(gamma)(car(c`unsolved)`label)))"
+                 "t" "subs(tr)(subs(gamma)(car(c`unsolved)`label))" "r"
+                 "car(c`unsolved)`rhs"))
+               (EXPAND "subset?") (GROUND) (SKEEP) (GROUND))
+              (THEN (HIDE-ALL-BUT ("CT" "PW" 1)) (EXPAND "eq_AC_sub?")
+               (SKOLEM 1 "W") (FLATTEN) (INST "PW" "W")
+               (LEMMA "subs_append_var"
+                ("sigma" "build_subs_right(nc`solved)" "delta" "delta" "X"
+                 "W"))
+               (REPLACE -1) (GROUND)))))))
+         (THEN (HIDE-ALL-BUT ("CT" "PW" "LV" 1))
+          (BRANCH
+           (CASE
+               "eq_AC_sub?(append(build_subs_left(nc`solved), delta), tl, vars(subs(gamma)(car(c`unsolved)`label)))")
+           ((THEN
+             (LEMMA "eq_AC_sub_subs_restricted"
+              ("sigma" "append(build_subs_left(nc`solved), delta)" "delta" "tl"
+               "set_vars" "vars(subs(gamma)(car(c`unsolved)`label))" "t"
+               "subs(gamma)(car(c`unsolved)`label)"))
+             (LEMMA "subs_append2"
+              ("sigma" "build_subs_left(nc`solved)" "delta" "delta" "t"
+               "subs(gamma)(car(c`unsolved)`label)"))
+             (REPLACE -1) (HIDE -1) (ASSERT)
+             (LEMMA "eq_AC_transitive"
+              ("s"
+               "subs(build_subs_left(nc`solved))(subs(delta)(subs(gamma)(car(c`unsolved)`label)))"
+               "t" "subs(tl)(subs(gamma)(car(c`unsolved)`label))" "r"
+               "car(c`unsolved)`lhs"))
+             (EXPAND "subset?") (GROUND) (SKEEP) (GROUND))
+            (THEN (HIDE-ALL-BUT ("CT" "PW" 1)) (EXPAND "eq_AC_sub?")
+             (SKOLEM 1 "W") (FLATTEN) (INST "PW" "W")
+             (LEMMA "subs_append_var"
+              ("sigma" "build_subs_left(nc`solved)" "delta" "delta" "X" "W"))
+             (REPLACE -1) (GROUND)))))))))
+     ((THEN (HIDE-ALL-BUT 1) (SKOSIMP*))
+      (THEN
+       (LEMMA "subs_AC_closed"
+        ("sigma" "build_subs_right(nc`solved)" "t"
+         "subs(delta)(subs(gamma)(car(c`unsolved)`label))"))
+       (PROPAX))
+      (THEN
+       (LEMMA "subs_AC_closed"
+        ("sigma" "tr" "t" "subs(gamma)(car(c`unsolved)`label)"))
+       (ASSERT) (HIDE-ALL-BUT 1) (SKOSIMP*))
+      (THEN
+       (LEMMA "subs_AC_closed"
+        ("sigma" "build_subs_left(nc`solved)" "t"
+         "subs(delta)(subs(gamma)(car(c`unsolved)`label))"))
+       (ASSERT)
+       (LEMMA "subs_AC_closed"
+        ("sigma" "tl" "t" "subs(gamma)(car(c`unsolved)`label)"))
+       (ASSERT) (HIDE-ALL-BUT 1) (SKOSIMP*))
+      (THEN
+       (LEMMA "subs_AC_closed"
+        ("sigma" "build_subs_left(nc`solved)" "t"
+         "subs(delta)(subs(gamma)(car(c`unsolved)`label))"))
+       (PROPAX))
+      (THEN
+       (LEMMA "subs_AC_closed"
+        ("sigma" "build_subs_left(nc`solved)" "t"
+         "subs(delta)(subs(gamma)(car(c`unsolved)`label))"))
+       (PROPAX))))
+    NIL)
+   NIL SHOSTAK))
+ (|lat_cons| 0
+  (|lat_cons-1| NIL 4007308716
+   (""
+    (SPREAD
+     (APPLY
+      (THEN (SKEEP) (LABEL "LT" -2) (LABEL "GC" -3) (LABEL "LW" -4)
+       (LABEL "PW" -5)
+       (LEMMA "lat_head"
+        ("c" "c" "nc" "nc" "gamma" "gamma" "tl" "tl" "tr" "tr" "delta"
+         "delta"))
+       (LABEL "HD" -1) (ASSERT) (SPLIT "HD") (LABEL "HD" -1)
+       (LEMMA "subs_AC_var"
+        ("sigma" "nc`substitution" "X" "car(c`unsolved)`label"))
+       (LABEL "CT" -1) (LEMMA "labels_car_cdr" ("laut" "c`unsolved"))
+       (LABEL "LB" -1) (ASSERT) (EXPAND "lat_witness?") (SKOLEM 3 "Z")
+       (FLATTEN) (LABEL "MZ" -1) (INST "LW" "Z") (REPLACE "LB" "MZ")
+       (HIDE "LB") (HIDE "LT" "GC") (CASE "car(c`unsolved)`label = Z")))
+     ((THEN (REPLACE -1 3 RL) (HIDE -1 "LW" "MZ") (REPLACE "HD" 3 RL) (GROUND)
+       (LEMMA "eq_AC_reflexive"
+        ("t" "subs(nc`substitution)(car(c`unsolved)`label)"))
+       (PROPAX))
+      (APPLY
+       (THEN (CASE "member(Z, labels(cdr(c`unsolved)))") (ASSERT)
+        (HIDE "LW" "PW" 4) (REPLACE "MZ") (HIDE "MZ") (EXPAND "add")
+        (EXPAND "member") (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|lat_override| 0
+  (|lat_override-1| NIL 4007308716
+   (""
+    (THEN
+     (APPLY
+      (THEN (SKEEP) (LABEL "LW" -1) (LABEL "NO" -2)
+       (LEMMA "range_vars_AC" ("gamma" "gamma" "V" "V")) (SKOLEM -1 "R")
+       (LABEL "RR" -1)
+       (LEMMA "override_AC" ("d" "delta" "U" "U" "r" "r" "V" "R"))
+       (SKOLEM -1 "d2") (FLATTEN) (LABEL "EQ" -1) (LABEL "AG" -2) (INST 1 "d2")
+       (ASSERT) (EXPAND "lat_witness?") (SKOLEM 1 "Z") (FLATTEN)
+       (LABEL "MZ" -1) (INST "LW" "Z") (INST "NO" "Z") (ASSERT)
+       (FLATTEN "LW")))
+     (SPREAD
+      (CASE
+          "FORALL (W: variable): member(W, vars(subs(gamma)(Z))) IMPLIES subs(d2)(W) = subs(delta)(W)")
+      ((THEN (LABEL "SA" -1) (LEMMA "subs_agree_term" ("s" "subs(gamma)(Z)"))
+        (INST -1 "d2" "delta") (ASSERT) (REPLACE "SA") (ASSERT) (SKOLEM 2 "W")
+        (FLATTEN) (INST "SA" "W") (ASSERT) (REPLACE "SA") (INST "LW" "W")
+        (ASSERT))
+       (THEN (SKOLEM 1 "W") (FLATTEN) (INST "AG" "W") (INST "RR" "Z" "W")
+        (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|lat_step_core| 0
+  (|lat_step_core-1| NIL 4007308716
+   (""
+    (THEN (SKEEP) (LABEL "GO" 3) (LABEL "LT" -2) (LABEL "GC" -3)
+     (LABEL "LW" -4) (LEMMA "member_car_AUT" ("laut" "c`unsolved")) (ASSERT)
+     (LABEL "M" -1)
+     (LEMMA "subs_AC_var" ("sigma" "gamma" "X" "car(c`unsolved)`label"))
+     (LABEL "CT" -1)
+     (LEMMA "subs_AC_var"
+      ("sigma" "nc`substitution" "X" "car(c`unsolved)`label"))
+     (LABEL "CT" -1)
+     (LEMMA "lateral_AC_values" ("c" "c" "gamma" "gamma" "tl" "tl" "tr" "tr"))
+     (LABEL "LV" -1) (ASSERT) (INST "LV" "car(c`unsolved)") (ASSERT)
+     (FLATTEN "LV")
+     (SPREAD
+      (CASE
+          "EXISTS (W: variable): member(W, vars(subs(gamma)(car(c`unsolved)`label))) AND (FORALL (Z: variable): member(Z, labels(cdr(c`unsolved))) IMPLIES NOT member(W, vars(subs(gamma)(Z))))")
+      ((THEN (SKOLEM -1 "W") (FLATTEN) (LABEL "MW" -1) (LABEL "NO" -2)
+        (SPREAD (CASE "var?(subs(gamma)(car(c`unsolved)`label))")
+         ((THEN (LABEL "VG" -1)
+           (SPREAD (CASE "subs(gamma)(car(c`unsolved)`label) = variable(W)")
+            ((THEN (LABEL "GW" -1)
+              (LEMMA "lat_override"
+               ("V" "labels(cdr(c`unsolved))" "nc" "nc" "gamma" "gamma" "tl"
+                "tl" "tr" "tr" "delta" "delta" "U" "W" "r"
+                "subs(nc`substitution)(car(c`unsolved)`label)"))
+              (LABEL "OV" -1) (ASSERT)
+              (SPREAD (SPLIT "OV")
+               ((THEN (SKOLEM "OV" "d2") (FLATTEN "OV") (LABEL "EQ" -1)
+                 (INST "GO" "d2")
+                 (LEMMA "lat_cons"
+                  ("c" "c" "nc" "nc" "gamma" "gamma" "tl" "tl" "tr" "tr"
+                   "delta" "d2"))
+                 (LABEL "LC" -1) (ASSERT) (HIDE "LT" "LW" "NO" "GO")
+                 (SKOLEM "LC" "W0") (FLATTEN "LC")
+                 (SPREAD (CASE "W0 = W")
+                  ((THEN (REPLACE -1) (HIDE -1) (REPLACE "EQ")
+                    (LEMMA "validity_append_valid_AUTs"
+                     ("laut1" "nc`unsolved" "laut2" "nc`solved"))
+                    (TYPEPRED "nc") (EXPAND "validConfiguration?" -1) (FLATTEN)
+                    (ASSERT) (FLATTEN) (EXPAND "gen_conf?")
+                    (INST "GC" "car(c`unsolved)") (ASSERT)
+                    (LEMMA "subs_append_var"
+                     ("sigma" "build_subs_left(nc`solved)" "delta"
+                      "nc`substitution" "X" "car(c`unsolved)`label"))
+                    (REPLACE -1 "GC") (HIDE -1)
+                    (LEMMA "subs_append_var"
+                     ("sigma" "build_subs_right(nc`solved)" "delta"
+                      "nc`substitution" "X" "car(c`unsolved)`label"))
+                    (REPLACE -1 "GC") (HIDE -1) (FLATTEN "GC")
+                    (REPLACE "GW" "LV")
+                    (SPREAD
+                     (CASE
+                         "subs(tl)(variable(W)) = subs(tl)(W) AND subs(tr)(variable(W)) = subs(tr)(W)")
+                     ((THEN (FLATTEN) (REPLACE -1 "LV") (REPLACE -2 "LV")
+                       (HIDE -1 -2)
+                       (SPREAD (SPLIT "LC")
+                        ((THEN
+                          (LEMMA "subs_AC_closed"
+                           ("sigma" "build_subs_left(nc`solved)" "t"
+                            "subs(nc`substitution)(car(c`unsolved)`label)"))
+                          (LEMMA "subs_AC_var" ("sigma" "tl" "X" "W"))
+                          (LEMMA "eq_AC_symmetric"
+                           ("s" "subs(tl)(W)" "t" "car(c`unsolved)`lhs"))
+                          (LEMMA "eq_AC_transitive"
+                           ("s"
+                            "subs(build_subs_left(nc`solved))(subs(nc`substitution)(car(c`unsolved)`label))"
+                            "t" "car(c`unsolved)`lhs" "r" "subs(tl)(W)"))
+                          (GROUND))
+                         (THEN
+                          (LEMMA "subs_AC_closed"
+                           ("sigma" "build_subs_right(nc`solved)" "t"
+                            "subs(nc`substitution)(car(c`unsolved)`label)"))
+                          (LEMMA "subs_AC_var" ("sigma" "tr" "X" "W"))
+                          (LEMMA "eq_AC_symmetric"
+                           ("s" "subs(tr)(W)" "t" "car(c`unsolved)`rhs"))
+                          (LEMMA "eq_AC_transitive"
+                           ("s"
+                            "subs(build_subs_right(nc`solved))(subs(nc`substitution)(car(c`unsolved)`label))"
+                            "t" "car(c`unsolved)`rhs" "r" "subs(tr)(W)"))
+                          (GROUND)))))
+                      (THEN (HIDE-ALL-BUT 1)
+                       (SPREAD (SPLIT 1)
+                        ((THEN (EXPAND "subs" 1 2) (PROPAX))
+                         (THEN (EXPAND "subs" 1 2) (PROPAX))))))))
+                   (THEN (REPLACE "GW" "LC") (EXPAND "member" "LC")
+                    (EXPAND "vars" "LC") (EXPAND "singleton" "LC") (PROPAX)))))
+                (PROPAX))))
+             (THEN (HIDE-ALL-BUT ("VG" "MW" 1)) (EXPAND "member")
+              (EXPAND "vars") (ASSERT) (EXPAND "singleton") (REPLACE "MW")
+              (APPLY-EXTENSIONALITY 1)))))
+          (THEN
+           (LEMMA "shape_of_AC_instances"
+            ("u" "subs(gamma)(car(c`unsolved)`label)" "l" "car(c`unsolved)`lhs"
+             "r" "car(c`unsolved)`rhs" "tau_l" "tl" "tau_r" "tr"))
+           (ASSERT) (HIDE "LT" "GC" "LW" "NO") (EXPAND "member" "MW")
+           (EXPAND "vars" "MW") (EXPAND "match_DecF?") (EXPAND "match_DecP?")
+           (EXPAND "sym") (EXPAND "emptyset") (GROUND)))))
+       (THEN (LABEL "EX" 1) (INST "GO" "delta")
+        (LEMMA "lat_cons"
+         ("c" "c" "nc" "nc" "gamma" "gamma" "tl" "tl" "tr" "tr" "delta"
+          "delta"))
+        (LABEL "LC" -1) (ASSERT) (HIDE "LT" "GC" "LV") (SKOLEM "LC" "W0")
+        (FLATTEN "LC") (INST "EX" "W0") (ASSERT) (SKOLEM "EX" "Z")
+        (FLATTEN "EX") (EXPAND "lat_witness?" "LW") (INST "LW" "Z") (ASSERT)
+        (FLATTEN "LW") (INST "LW" "W0") (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|lat_restrict| 0
+  (|lat_restrict-1| NIL 4007308716
+   (""
+    (THEN (SKEEP) (LABEL "UN" -2) (LABEL "LT" -3)
+     (LEMMA "gen_AC_elim" ("c" "c" "gamma" "gamma")) (FLATTEN) (HIDE -2)
+     (LABEL "DM" -1)
+     (LEMMA "lateral_AC_values" ("c" "c" "gamma" "gamma" "tl" "tl" "tr" "tr"))
+     (LABEL "LV" -1) (ASSERT) (LEMMA "labels_car_cdr" ("laut" "c`unsolved"))
+     (ASSERT) (LABEL "LB" -1)
+     (LEMMA "restrict_nice_AC" ("theta" "gamma" "V" "labels(n`unsolved)"))
+     (SPREAD (SPLIT -1)
+      ((THEN (SKOLEM -1 "g") (FLATTEN) (LABEL "DG" -1) (LABEL "AG" -2)
+        (SPREAD
+         (CASE
+             "FORALL (aut: AUT): member(aut, n`unsolved) IMPLIES eq_AC(subs(tl)(subs(g)(aut`label)), aut`lhs) AND eq_AC(subs(tr)(subs(g)(aut`label)), aut`rhs)")
+         ((THEN (LABEL "FE" -1)
+           (LEMMA "gen_AC_intro" ("c" "n" "g" "g" "tau_l" "tl" "tau_r" "tr"))
+           (SPREAD (SPLIT -1)
+            ((THEN (INST 1 "g")
+              (LEMMA "lateral_AC_values"
+               ("c" "n" "gamma" "g" "tl" "tl" "tr" "tr"))
+              (GROUND))
+             (THEN
+              (LEMMA "lateral_AC_values"
+               ("c" "n" "gamma" "g" "tl" "tl" "tr" "tr"))
+              (GROUND))
+             (PROPAX))))
+          (THEN (HIDE 2) (SKOLEM 1 "aut") (FLATTEN)
+           (LEMMA "AUT_member_AUT_label_in_labels"
+            ("laut" "n`unsolved" "aut" "aut"))
+           (LEMMA "member_cdr_AUT" ("laut" "c`unsolved" "aut" "aut"))
+           (INST "AG" "aut`label") (INST "LV" "aut") (REPLACE "UN" -) (ASSERT)
+           (REPLACE "AG") (PROPAX))
+          (THEN (HIDE 2) (SKOLEM 1 "aut") (FLATTEN)
+           (LEMMA "AUT_member_AUT_label_in_labels"
+            ("laut" "n`unsolved" "aut" "aut"))
+           (LEMMA "member_cdr_AUT" ("laut" "c`unsolved" "aut" "aut"))
+           (INST "AG" "aut`label") (INST "LV" "aut") (REPLACE "UN" -) (ASSERT)
+           (LEMMA "subs_AC_var" ("sigma" "g" "X" "aut`label"))
+           (SPREAD
+            (LEMMA "subs_AC_closed" ("sigma" "tr" "t" "subs(g)(aut`label)"))
+            ((PROPAX) (PROPAX))))
+          (THEN (HIDE 2) (SKOLEM 1 "aut") (FLATTEN)
+           (LEMMA "AUT_member_AUT_label_in_labels"
+            ("laut" "n`unsolved" "aut" "aut"))
+           (LEMMA "member_cdr_AUT" ("laut" "c`unsolved" "aut" "aut"))
+           (INST "AG" "aut`label") (INST "LV" "aut") (REPLACE "UN" -) (ASSERT)
+           (LEMMA "subs_AC_var" ("sigma" "g" "X" "aut`label"))
+           (SPREAD
+            (LEMMA "subs_AC_closed" ("sigma" "tl" "t" "subs(g)(aut`label)"))
+            ((PROPAX) (PROPAX)))))))
+       (THEN (HIDE "LV" "LT" 2) (SKOLEM 1 ("Z" "W")) (FLATTEN)
+        (TYPEPRED "gamma")
+        (LEMMA "nice_dom_vars" ("gamma" "gamma" "Z" "Z" "W" "Z"))
+        (LEMMA "nice_dom_vars" ("gamma" "gamma" "Z" "Z" "W" "W"))
+        (REPLACE "DM" (-1 -2) RL) (REPLACE "LB" (-1 -2)) (REPLACE "UN" -)
+        (EXPAND "add") (EXPAND "member") (ASSERT) (FLATTEN) (EXPAND "vars")
+        (EXPAND "singleton") (ASSERT) (REPLACE -6 2) (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|AC_compl_lat_rest| 0
+  (|AC_compl_lat_rest-1| NIL 4007308716
+   (""
+    (THEN (SKEEP) (EXPAND "complete_AC_lat?") (SKOLEM 1 ("gamma" "tl" "tr"))
+     (FLATTEN) (INST -2 "gamma" "tl" "tr") (ASSERT) (SKOLEM -2 ("nc" "delta"))
+     (INST 1 "nc" "delta") (REPLACE -1) (PROPAX))
+    NIL)
+   NIL SHOSTAK))
+ (|vars_subs_var| 0
+  (|vars_subs_var-1| NIL 4007308716
+   (""
+    (SPREAD (INDUCT "t")
+     ((THEN (SKEEP*) (EXPAND "vars" -1) (EXPAND "emptyset")
+       (EXPAND "member" -1) (PROPAX))
+      (THEN (SKOLEM 1 "Z") (SKEEP) (EXPAND "vars" -1) (EXPAND "member" -1)
+       (EXPAND "singleton" -1)
+       (LEMMA "subs_var_term" ("sigma" "theta" "X" "Z")) (REPLACE -2) (GROUND))
+      (THEN (SKEEP*) (EXPAND "vars" -1) (EXPAND "emptyset")
+       (EXPAND "member" -1) (PROPAX))
+      (THEN (SKOLEM 1 ("t1" "t2")) (FLATTEN) (SKEEP) (INST -1 "theta" "W" "W2")
+       (INST -2 "theta" "W" "W2") (REWRITE "subs_pair") (EXPAND "vars" -3)
+       (EXPAND "vars" 1) (EXPAND "union") (EXPAND "member") (GROUND))
+      (THEN (SKOLEM 1 ("g" "a1")) (FLATTEN) (SKEEP) (INST -1 "theta" "W" "W2")
+       (REWRITE "subs_app") (EXPAND "vars" -2) (EXPAND "vars" 1) (GROUND))))
+    NIL)
+   NIL SHOSTAK))
+ (|lat_transfer| 0
+  (|lat_transfer-1| NIL 4007308716
+   (""
+    (THEN (SKEEP) (LABEL "G1" -1) (LABEL "TT" -2) (EXPAND "lat_above?")
+     (SKOLEM 1 ("nc" "d1")) (FLATTEN) (LABEL "LW" -3)
+     (SPREAD
+      (CASE
+          "FORALL (bl, t1 : AC_sub, s : Term) : (FORALL (X : variable) : member(X, vars(s)) IMPLIES eq_AC(subs(bl)(subs(d1)(X)), subs(t1)(X))) IMPLIES eq_AC(subs(bl)(subs(d1)(s)), subs(t1)(s))")
+      ((THEN (LABEL "AUX" -1) (INST 1 "append(d1, theta)")
+        (EXPAND "lat_witness?") (SKOLEM 1 "Z") (FLATTEN) (INST "LW" "Z")
+        (INST "G1" "Z") (ASSERT) (FLATTEN "LW") (REPLACE "G1")
+        (REWRITE "subs_append2" 1) (ASSERT) (SKOLEM 1 "W") (FLATTEN)
+        (INST "TT" "Z" "W") (ASSERT) (FLATTEN "TT")
+        (LEMMA "subs_append_var" ("sigma" "d1" "delta" "theta" "X" "W"))
+        (REPLACE -1 1) (HIDE -1) (REPLACE "TT" 1 RL)
+        (SPREAD (SPLIT 1)
+         ((SPREAD
+           (INST "AUX" "build_subs_left(nc`solved)" "tl1" "subs(theta)(W)")
+           ((SPREAD (SPLIT "AUX")
+             ((PROPAX)
+              (THEN (SKOLEM 1 "X") (FLATTEN) (INST "LW" "X")
+               (LEMMA "vars_subs_var" ("t" "subs(gamma)(Z)"))
+               (INST -1 "theta" "W" "X") (ASSERT))))
+            (THEN (LEMMA "subs_AC_var" ("sigma" "theta" "X" "W")) (PROPAX))))
+          (SPREAD
+           (INST "AUX" "build_subs_right(nc`solved)" "tr1" "subs(theta)(W)")
+           ((SPREAD (SPLIT "AUX")
+             ((GROUND)
+              (THEN (SKOLEM 1 "X") (FLATTEN) (INST "LW" "X")
+               (LEMMA "vars_subs_var" ("t" "subs(gamma)(Z)"))
+               (INST -1 "theta" "W" "X") (ASSERT))))
+            (THEN (LEMMA "subs_AC_var" ("sigma" "theta" "X" "W"))
+             (PROPAX)))))))
+       (THEN (HIDE-ALL-BUT 1) (SKEEP) (LABEL "H" -1)
+        (LEMMA "eq_AC_sub_subs_restricted"
+         ("sigma" "append(bl, d1)" "delta" "t1" "t" "s" "set_vars" "vars(s)"))
+        (REWRITE "subs_append2" -1)
+        (SPREAD (SPLIT -1)
+         ((PROPAX)
+          (THEN (EXPAND "eq_AC_sub?") (SKOLEM 1 "X") (FLATTEN) (INST "H" "X")
+           (LEMMA "subs_append_var" ("sigma" "bl" "delta" "d1" "X" "X"))
+           (ASSERT))
+          (REWRITE "subset_reflexive"))))
+       (THEN (HIDE-ALL-BUT 1) (SKEEP) (LABEL "H" -1)
+        (LEMMA "subs_AC_var" ("sigma" "t1" "X" "X")) (PROPAX))
+       (THEN (HIDE-ALL-BUT 1) (SKEEP) (LABEL "H" -1)
+        (LEMMA "subs_AC_var" ("sigma" "d1" "X" "X"))
+        (SPREAD (LEMMA "subs_AC_closed" ("sigma" "bl" "t" "subs(d1)(X)"))
+         ((PROPAX) (PROPAX)))))))
+    NIL)
+   NIL SHOSTAK))
+ (|lat_ren| 0
+  (|lat_ren-1| NIL 4007308716
+   (""
+    (THEN (SKEEP) (LABEL "LT" -1)
+     (LEMMA "gen_AC_elim" ("c" "c" "gamma" "gamma")) (FLATTEN) (HIDE -2)
+     (LABEL "LD" -1) (LEMMA "ren_inv_AC_sub" ("gamma" "gamma" "V" "V"))
+     (FLATTEN) (LABEL "NI" -1) (LABEL "IC" -2)
+     (LEMMA "ren_gen_generalizer" ("c" "c" "gamma" "gamma" "V" "V"))
+     (LABEL "GG" -1) (TYPEPRED "tl") (TYPEPRED "tr")
+     (LEMMA "append_AC_sub"
+      ("sigma" "tl" "delta" "inv_renaming(ren_rho(gamma)(V))"))
+     (LEMMA "append_AC_sub"
+      ("sigma" "tr" "delta" "inv_renaming(ren_rho(gamma)(V))"))
+     (ASSERT)
+     (INST 1 "ren_gen(gamma)(V)" "append(tl, inv_renaming(ren_rho(gamma)(V)))"
+      "append(tr, inv_renaming(ren_rho(gamma)(V)))")
+     (SPREAD (SPLIT 1)
+      ((THEN (LEMMA "ren_gen_disjoint" ("gamma" "gamma" "V" "V")) (PROPAX))
+       (THEN (EXPAND "lateral_subs_AC?") (SKOLEM 1 "aut") (TYPEPRED "aut")
+        (INST "LT" "aut")
+        (LEMMA "AUT_member_AUT_label_in_labels"
+         ("laut" "c`unsolved" "aut" "aut"))
+        (ASSERT) (REPLACE "LD")
+        (LEMMA "ren_gen_comp"
+         ("gamma" "gamma" "V" "V" "tau" "tl" "X" "aut`label"))
+        (LEMMA "ren_gen_comp"
+         ("gamma" "gamma" "V" "V" "tau" "tr" "X" "aut`label"))
+        (ASSERT) (GROUND))
+       (THEN
+        (LEMMA "lat_transfer"
+         ("V" "labels(c`unsolved)" "gamma" "gamma" "gamma1" "ren_gen(gamma)(V)"
+          "theta" "ren_rho(gamma)(V)" "tl" "tl" "tr" "tr" "tl1"
+          "append(tl, inv_renaming(ren_rho(gamma)(V)))" "tr1"
+          "append(tr, inv_renaming(ren_rho(gamma)(V)))"))
+        (SPREAD (SPLIT -1)
+         ((PROPAX)
+          (THEN (SKOLEM 1 "Z") (FLATTEN)
+           (LEMMA "ren_action_agree" ("gamma" "gamma" "V" "V" "X" "Z"))
+           (LEMMA "subs_append_var"
+            ("sigma" "ren_rho(gamma)(V)" "delta" "gamma" "X" "Z"))
+           (EXPAND "ren_gen") (REPLACE "LD") (ASSERT))
+          (THEN (SKOLEM 1 ("Z" "W")) (FLATTEN) (REPLACE "LD")
+           (LEMMA "vars_term_subset"
+            ("t" "subs(gamma)(Z)" "fin_set_t"
+             "img(gamma)::finite_set[first_order_term]"))
+           (SPREAD (SPLIT -1)
+            ((THEN (EXPAND "subset?" -1) (INST -1 "W") (ASSERT)
+              (LEMMA "disj_var_renaming_dom"
+               ("V" "vars(img(gamma))" "DV" "union(dom(gamma), V)"))
+              (LEMMA "inv_renaming_correct"
+               ("X" "W" "gamma" "ren_rho(gamma)(V)"))
+              (BETA) (FLATTEN) (HIDE -2) (EXPAND "ren_rho" -1 1)
+              (REPLACE -2 -1) (ASSERT)
+              (LEMMA "subs_append_var"
+               ("sigma" "inv_renaming(ren_rho(gamma)(V))" "delta"
+                "ren_rho(gamma)(V)" "X" "W"))
+              (REWRITE "subs_append2" 1) (REWRITE "subs_append2" 1)
+              (REPLACE -1 -2) (REPLACE -2 1)
+              (LEMMA "subs_var_term" ("sigma" "tl" "X" "W"))
+              (LEMMA "subs_var_term" ("sigma" "tr" "X" "W")) (ASSERT))
+             (THEN (EXPAND "img" 1) (EXPAND "member" 1 1)
+              (INST 1 "Z")))))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|lat_inst| 0
+  (|lat_inst-1| NIL 4007308716
+   (""
+    (THEN (SKEEP) (LABEL "LT" -1) (LABEL "FR" -2) (LABEL "TT" -3)
+     (LABEL "GO" 1) (LEMMA "one_bind_AC_sub" ("U" "U" "t" "t"))
+     (SPREAD
+      (CASE
+          "FORALL (Z : variable) : member(Z, labels(c`unsolved)) IMPLIES subs(tl1)(subs(one_bind(U, t))(subs(gamma)(Z))) = subs(tl)(subs(gamma)(Z)) AND subs(tr1)(subs(one_bind(U, t))(subs(gamma)(Z))) = subs(tr)(subs(gamma)(Z))")
+      ((THEN (LABEL "KK" -1)
+        (LEMMA "lateral_AC_values"
+         ("c" "c" "gamma" "gamma" "tl" "tl" "tr" "tr"))
+        (LABEL "LV" -1) (ASSERT)
+        (LEMMA "inst_gen"
+         ("c" "c" "gamma" "gamma" "U" "U" "t" "t" "tl2" "tl1" "tr2" "tr1"))
+        (SPREAD (SPLIT -1)
+         ((THEN (SKOLEM -1 "g1") (FLATTEN) (LABEL "G1" -1) (HIDE -2)
+           (INST "GO" "g1")
+           (SPREAD (SPLIT "GO")
+            ((PROPAX)
+             (THEN
+              (LEMMA "lateral_AC_values"
+               ("c" "c" "gamma" "g1" "tl" "tl1" "tr" "tr1"))
+              (REPLACE -1 1) (HIDE -1) (SKOLEM 1 "e") (FLATTEN)
+              (LEMMA "AUT_member_AUT_label_in_labels"
+               ("laut" "c`unsolved" "aut" "e"))
+              (INST "LV" "e") (INST "KK" "e`label") (INST "G1" "e`label")
+              (ASSERT) (FLATTEN "KK") (REPLACE "G1") (REPLACE "KK") (GROUND))
+             (THEN
+              (LEMMA "lat_transfer"
+               ("V" "labels(c`unsolved)" "gamma" "gamma" "gamma1" "g1" "theta"
+                "one_bind(U, t)" "tl" "tl" "tr" "tr" "tl1" "tl1" "tr1" "tr1"))
+              (SPREAD (SPLIT -1) ((PROPAX) (PROPAX) (PROPAX)))))))
+          (PROPAX)
+          (THEN (SKOLEM 1 "e") (FLATTEN)
+           (LEMMA "AUT_member_AUT_label_in_labels"
+            ("laut" "c`unsolved" "aut" "e"))
+           (INST "LV" "e") (INST "KK" "e`label") (ASSERT) (FLATTEN "KK")
+           (REPLACE "KK") (GROUND)))))
+       (THEN (HIDE "GO") (SKOLEM 1 "Z") (FLATTEN)
+        (SPREAD (SPLIT 1)
+         ((THEN (LEMMA "subs_agree_term" ("s" "subs(gamma)(Z)"))
+           (INST -1 "append(tl1, one_bind(U, t))" "tl")
+           (SPREAD (SPLIT -1)
+            ((REWRITE "subs_append2" -1)
+             (THEN (SKOLEM 1 "W") (FLATTEN) (INST "TT" "Z" "W")
+              (SPREAD
+               (LEMMA "subs_append_var"
+                ("sigma" "tl1" "delta" "one_bind(U, t)" "X" "W"))
+               ((GROUND) (PROPAX)))))))
+          (THEN (LEMMA "subs_agree_term" ("s" "subs(gamma)(Z)"))
+           (INST -1 "append(tr1, one_bind(U, t))" "tr")
+           (SPREAD (SPLIT -1)
+            ((REWRITE "subs_append2" -1)
+             (THEN (SKOLEM 1 "W") (FLATTEN) (INST "TT" "Z" "W")
+              (SPREAD
+               (LEMMA "subs_append_var"
+                ("sigma" "tr1" "delta" "one_bind(U, t)" "X" "W"))
+               ((GROUND) (PROPAX)))))))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|lat_DecF_var| 0
+  (|lat_DecF_var-1| NIL 4007308716
+   (""
+    (THEN (SKEEP) (LABEL "cs" -1) (LABEL "al" -2) (LABEL "ar" -3)
+     (LABEL "fr" -4) (LABEL "av" -5) (LABEL "vx" -6) (LABEL "LT" -7)
+     (LABEL "na" 1) (LABEL "nc" 2) (LABEL "goal" 3)
+     (LEMMA "gen_AC_elim" ("c" "c" "gamma" "gamma")) (FLATTEN) (HIDE -2)
+     (LABEL "ld" -1)
+     (LEMMA "lateral_AC_values" ("c" "c" "gamma" "gamma" "tl" "tl" "tr" "tr"))
+     (LABEL "tt" -1) (ASSERT)
+     (NAME "U" "V(subs(gamma)(car(c`unsolved)`label))") (LABEL "un" -1)
+     (SPREAD (CASE "subs(gamma)(car(c`unsolved)`label) = variable(U)")
+      ((THEN (LABEL "ux" -1)
+        (LEMMA "fresh_var_6"
+         ("Y" "Y" "U" "U" "A" "dom(gamma)" "B" "vars(img(gamma))" "AC"
+          "dom(tl)" "D" "vars(img(tl))" "E" "dom(tr)" "G" "vars(img(tr))"))
+        (SKOLEM -1 "W") (FLATTEN)
+        (SPREAD
+         (CASE
+             "eq_AC(subs(tl)(variable(U)), car(c`unsolved)`lhs) AND eq_AC(subs(tr)(variable(U)), car(c`unsolved)`rhs)")
+         ((THEN (FLATTEN) (LABEL "el" -1) (LABEL "er" -2)
+           (SPREAD
+            (CASE
+                "app?(subs(tl)(U)) AND f_sym(subs(tl)(U)) = f_sym(car(c`unsolved)`lhs) AND app?(subs(tr)(U)) AND f_sym(subs(tr)(U)) = f_sym(car(c`unsolved)`lhs)")
+            ((THEN (FLATTEN)
+              (SPREAD
+               (CASE
+                   "AC_term?(app(f_sym(car(c`unsolved)`lhs), variable(W))) AND AC_sub?(cons((W, arg(subs(tl)(U))), tl)) AND AC_sub?(cons((W, arg(subs(tr)(U))), tr))")
+               ((THEN (FLATTEN)
+                 (SPREAD
+                  (LEMMA "lat_inst"
+                   ("c" "c" "gamma" "gamma" "U" "U" "t"
+                    "app(f_sym(car(c`unsolved)`lhs), variable(W))" "tl" "tl"
+                    "tr" "tr" "tl1" "cons((W, arg(subs(tl)(U))), tl)" "tr1"
+                    "cons((W, arg(subs(tr)(U))), tr)"))
+                  ((SPREAD (SPLIT -1)
+                    ((THEN (SKOLEM -1 "g1") (FLATTEN) (LABEL "g1v" -1)
+                      (INST "goal" "g1" "cons((W, arg(subs(tl)(U))), tl)"
+                       "cons((W, arg(subs(tr)(U))), tr)")
+                      (SPREAD (SPLIT "goal")
+                       ((THEN (EXPAND "avoids_var?") (SKOLEM 1 "Z") (FLATTEN)
+                         (LEMMA "gen_AC_elim" ("c" "c" "gamma" "g1")) (FLATTEN)
+                         (HIDE -2) (INST "g1v" "Z") (INST "av" "Z")
+                         (LEMMA "one_bind_vars"
+                          ("U" "U" "Z" "Y" "t"
+                           "app(f_sym(car(c`unsolved)`lhs), variable(W))" "s"
+                           "subs(gamma)(Z)"))
+                         (EXPAND "vars" -1 2) (EXPAND "vars" -1 2)
+                         (EXPAND "singleton" -1) (EXPAND "member" -1 2)
+                         (REPLACE "ld" "g1v") (GROUND))
+                        (THEN (INST "g1v" "car(c`unsolved)`label")
+                         (LEMMA "AUT_member_AUT_label_in_labels"
+                          ("laut" "c`unsolved" "aut" "car(c`unsolved)"))
+                         (LEMMA "member_car_AUT" ("laut" "c`unsolved"))
+                         (LEMMA "rho_at_U"
+                          ("U" "U" "W" "W" "f" "f_sym(car(c`unsolved)`lhs)"))
+                         (EXPAND "one_bind") (ASSERT) (REPLACE "g1v")
+                         (REPLACE "ux") (ASSERT) (REPLACE -1 1) (ASSERT))
+                        (PROPAX) (PROPAX))))
+                     (PROPAX)
+                     (THEN (SKOLEM 1 "W3") (FLATTEN) (EXPAND "vars" -1)
+                      (EXPAND "vars" -1) (EXPAND "singleton" -1)
+                      (EXPAND "member" -1) (ASSERT))
+                     (THEN (SKOLEM 1 ("Z" "Z2")) (FLATTEN) (EXPAND "one_bind")
+                      (SPREAD (CASE "W /= Z2")
+                       ((THEN (FLATTEN)
+                         (LEMMA "subs_rho_extend_var"
+                          ("tau" "tl" "U" "U" "W" "W" "Z" "Z2" "f"
+                           "f_sym(car(c`unsolved)`lhs)"))
+                         (LEMMA "subs_rho_extend_var"
+                          ("tau" "tr" "U" "U" "W" "W" "Z" "Z2" "f"
+                           "f_sym(car(c`unsolved)`lhs)"))
+                         (LEMMA "subs_var_term" ("sigma" "tl" "X" "Z2"))
+                         (LEMMA "subs_var_term" ("sigma" "tr" "X" "Z2"))
+                         (LEMMA "subs_var_term"
+                          ("sigma"
+                           "cons((U, app(f_sym(car(c`unsolved)`lhs), variable(W))), null)"
+                           "X" "Z2"))
+                         (REPLACE -1) (REPLACE -2) (REPLACE -3) (GROUND))
+                        (THEN (FLATTEN) (REPLACE -1 * RL)
+                         (LEMMA "vars_term_subset"
+                          ("t" "subs(gamma)(Z)" "fin_set_t"
+                           "img(gamma)::finite_set[first_order_term]"))
+                         (SPREAD (SPLIT -1)
+                          ((THEN (EXPAND "subset?" -1) (INST -1 "W") (GROUND))
+                           (THEN (EXPAND "img" 1) (EXPAND "member" 1 1)
+                            (INST 1 "Z") (GROUND))))))))))
+                   (PROPAX) (PROPAX) (PROPAX))))
+                (SPREAD (SPLIT 1)
+                 ((THEN (HIDE-ALL-BUT ("fr" 1 "nc" "na")) (EXPAND "AC_term?" 1)
+                   (EXPAND "bin_symbol?") (GROUND))
+                  (THEN (HIDE "goal" "tt" "LT" "ld" "av" "vx" "un" "el" "er")
+                   (LEMMA "AC_sub_cons"
+                    ("t" "arg(subs(tl)(U))" "sigma" "tl" "X" "W"))
+                   (LEMMA "AC_sub_cons"
+                    ("t" "arg(subs(tr)(U))" "sigma" "tr" "X" "W"))
+                   (LEMMA "AC_term_unfold" ("t" "subs(tl)(U)"))
+                   (LEMMA "AC_term_unfold" ("t" "subs(tr)(U)"))
+                   (LEMMA "subs_AC_var" ("sigma" "tl" "X" "U"))
+                   (LEMMA "subs_AC_var" ("sigma" "tr" "X" "U")) (TYPEPRED "tl")
+                   (TYPEPRED "tr") (GROUND))
+                  (THEN (HIDE "goal" "tt" "LT" "ld" "av" "vx" "un" "el" "er")
+                   (LEMMA "AC_sub_cons"
+                    ("t" "arg(subs(tl)(U))" "sigma" "tl" "X" "W"))
+                   (LEMMA "AC_sub_cons"
+                    ("t" "arg(subs(tr)(U))" "sigma" "tr" "X" "W"))
+                   (LEMMA "AC_term_unfold" ("t" "subs(tl)(U)"))
+                   (LEMMA "AC_term_unfold" ("t" "subs(tr)(U)"))
+                   (LEMMA "subs_AC_var" ("sigma" "tl" "X" "U"))
+                   (LEMMA "subs_AC_var" ("sigma" "tr" "X" "U")) (TYPEPRED "tl")
+                   (TYPEPRED "tr") (GROUND)))))))
+             (THEN (HIDE "goal" "tt" "LT" "ld" "av" "vx" "un")
+              (LEMMA "subs_var_term" ("sigma" "tl" "X" "U"))
+              (LEMMA "subs_var_term" ("sigma" "tr" "X" "U"))
+              (LEMMA "eq_AC_same_kind"
+               ("s" "subs(tl)(variable(U))" "t" "car(c`unsolved)`lhs"))
+              (LEMMA "eq_AC_same_kind"
+               ("s" "subs(tr)(variable(U))" "t" "car(c`unsolved)`rhs"))
+              (GROUND)))))
+          (THEN (INST "tt" "car(c`unsolved)")
+           (LEMMA "member_car_AUT" ("laut" "c`unsolved")) (REPLACE "ux" "tt")
+           (GROUND)))))
+       (THEN (HIDE-ALL-BUT ("vx" "un" 1)) (REPLACE "un" :DIR RL)
+        (LEMMA "first_order_term_variable_eta") (INST?) (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|lat_DecF_gen| 0
+  (|lat_DecF_gen-1| NIL 4007308716
+   (""
+    (THEN (SKEEP) (LABEL "c1" -1) (LABEL "c2" -2) (LABEL "al" -3)
+     (LABEL "ar" -4) (LABEL "hl" -5) (LABEL "hr" -6) (LABEL "hd" -7)
+     (LABEL "ga" -8) (LABEL "av" -9) (LABEL "LT" -10) (LABEL "goal" 4)
+     (LEMMA "gen_AC_elim" ("c" "c" "gamma" "gamma")) (FLATTEN) (HIDE -2)
+     (LABEL "ld" -1)
+     (LEMMA "lateral_AC_values" ("c" "c" "gamma" "gamma" "tl" "tl" "tr" "tr"))
+     (LABEL "tt" -1) (ASSERT) (LEMMA "labels_car_cdr" ("laut" "c`unsolved"))
+     (ASSERT) (LABEL "lc" -1) (LEMMA "labels_car_cdr" ("laut" "cp`unsolved"))
+     (ASSERT) (LABEL "lcp" -1)
+     (SPREAD (CASE "AC_term?(arg(subs(gamma)(car(c`unsolved)`label)))")
+      ((SPREAD
+        (LEMMA "ext_nice_AC"
+         ("gamma" "gamma" "X" "car(c`unsolved)`label" "Y"
+          "car(cp`unsolved)`label" "A"
+          "arg(subs(gamma)(car(c`unsolved)`label))" "D"
+          "labels(cdr(c`unsolved))"))
+        ((SPREAD (SPLIT -1)
+          ((THEN (SKOLEM -1 "g") (FLATTEN) (LABEL "gd" -1) (LABEL "gy" -2)
+            (LABEL "gz" -3)
+            (SPREAD
+             (CASE
+                 "labels(cp`unsolved) = dom(g) AND (FORALL (aut : AUT) : member(aut, cp`unsolved) IMPLIES eq_AC(subs(tl)(subs(g)(aut`label)), aut`lhs) AND eq_AC(subs(tr)(subs(g)(aut`label)), aut`rhs))")
+             ((THEN (FLATTEN)
+               (LEMMA "gen_AC_intro"
+                ("c" "cp" "g" "g" "tau_l" "tl" "tau_r" "tr"))
+               (LEMMA "lateral_AC_values"
+                ("c" "cp" "gamma" "g" "tl" "tl" "tr" "tr"))
+               (SPREAD (INST "goal" "g") ((GROUND) (GROUND))))
+              (SPREAD (SPLIT 1)
+               ((THEN (REPLACE "lcp") (REPLACE "hd") (REPLACE "gd") (PROPAX))
+                (THEN (SKOLEM 1 "e1") (FLATTEN) (HIDE "goal")
+                 (SPREAD (CASE "e1 = car(cp`unsolved)")
+                  ((THEN (REPLACE -1) (REPLACE "gy") (REPLACE "hl")
+                    (REPLACE "hr")
+                    (LEMMA "member_car_AUT" ("laut" "c`unsolved"))
+                    (INST "tt" "car(c`unsolved)")
+                    (SPREAD
+                     (LEMMA "DecF_head_aut"
+                      ("tau" "tl" "u" "subs(gamma)(car(c`unsolved)`label)" "t"
+                       "car(c`unsolved)`lhs"))
+                     ((THEN
+                       (LEMMA "DecF_head_aut"
+                        ("tau" "tr" "u" "subs(gamma)(car(c`unsolved)`label)"
+                         "t" "car(c`unsolved)`rhs"))
+                       (GROUND))
+                      (THEN (HIDE-ALL-BUT 1)
+                       (LEMMA "subs_AC_var"
+                        ("sigma" "gamma" "X" "car(c`unsolved)`label"))
+                       (PROPAX)))))
+                   (THEN
+                    (LEMMA "member_car_cdr" ("laut" "cp`unsolved" "aut" "e1"))
+                    (REPLACE "hd")
+                    (LEMMA "AUT_member_AUT_label_in_labels"
+                     ("laut" "cdr(c`unsolved)" "aut" "e1"))
+                    (INST "gz" "e1`label")
+                    (LEMMA "member_cdr_AUT" ("laut" "c`unsolved" "aut" "e1"))
+                    (INST "tt" "e1") (GROUND)))))))
+              (THEN (REPLACE "lcp") (REPLACE "hd") (REPLACE "gd")
+               (HIDE-ALL-BUT 1) (SKOLEM 1 "aut") (FLATTEN)
+               (LEMMA "subs_AC_var" ("sigma" "g" "X" "aut`label"))
+               (SPREAD
+                (LEMMA "subs_AC_closed"
+                 ("sigma" "tr" "t" "subs(g)(aut`label)"))
+                ((PROPAX) (PROPAX))))
+              (THEN (REPLACE "lcp") (REPLACE "hd") (REPLACE "gd")
+               (HIDE-ALL-BUT 1) (SKOLEM 1 "aut") (FLATTEN)
+               (LEMMA "subs_AC_var" ("sigma" "g" "X" "aut`label"))
+               (SPREAD
+                (LEMMA "subs_AC_closed"
+                 ("sigma" "tl" "t" "subs(g)(aut`label)"))
+                ((PROPAX) (PROPAX)))))))
+           (THEN
+            (LEMMA "labels_in_vars" ("c" "c" "Z" "car(cp`unsolved)`label"))
+            (LEMMA "vars_app_term" ("u" "subs(gamma)(car(c`unsolved)`label)"))
+            (SPREAD (SPLIT -1)
+             ((THEN
+               (LEMMA "subset_reflexive"
+                ("a" "vars(arg(subs(gamma)(car(c`unsolved)`label)))"))
+               (REPLACE "ld" :DIR RL) (REPLACE "lc")
+               (LEMMA "subset_add"
+                ("a" "labels(cdr(c`unsolved))" "x" "car(c`unsolved)`label"))
+               (LEMMA "member_add_reduce"
+                ("x" "car(c`unsolved)`label" "y" "car(c`unsolved)`label" "a"
+                 "labels(cdr(c`unsolved))"))
+               (GROUND))
+              (PROPAX))))
+           (THEN
+            (LEMMA "labels_in_vars" ("c" "c" "Z" "car(cp`unsolved)`label"))
+            (LEMMA "vars_app_term" ("u" "subs(gamma)(car(c`unsolved)`label)"))
+            (SPREAD (SPLIT -1)
+             ((THEN
+               (LEMMA "subset_reflexive"
+                ("a" "vars(arg(subs(gamma)(car(c`unsolved)`label)))"))
+               (REPLACE "ld" :DIR RL) (REPLACE "lc")
+               (LEMMA "subset_add"
+                ("a" "labels(cdr(c`unsolved))" "x" "car(c`unsolved)`label"))
+               (PROPAX))
+              (PROPAX))))
+           (THEN
+            (LEMMA "labels_in_vars" ("c" "c" "Z" "car(cp`unsolved)`label"))
+            (LEMMA "vars_app_term" ("u" "subs(gamma)(car(c`unsolved)`label)"))
+            (SPREAD (SPLIT -1)
+             ((THEN
+               (LEMMA "subset_reflexive"
+                ("a" "vars(arg(subs(gamma)(car(c`unsolved)`label)))"))
+               (REPLACE "ld" :DIR RL) (REPLACE "lc")
+               (LEMMA "subset_add"
+                ("a" "labels(cdr(c`unsolved))" "x" "car(c`unsolved)`label"))
+               (LEMMA "member_add_reduce"
+                ("x" "car(c`unsolved)`label" "y" "car(c`unsolved)`label" "a"
+                 "labels(cdr(c`unsolved))"))
+               (GROUND))
+              (PROPAX))))
+           (PROPAX)
+           (THEN
+            (LEMMA "labels_in_vars" ("c" "c" "Z" "car(cp`unsolved)`label"))
+            (LEMMA "vars_app_term" ("u" "subs(gamma)(car(c`unsolved)`label)"))
+            (SPREAD (SPLIT -1)
+             ((THEN (REPLACE -1)
+               (LEMMA "subset_reflexive"
+                ("a" "vars(arg(subs(gamma)(car(c`unsolved)`label)))"))
+               (PROPAX))
+              (PROPAX))))))
+         (PROPAX)))
+       (THEN (HIDE "goal" "tt" "LT" "av")
+        (LEMMA "AC_term_unfold" ("t" "subs(gamma)(car(c`unsolved)`label)"))
+        (LEMMA "subs_AC_var" ("sigma" "gamma" "X" "car(c`unsolved)`label"))
+        (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|lat_DecF_app_aux| 0
+  (|lat_DecF_app_aux-1| NIL 4007308716
+   (""
+    (THEN (SKEEP) (LABEL "ap" -1) (LABEL "fs" -2) (LABEL "gy" -3)
+     (LABEL "dz" -4) (LABEL "ns" -5) (LABEL "LW" -6) (EXPAND "lat_witness?")
+     (SKOLEM 1 "Z") (FLATTEN) (EXPAND "add") (EXPAND "member")
+     (SPREAD (CASE "Z = X")
+      ((THEN (REPLACE -1 :HIDE? T) (INST "LW" "Y")
+        (LEMMA "vars_app_term" ("u" "subs(gamma)(X)")) (LABEL "VV" -1) (ASSERT)
+        (FLATTEN "LW") (REPLACE "gy" "LW") (REPLACE "VV" 1)
+        (LEMMA "subs_arg" ("sigma" "delta" "t" "subs(gamma)(X)"))
+        (LEMMA "subs_AC_var" ("sigma" "gamma" "X" "X"))
+        (LEMMA "subs_AC_var" ("sigma" "nc`substitution" "X" "X"))
+        (SPREAD (LEMMA "subs_AC_closed" ("sigma" "delta" "t" "subs(gamma)(X)"))
+         ((THEN (REPLACE "ns")
+           (LEMMA "eq_AC_compatible_app"
+            ("s" "subs(nc`substitution)(Y)" "t"
+             "subs(delta)(arg(subs(gamma)(X)))" "f" "f"))
+           (LEMMA "first_order_term_app_eta") (INST - "subs(gamma)(X)")
+           (LEMMA "subs_app"
+            ("sigma" "delta" "f" "f" "arg" "arg(subs(gamma)(X))"))
+           (REPLACE "fs") (GROUND))
+          (PROPAX))))
+       (THEN (INST "LW" "Z") (INST "dz" "Z") (GROUND) (REPLACE "dz")
+        (PROPAX)))))
+    NIL)
+   NIL SHOSTAK))
+ (|lat_dec2| 0
+  (|lat_dec2-1| NIL 4007308716
+   (""
+    (THEN (SKEEP) (LABEL "vs" -1) (LABEL "aut" -2) (LABEL "dz" -3)
+     (LABEL "LW" -4) (EXPAND "lat_witness?") (SKOLEM 1 "Z") (FLATTEN)
+     (EXPAND "add") (EXPAND "member")
+     (SPREAD (CASE "Z = X")
+      ((THEN (REPLACE -1 :HIDE? T) (INST-CP "LW" "Y1") (INST "LW" "Y2")
+        (ASSERT) (FLATTEN)
+        (SPREAD (SPLIT 1)
+         ((GROUND)
+          (THEN (SKOLEM 1 "W") (FLATTEN) (INST "LW" "W") (INST "LW" "W")
+           (INST "vs" "W") (GROUND)))))
+       (THEN (INST "LW" "Z") (INST "dz" "Z")
+        (SPREAD (GROUND)
+         ((THEN (REPLACE "dz" "LW") (PROPAX))
+          (THEN (REPLACE "dz" "LW") (PROPAX))
+          (THEN (REPLACE "dz" "LW") (PROPAX))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|eq_AC_app_AC_intro| 0
+  (|eq_AC_app_AC_intro-1| NIL 4007308716
+   (""
+    (THEN (SKEEP) (REPLACE*)
+     (USE "eq_AC_app_else"
+          ("s" "app(f, pair(s1, s2))" "t" "app(f, pair(t1, t2))"))
+     (ASSERT) (USE "eq_AC_pair" ("s" "pair(s1, s2)" "t" "pair(t1, t2)"))
+     (ASSERT) (GROUND))
+    NIL)
+   NIL SHOSTAK)))
+

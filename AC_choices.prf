@@ -1,0 +1,308 @@
+(|AC_choices|
+ (|length_cdr_ch| 0
+  (|length_cdr_ch-1| NIL 4006787921
+   ("" (THEN (SKEEP) (EXPAND "length" 1 2) (ASSERT)) NIL) NIL SHOSTAK))
+ (|length_cdr_q| 0
+  (|length_cdr_q-1| NIL 4006812682
+   ("" (THEN (SKEEP) (EXPAND "length" 1 2) (ASSERT)) NIL) NIL SHOSTAK))
+ (|member_ch_cons| 0
+  (|member_ch_cons-1| NIL 4006787921
+   ("" (THEN (SKEEP) (EXPAND "member" 1 1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|member_ch_nonempty| 0
+  (|member_ch_nonempty-1| NIL 4006787921
+   ("" (THEN (SKEEP) (EXPAND "member" -1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|member_append_ch| 0
+  (|member_append_ch-1| NIL 4006787922 ("" (THEN (INDUCT "lch1") (GRIND)) NIL)
+   NIL SHOSTAK))
+ (|member_append_q| 0
+  (|member_append_q-1| NIL 4006787922 ("" (THEN (INDUCT "lq1") (GRIND)) NIL)
+   NIL SHOSTAK))
+ (|null_tl_eq| 0 (|null_tl_eq-1| NIL 4006787922 ("" (GRIND) NIL) NIL SHOSTAK))
+ (|append_cons_term| 0
+  (|append_cons_term-1| NIL 4006787922
+   ("" (THEN (SKEEP) (EXPAND "append" 1 1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|member_tl_cons| 0
+  (|member_tl_cons-1| NIL 4006788002 ("" (GRIND) NIL) NIL SHOSTAK))
+ (|cons_left_TCC1| 0
+  (|cons_left_TCC1-1| NIL 4006755147 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|cons_left| SUBTYPE "lch" "(list_adt[choice].cons?)" (101 27 101 30))))
+ (|cons_left_TCC2| 0
+  (|cons_left_TCC2-1| NIL 4006755147 ("" (TERMINATION-TCC) NIL NIL) NIL NIL
+   (|cons_left| TERMINATION "cons_left(v, cdr[choice](lch))"
+    #A((3) BASE-CHAR . "NIL") (101 49 101 71))))
+ (|member_cons_left| 0
+  (|member_cons_left-1| NIL 4006755148
+   (""
+    (THEN (MEASURE-INDUCT+ "length(lch)" ("lch")) (LABEL "ih" -1) (SKEEP)
+     (LABEL "m" -2) (LABEL "g" 1) (EXPAND "cons_left" "m")
+     (SPREAD (CASE "null?(x!1)")
+      ((THEN (ASSERT) (EXPAND "member" "m") (PROPAX))
+       (THEN (ASSERT) (EXPAND "member" "m") (ASSERT)
+        (SPREAD (SPLIT "m")
+         ((THEN (INST "g" "car(x!1)") (EXPAND "member" "g") (ASSERT))
+          (THEN (INST "ih" "cdr(x!1)") (INST "ih" "ch" "v")
+           (USE "length_cdr_ch" ("lch" "x!1")) (ASSERT) (SKOLEM "ih" "ch0")
+           (FLATTEN) (INST "g" "ch0") (EXPAND "member" "g") (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|member_cons_right| 0
+  (|member_cons_right-1| NIL 4006755148
+   (""
+    (THEN (MEASURE-INDUCT+ "length(lch)" ("lch")) (LABEL "ih" -1) (SKEEP)
+     (LABEL "m" -2) (LABEL "g" 1) (EXPAND "cons_right" "m")
+     (SPREAD (CASE "null?(x!1)")
+      ((THEN (ASSERT) (EXPAND "member" "m") (PROPAX))
+       (THEN (ASSERT) (EXPAND "member" "m") (ASSERT)
+        (SPREAD (SPLIT "m")
+         ((THEN (INST "g" "car(x!1)") (EXPAND "member" "g") (ASSERT))
+          (THEN (INST "ih" "cdr(x!1)") (INST "ih" "ch" "v")
+           (USE "length_cdr_ch" ("lch" "x!1")) (ASSERT) (SKOLEM "ih" "ch0")
+           (FLATTEN) (INST "g" "ch0") (EXPAND "member" "g") (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|cons_left_member| 0
+  (|cons_left_member-1| NIL 4006755148
+   (""
+    (THEN (MEASURE-INDUCT+ "length(lch)" ("lch")) (LABEL "ih" -1) (SKEEP)
+     (LABEL "m" -2) (LABEL "g" 1)
+     (SPREAD (CASE "null?(x!1)")
+      ((THEN (EXPAND "member" "m") (ASSERT))
+       (THEN (EXPAND "cons_left" "g") (ASSERT) (EXPAND "member" "g") (ASSERT)
+        (EXPAND "member" "m") (ASSERT)
+        (SPREAD (SPLIT "m")
+         ((THEN (REPLACE "m" "g") (ASSERT))
+          (THEN (INST "ih" "cdr(x!1)") (INST "ih" "ch" "v")
+           (USE "length_cdr_ch" ("lch" "x!1")) (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|cons_right_member| 0
+  (|cons_right_member-1| NIL 4006755148
+   (""
+    (THEN (MEASURE-INDUCT+ "length(lch)" ("lch")) (LABEL "ih" -1) (SKEEP)
+     (LABEL "m" -2) (LABEL "g" 1)
+     (SPREAD (CASE "null?(x!1)")
+      ((THEN (EXPAND "member" "m") (ASSERT))
+       (THEN (EXPAND "cons_right" "g") (ASSERT) (EXPAND "member" "g") (ASSERT)
+        (EXPAND "member" "m") (ASSERT)
+        (SPREAD (SPLIT "m")
+         ((THEN (REPLACE "m" "g") (ASSERT))
+          (THEN (INST "ih" "cdr(x!1)") (INST "ih" "ch" "v")
+           (USE "length_cdr_ch" ("lch" "x!1")) (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|splits_TCC1| 0
+  (|splits_TCC1-1| NIL 4006755147
+   ("" (THEN (SKEEP*) (USE "length_cdr_lt" ("l" "tl")) (ASSERT)) NIL) NIL NIL
+   (|splits| SUBTYPE "tl"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (176 30 176 32))))
+ (|splits_TCC2| 0
+  (|splits_TCC2-1| NIL 4006755147
+   ("" (THEN (SKEEP*) (USE "length_cdr_lt" ("l" "tl")) (ASSERT)) NIL) NIL NIL
+   (|splits| TERMINATION
+    "splits(cdr[first_order_term[constant, variable, f_symbol]](tl))"
+    #A((3) BASE-CHAR . "NIL") (177 59 177 74))))
+ (|splits_prop| 0
+  (|splits_prop-1| NIL 4006755265
+   (""
+    (THEN (MEASURE-INDUCT+ "length(tl)" ("tl")) (LABEL "ih" -1) (SKEEP)
+     (LABEL "m" -2) (LABEL "g" 1) (EXPAND "splits" "m")
+     (SPREAD (CASE "null?(x!1) OR null?(cdr(x!1))")
+      ((THEN (SPLIT -1) (ASSERT) (EXPAND "member" "m") (ASSERT))
+       (THEN (FLATTEN) (ASSERT) (EXPAND "member" "m") (ASSERT)
+        (SPREAD (SPLIT "m")
+         ((THEN (REPLACE "m" "g") (ASSERT) (REWRITE "append_singleton" "g")
+           (USE "cons_car_cdr" ("l" "x!1")) (ASSERT))
+          (THEN
+           (USE "member_cons_left"
+                ("ch" "ch" "v" "car(x!1)" "lch" "splits(cdr(x!1))"))
+           (ASSERT) (SKOLEM -1 "ch0") (FLATTEN) (REPLACE -2 "g")
+           (INST "ih" "cdr(x!1)") (INST "ih" "ch0")
+           (USE "length_cdr_lt" ("l" "x!1")) (ASSERT) (FLATTEN)
+           (REWRITE "append_cons_term" "g") (ASSERT)
+           (USE "cons_car_cdr" ("l" "x!1")) (ASSERT)))))
+       (GRIND))))
+    NIL)
+   NIL SHOSTAK))
+ (|splits_nonempty| 0
+  (|splits_nonempty-1| NIL 4006755265
+   ("" (THEN (SKEEP) (EXPAND "splits") (ASSERT)) NIL) NIL SHOSTAK))
+ (|parts_TCC1| 0
+  (|parts_TCC1-1| NIL 4006755147
+   ("" (THEN (SKEEP*) (USE "length_cdr_lt" ("l" "tl")) (ASSERT)) NIL) NIL NIL
+   (|parts| TERMINATION
+    "parts(cdr[first_order_term[constant, variable, f_symbol]](tl))"
+    #A((3) BASE-CHAR . "NIL") (218 35 218 49))))
+ (|perm_AC_cons_cong| 0
+  (|perm_AC_cons_cong-1| NIL 4006755265
+   (""
+    (THEN (SKEEP) (USE "perm_AC_reflexive" ("l" "(: v :)"))
+     (USE "perm_AC_append"
+          ("l1" "(: v :)" "l2" "(: v :)" "l3" "tl1" "l4" "tl2"))
+     (ASSERT) (REWRITE "append_singleton") (REWRITE "append_singleton"))
+    NIL)
+   NIL SHOSTAK))
+ (|parts_perm| 0
+  (|parts_perm-1| NIL 4006787922
+   (""
+    (THEN (MEASURE-INDUCT+ "length(tl)" ("tl")) (LABEL "ih" -1) (SKEEP)
+     (LABEL "m" -2) (LABEL "g" 1) (EXPAND "parts" "m")
+     (SPREAD (CASE "null?(x!1)")
+      ((THEN (ASSERT) (EXPAND "member" "m") (EXPAND "member" "m") (ASSERT)
+        (REPLACE "m" "g") (ASSERT) (EXPAND "append" "g")
+        (USE "null_tl_eq" ("tl" "x!1")) (ASSERT) (REPLACE -1 "g")
+        (USE "perm_AC_reflexive" ("l" "null[first_order_term]")) (ASSERT))
+       (THEN (ASSERT) (REWRITE "member_append_ch" "m") (INST "ih" "cdr(x!1)")
+        (USE "length_cdr_lt" ("l" "x!1")) (ASSERT)
+        (USE "cons_car_cdr" ("l" "x!1")) (ASSERT)
+        (SPREAD (SPLIT "m")
+         ((THEN
+           (USE "member_cons_left"
+                ("ch" "ch" "v" "car(x!1)" "lch" "parts(cdr(x!1))"))
+           (ASSERT) (SKOLEM -1 "ch0") (FLATTEN) (REPLACE -2 "g")
+           (INST "ih" "ch0") (ASSERT) (REWRITE "append_cons_term" "g")
+           (USE "perm_AC_cons_cong"
+                ("tl1" "append(ch0`1, ch0`2)" "tl2" "cdr(x!1)" "v" "car(x!1)"))
+           (ASSERT))
+          (THEN
+           (USE "member_cons_right"
+                ("ch" "ch" "v" "car(x!1)" "lch" "parts(cdr(x!1))"))
+           (ASSERT) (SKOLEM -1 "ch0") (FLATTEN) (REPLACE -2 "g")
+           (INST "ih" "ch0") (ASSERT)
+           (USE "perm_AC_swap"
+                ("l1" "ch0`1" "l2" "(: car(x!1) :)" "l3" "ch0`2"))
+           (REWRITE "append_singleton" -1) (REWRITE "append_singleton" -1)
+           (USE "perm_AC_cons_cong"
+                ("tl1" "append(ch0`1, ch0`2)" "tl2" "cdr(x!1)" "v" "car(x!1)"))
+           (ASSERT)
+           (USE "perm_AC_trans"
+                ("l1" "append(ch0`1, cons(car(x!1), ch0`2))" "l2"
+                 "cons(car(x!1), append(ch0`1, ch0`2))" "l3" "x!1"))
+           (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|parts_members| 0
+  (|parts_members-1| NIL 4006787922
+   (""
+    (THEN (MEASURE-INDUCT+ "length(tl)" ("tl")) (LABEL "ih" -1) (SKEEP)
+     (LABEL "m" -2) (LABEL "g" 1) (EXPAND "parts" "m")
+     (SPREAD (CASE "null?(x!1)")
+      ((THEN (ASSERT) (EXPAND "member" "m") (EXPAND "member" "m") (ASSERT)
+        (REPLACE "m" "g") (ASSERT) (SKEEP) (EXPAND "member") (ASSERT))
+       (THEN (ASSERT) (REWRITE "member_append_ch" "m") (INST "ih" "cdr(x!1)")
+        (USE "length_cdr_lt" ("l" "x!1")) (ASSERT)
+        (SPREAD (SPLIT "m")
+         ((THEN
+           (USE "member_cons_left"
+                ("ch" "ch" "v" "car(x!1)" "lch" "parts(cdr(x!1))"))
+           (ASSERT) (SKOLEM -1 "ch0") (FLATTEN) (REPLACE -2 "g")
+           (INST "ih" "ch0") (ASSERT) (SKEEP) (INST "ih" "v")
+           (REWRITE "member_tl_cons") (USE "member_cdr" ("u" "v" "l" "x!1"))
+           (USE "member_car" ("l" "x!1")) (GROUND))
+          (THEN
+           (USE "member_cons_right"
+                ("ch" "ch" "v" "car(x!1)" "lch" "parts(cdr(x!1))"))
+           (ASSERT) (SKOLEM -1 "ch0") (FLATTEN) (REPLACE -2 "g")
+           (INST "ih" "ch0") (ASSERT) (SKEEP) (INST "ih" "v")
+           (REWRITE "member_tl_cons") (USE "member_cdr" ("u" "v" "l" "x!1"))
+           (USE "member_car" ("l" "x!1")) (GROUND))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|parts_prop| 0
+  (|parts_prop-1| NIL 4006755265
+   ("" (THEN (SKEEP) (USE "parts_perm") (USE "parts_members") (ASSERT)) NIL)
+   NIL SHOSTAK))
+ (|parts_all_right| 0
+  (|parts_all_right-1| NIL 4006755265
+   (""
+    (THEN (MEASURE-INDUCT+ "length(tl)" ("tl")) (LABEL "ih" -1) (SKEEP)
+     (LABEL "g" 1) (EXPAND "parts" "g")
+     (SPREAD (CASE "null?(x!1)")
+      ((THEN (ASSERT) (USE "null_tl_eq" ("tl" "x!1")) (ASSERT) (REPLACE -1 "g")
+        (EXPAND "member" "g") (ASSERT))
+       (THEN (ASSERT) (REWRITE "member_append_ch" "g") (FLATTEN)
+        (INST "ih" "cdr(x!1)") (USE "length_cdr_lt" ("l" "x!1")) (ASSERT)
+        (USE "cons_right_member"
+             ("ch" "(null[first_order_term], cdr(x!1))" "lch" "parts(cdr(x!1))"
+              "v" "car(x!1)"))
+        (ASSERT) (USE "cons_car_cdr" ("l" "x!1")) (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|member_proper| 0
+  (|member_proper-1| NIL 4006755265
+   (""
+    (THEN (MEASURE-INDUCT+ "length(lch)" ("lch")) (LABEL "ih" -1) (SKEEP)
+     (LABEL "g" 1)
+     (SPREAD (CASE "null?(x!1)")
+      ((THEN (EXPAND "proper" "g") (EXPAND "member" "g") (ASSERT))
+       (THEN (INST "ih" "cdr(x!1)") (INST "ih" "ch")
+        (USE "length_cdr_ch" ("lch" "x!1")) (ASSERT) (EXPAND "proper" "g")
+        (ASSERT) (LIFT-IF "g") (USE "member_ch_cons" ("ch" "ch" "lch" "x!1"))
+        (USE "member_ch_cons"
+             ("ch" "ch" "lch" "cons(car(x!1), proper(cdr(x!1)))"))
+        (ASSERT) (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|bipartitions_prop| 0
+  (|bipartitions_prop-1| NIL 4006755265
+   (""
+    (THEN (SKEEP) (EXPAND "bipartitions") (REWRITE "member_proper") (FLATTEN)
+     (USE "parts_prop") (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|bipartitions_nonempty| 0
+  (|bipartitions_nonempty-1| NIL 4006755265
+   (""
+    (THEN (SKEEP) (USE "parts_all_right" ("tl" "cdr(tl)"))
+     (USE "cons_left_member"
+          ("ch" "(null[first_order_term], cdr(tl))" "lch" "parts(cdr(tl))" "v"
+           "car(tl)"))
+     (ASSERT)
+     (USE "member_ch_nonempty"
+          ("ch" "((: car(tl) :), cdr(tl))" "lch" "bipartitions(tl)"))
+     (SPREAD (SPLIT -1)
+      ((PROPAX)
+       (THEN (HIDE 2) (EXPAND "bipartitions") (REWRITE "member_proper")
+        (EXPAND "parts" 1) (ASSERT) (REWRITE "member_append_ch") (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|member_pairs_with| 0
+  (|member_pairs_with-1| NIL 4006755265
+   (""
+    (THEN (MEASURE-INDUCT+ "length(lch)" ("lch")) (LABEL "ih" -1) (SKEEP)
+     (LABEL "m" -2) (LABEL "g" 1) (EXPAND "pairs_with" "m")
+     (SPREAD (CASE "null?(x!1)")
+      ((THEN (ASSERT) (EXPAND "member" "m") (PROPAX))
+       (THEN (ASSERT) (EXPAND "member" "m") (ASSERT)
+        (SPREAD (SPLIT "m")
+         ((THEN (REPLACE "m" "g") (ASSERT) (EXPAND "member" "g") (ASSERT))
+          (THEN (INST "ih" "cdr(x!1)") (INST "ih" "ch" "q")
+           (USE "length_cdr_ch" ("lch" "x!1")) (ASSERT) (FLATTEN) (ASSERT)
+           (EXPAND "member" "g") (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|member_prod| 0
+  (|member_prod-1| NIL 4006755265
+   (""
+    (THEN (MEASURE-INDUCT+ "length(lch1)" ("lch1")) (LABEL "ih" -1) (SKEEP)
+     (LABEL "m" -2) (LABEL "g" 1) (EXPAND "prod" "m")
+     (SPREAD (CASE "null?(x!1)")
+      ((THEN (ASSERT) (EXPAND "member" "m") (PROPAX))
+       (THEN (ASSERT) (REWRITE "member_append_q" "m")
+        (SPREAD (SPLIT "m")
+         ((THEN
+           (USE "member_pairs_with" ("q" "q" "ch" "car(x!1)" "lch" "lch2"))
+           (ASSERT) (FLATTEN) (EXPAND "member" "g" 1) (ASSERT))
+          (THEN (INST "ih" "cdr(x!1)") (INST "ih" "lch2" "q")
+           (USE "length_cdr_ch" ("lch" "x!1")) (ASSERT) (FLATTEN)
+           (EXPAND "member" "g" 1) (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|prod_nonempty| 0
+  (|prod_nonempty-1| NIL 4006755265
+   (""
+    (THEN (SKEEP) (EXPAND "prod") (ASSERT) (EXPAND "pairs_with") (ASSERT)
+     (EXPAND "append") (ASSERT))
+    NIL)
+   NIL SHOSTAK)))
+

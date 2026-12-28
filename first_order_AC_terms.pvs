@@ -1,0 +1,669 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%  First-order terms with A, C and AC symbols (Antiunify th) %%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Mariano Miguel Moscato      AMA/NASA LaRC Formal Methods
+% Maria Julia Dias Lima       Universidade de Brasilia
+% Marcos Mercandeli Rodrigues Universidade de Brasilia
+% Temur Kutsia                RISC/Johannes Kepler Universitaet Linz
+% Thaynara Arielly de Lima    Universidade Federal de Goias
+% Mauricio Ayala-Rincon       Universidade Federal de Goias,
+%                             Universidade de Brasilia
+%
+%    Last modified 19th December, 2026
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+% Conservative extension of first_order_terms and first_order_substitution:
+% neither theory (nor the datatype first_order_term) is modified.
+%
+% Function symbols are classified by two predicates: A_symbol (associative)
+% and C_symbol (commutative). A symbol is AC if it satisfies both, A (resp.
+% C) if it satisfies only A_symbol (resp. C_symbol), and free if it
+% satisfies neither. A, C and AC symbols are binary: an AC-term is a
+% first-order term in which every application of an A or C symbol has a
+% pair as argument. As for C-terms, no ASSUMPTION is placed on A_symbol
+% and C_symbol; the restriction is expressed by the predicate AC_term?.
+%
+% Terms are kept binary. Equality modulo A and AC will be defined through
+% the list flat(f)(t) of the maximal arguments of t that are not headed by
+% the binary application of f, and build(f)(l) is the right-associated
+% application of f to a nonempty list l. The size of a term with flattened
+% arguments s1,...,sn is 2(n-1) + size(s1) + ... + size(sn), independently
+% of its bracketing (flat_size and build_size); this is the basis of the
+% termination argument of the decomposition rules for A and AC symbols.
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+first_order_AC_terms[(IMPORTING first_order_substitution)
+                     A_symbol, C_symbol: PRED[f_symbol]]: THEORY
+BEGIN
+
+% C-terms are used for subs_pair_preserved and for the conservativity result
+IMPORTING first_order_C_terms[C_symbol]
+
+a: VAR constant
+X: VAR variable
+f: VAR f_symbol
+t, t1, t2, s, u: VAR first_order_term
+l, l1, l2: VAR list[first_order_term]
+nel, nel1, nel2: VAR (cons?[first_order_term])
+sigma, delta: VAR sub
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  AC-terms  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% binary symbols: those that are A, C or AC
+bin_symbol?(f): bool = A_symbol(f) OR C_symbol(f)
+
+% AC symbols: those that are both A and C
+AC_symbol?(f): bool = A_symbol(f) AND C_symbol(f)
+
+% every binary symbol occurring in t is applied to a pair
+AC_term?(t): RECURSIVE bool =
+    CASES t OF
+       const(a): TRUE,
+       variable(X): TRUE,
+       unit: TRUE,
+       pair(t1, t2): AC_term?(t1) AND AC_term?(t2),
+       app(f, arg): AC_term?(arg) AND (bin_symbol?(f) IMPLIES pair?(arg))
+    ENDCASES
+MEASURE t BY <<
+
+% unfolding of AC_term? in terms of recognizers and accessors
+AC_term_unfold: LEMMA
+    AC_term?(t) =
+      ((pair?(t) IMPLIES AC_term?(term1(t)) AND AC_term?(term2(t))) AND
+       (app?(t) IMPLIES AC_term?(arg(t)) AND (bin_symbol?(f_sym(t)) IMPLIES pair?(arg(t)))))
+%|- AC_term_unfold : PROOF
+%|- (then (skeep) (expand "AC_term?" 1 1) (lift-if) (ground))
+%|- QED
+
+AC_term: TYPE+ = (AC_term?) CONTAINING unit
+%|- AC_term_TCC1 : PROOF
+%|- (grind)
+%|- QED
+
+act, act1, act2: VAR AC_term
+
+% closure of AC-terms under the constructors
+const_is_AC_term: JUDGEMENT const(a) HAS_TYPE AC_term
+%|- const_is_AC_term : PROOF
+%|- (grind)
+%|- QED
+
+var_is_AC_term: JUDGEMENT variable(X) HAS_TYPE AC_term
+%|- var_is_AC_term : PROOF
+%|- (grind)
+%|- QED
+
+unit_is_AC_term: JUDGEMENT unit HAS_TYPE AC_term
+%|- unit_is_AC_term : PROOF
+%|- (grind)
+%|- QED
+
+pair_is_AC_term: JUDGEMENT pair(act1, act2) HAS_TYPE AC_term
+%|- pair_is_AC_term : PROOF
+%|- (then (skosimp* :preds? t) (grind))
+%|- QED
+
+app_free_is_AC_term: JUDGEMENT
+    app(f: {f | NOT bin_symbol?(f)}, act) HAS_TYPE AC_term
+%|- app_free_is_AC_term : PROOF
+%|- (then (skosimp* :preds? t) (grind))
+%|- QED
+
+AC_term_app_bin: LEMMA
+    bin_symbol?(f) IMPLIES AC_term?(app(f, pair(act1, act2)))
+%|- AC_term_app_bin : PROOF
+%|- (then (skosimp* :preds? t) (grind))
+%|- QED
+
+% closure of AC-terms under the accessors
+term1_AC_term: JUDGEMENT term1(act: {act | pair?(act)}) HAS_TYPE AC_term
+%|- term1_AC_term : PROOF
+%|- (then (skosimp* :preds? t) (lemma "AC_term_unfold") (inst - "act!1") (ground))
+%|- QED
+
+term2_AC_term: JUDGEMENT term2(act: {act | pair?(act)}) HAS_TYPE AC_term
+%|- term2_AC_term : PROOF
+%|- (then (skosimp* :preds? t) (lemma "AC_term_unfold") (inst - "act!1") (ground))
+%|- QED
+
+arg_AC_term: JUDGEMENT arg(act: {act | app?(act)}) HAS_TYPE AC_term
+%|- arg_AC_term : PROOF
+%|- (then (skosimp* :preds? t) (lemma "AC_term_unfold") (inst - "act!1") (ground))
+%|- QED
+
+% binary symbols in AC-terms are applied to pairs
+AC_term_app_bin_pair: LEMMA
+    app?(act) AND bin_symbol?(f_sym(act)) IMPLIES pair?(arg(act))
+%|- AC_term_app_bin_pair : PROOF
+%|- (then (skosimp* :preds? t) (lemma "AC_term_unfold") (inst - "act!1") (ground))
+%|- QED
+
+AC_term_app_iff: LEMMA
+    AC_term?(app(f, t)) IFF (AC_term?(t) AND (bin_symbol?(f) IMPLIES pair?(t)))
+%|- AC_term_app_iff : PROOF
+%|- (grind)
+%|- QED
+
+AC_term_pair_iff: LEMMA
+    AC_term?(pair(t1, t2)) IFF (AC_term?(t1) AND AC_term?(t2))
+%|- AC_term_pair_iff : PROOF
+%|- (grind)
+%|- QED
+
+% without binary symbols every first-order term is an AC-term
+AC_term_no_bin_symbols: LEMMA
+    (FORALL f: NOT bin_symbol?(f)) IMPLIES AC_term?(t)
+%|- AC_term_no_bin_symbols : PROOF
+%|- (then (induct "t") (grind))
+%|- QED
+
+% subterms of AC-terms are AC-terms
+AC_term_subterms: LEMMA
+    AC_term?(t) AND member(s, subterms(t)) IMPLIES AC_term?(s)
+%|- AC_term_subterms : PROOF
+%|- (spread (induct "t")
+%|-  ((grind) (grind) (grind)
+%|-   (then (skosimp*) (inst - "s!1") (inst - "s!1") (grind))
+%|-   (then (skosimp*) (inst - "s!1") (grind))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  AC-substitutions  %%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% an AC-substitution maps every variable to an AC-term
+AC_sub?(sigma): bool = FORALL X: AC_term?(subs(sigma)(X))
+
+AC_sub: TYPE+ = (AC_sub?) CONTAINING null[basic_sub]
+%|- AC_sub_TCC1 : PROOF
+%|- (grind)
+%|- QED
+
+acsigma, acdelta: VAR AC_sub
+
+% equivalently, the image of sigma consists of AC-terms
+AC_sub_img: LEMMA
+    AC_sub?(sigma) IFF (FORALL t: member(t, img(sigma)) IMPLIES AC_term?(t))
+%|- AC_sub_img : PROOF
+%|- (then (skeep) (expand "AC_sub?") (expand "img") (expand "dom") (grind))
+%|- QED
+
+AC_sub_basic: LEMMA
+    AC_term?(t) AND AC_term?(s) IMPLIES AC_term?(subs((X, t), s))
+%|- AC_sub_basic : PROOF
+%|- (then (induct "s") (grind))
+%|- QED
+
+AC_sub_cons: LEMMA
+    AC_term?(t) AND AC_sub?(sigma) IMPLIES AC_sub?(cons((X, t), sigma))
+%|- AC_sub_cons : PROOF
+%|- (then (skeep) (expand "AC_sub?") (skolem 1 "Y") (inst - "Y")
+%|-       (expand "subs" 1) (expand "subs" 1) (expand "subs" -2)
+%|-       (use "AC_sub_basic") (assert))
+%|- QED
+
+% a sufficient syntactic criterion: every binding has an AC-term as image
+AC_sub_every: LEMMA
+    every(LAMBDA (b: basic_sub): AC_term?(b`2))(sigma) IMPLIES AC_sub?(sigma)
+%|- AC_sub_every : PROOF
+%|- (spread (induct "sigma")
+%|-  ((grind)
+%|-   (then (skosimp) (expand "every" -2) (flatten) (assert) (use "AC_sub_cons")
+%|-         (inst - "cons1_var!1`1") (assert)
+%|-         (case-replace "(cons1_var!1`1, cons1_var!1`2) = cons1_var!1") (assert)
+%|-         (apply-extensionality))))
+%|- QED
+
+% applying an AC-substitution to an AC-term yields an AC-term
+subs_AC_term: LEMMA
+    AC_sub?(sigma) AND AC_term?(t) IMPLIES AC_term?(subs(sigma)(t))
+%|- subs_AC_term : PROOF
+%|- (spread (induct "t")
+%|-  ((then (skosimp*) (rewrite "subs_const") (grind))
+%|-   (grind)
+%|-   (then (skosimp*) (rewrite "subs_unit") (grind))
+%|-   (then (skosimp*) (rewrite "subs_pair") (grind))
+%|-   (then (skosimp*) (rewrite "subs_app") (use "subs_pair_preserved") (grind))))
+%|- QED
+
+subs_is_AC_term: JUDGEMENT subs(acsigma)(act) HAS_TYPE AC_term
+%|- subs_is_AC_term : PROOF
+%|- (then (skosimp* :preds? t) (use "subs_AC_term") (assert))
+%|- QED
+
+% composition of AC-substitutions is an AC-substitution
+append_AC_sub: LEMMA
+    AC_sub?(sigma) AND AC_sub?(delta) IMPLIES AC_sub?(append(sigma, delta))
+%|- append_AC_sub : PROOF
+%|- (then (skeep) (expand "AC_sub?" 1) (skolem 1 "Y") (expand "subs" 1)
+%|-       (rewrite "subs_append2") (use "subs_AC_term") (assert)
+%|-       (expand "AC_sub?" -) (inst - "Y") (grind))
+%|- QED
+
+append_is_AC_sub: JUDGEMENT append(acsigma, acdelta) HAS_TYPE AC_sub
+%|- append_is_AC_sub : PROOF
+%|- (then (skosimp* :preds? t) (use "append_AC_sub") (assert))
+%|- QED
+
+% renamings are AC-substitutions
+renaming_is_AC_sub: JUDGEMENT renaming SUBTYPE_OF AC_sub
+%|- renaming_is_AC_sub : PROOF
+%|- (then (skosimp* :preds? t) (rewrite "AC_sub_img") (expand "renaming?") (skeep)
+%|-       (inst - "t") (grind))
+%|- QED
+
+% AC_sub? is invariant under extensional equality of substitutions
+equal_AC_sub: LEMMA
+    equal?(sigma, delta) AND AC_sub?(sigma) IMPLIES AC_sub?(delta)
+%|- equal_AC_sub : PROOF
+%|- (then (skeep) (expand "AC_sub?") (expand "equal?") (skolem 1 "Y")
+%|-       (inst - "Y") (inst - "Y") (assert))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%  Flattening  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% membership in an append of lists
+member_append_iff: LEMMA
+    member(u, append(l1, l2)) IFF (member(u, l1) OR member(u, l2))
+%|- member_append_iff : PROOF
+%|- (then (induct "l1") (grind))
+%|- QED
+
+% list facts used below
+append_cons_l: LEMMA cons?(l1) IMPLIES cons?(append(l1, l2))
+%|- append_cons_l : PROOF
+%|- (then (skeep) (expand "append") (assert))
+%|- QED
+
+length_cdr_lt: LEMMA cons?(l) IMPLIES length(cdr(l)) < length(l)
+%|- length_cdr_lt : PROOF
+%|- (then (skeep) (expand "length" 1 2) (assert))
+%|- QED
+
+member_cdr: LEMMA cons?(l) AND member(u, cdr(l)) IMPLIES member(u, l)
+%|- member_cdr : PROOF
+%|- (then (skeep) (expand "member" 1) (assert))
+%|- QED
+
+member_car: LEMMA cons?(l) IMPLIES member(car(l), l)
+%|- member_car : PROOF
+%|- (grind)
+%|- QED
+
+member_singleton_list: LEMMA member(u, (: t :)) = (u = t)
+%|- member_singleton_list : PROOF
+%|- (grind)
+%|- QED
+
+length_cons: LEMMA cons?(l) IMPLIES length(l) = 1 + length(cdr(l))
+%|- length_cons : PROOF
+%|- (then (skeep) (expand "length" 1 1) (assert))
+%|- QED
+
+length_null_l: LEMMA null?(l) IMPLIES length(l) = 0
+%|- length_null_l : PROOF
+%|- (then (skeep) (expand "length" 1 1) (assert))
+%|- QED
+
+append_singleton: LEMMA append((: t :), l) = cons(t, l)
+%|- append_singleton : PROOF
+%|- (grind)
+%|- QED
+
+cons_car_cdr: LEMMA cons?(l) IMPLIES cons(car(l), cdr(l)) = l
+%|- cons_car_cdr : PROOF
+%|- (then (skeep) (decompose-equality 1))
+%|- QED
+
+cons_car_null: LEMMA cons?(l) AND null?(cdr(l)) IMPLIES l = (: car(l) :)
+%|- cons_car_null : PROOF
+%|- (then (skeep) (decompose-equality 1) (grind))
+%|- QED
+
+vars_list_cons: LEMMA cons?(l) IMPLIES vars(l) = union(vars(car(l)), vars(cdr(l)))
+%|- vars_list_cons : PROOF
+%|- (then (skeep) (expand "vars" 1 1) (assert))
+%|- QED
+
+vars_list_null: LEMMA null?(l) IMPLIES vars(l) = emptyset[variable]
+%|- vars_list_null : PROOF
+%|- (then (skeep) (expand "vars" 1 1) (assert))
+%|- QED
+
+vars_list_singleton: LEMMA vars((: t :)) = vars(t)
+%|- vars_list_singleton : PROOF
+%|- (then (skeep) (use "vars_list_cons" ("l" "(: t :)")) (assert)
+%|-       (use "vars_list_null" ("l" "cdr((: t :))")) (assert) (replace -2)
+%|-       (replace -1) (rewrite "union_empty"))
+%|- QED
+
+size_app_pair: LEMMA size(app(f, pair(t1, t2))) = 2 + size(t1) + size(t2)
+%|- size_app_pair : PROOF
+%|- (then (skeep) (expand "size" 1 1) (expand "size" 1 1) (assert))
+%|- QED
+
+vars_app_pair: LEMMA vars(app(f, pair(t1, t2))) = union(vars(t1), vars(t2))
+%|- vars_app_pair : PROOF
+%|- (then (skeep) (expand "vars" 1 1) (expand "vars" 1 1) (propax))
+%|- QED
+
+% t is a binary application of f
+f_app?(f)(t): bool = app?(t) AND f_sym(t) = f AND pair?(arg(t))
+
+f_app_size: LEMMA
+    f_app?(f)(t) IMPLIES size(t) = 2 + size(term1(arg(t))) + size(term2(arg(t)))
+%|- f_app_size : PROOF
+%|- (then (skeep) (expand "f_app?") (flatten) (expand "size" 1 1) (assert)
+%|-       (expand "size" 1 1) (assert))
+%|- QED
+
+f_app_size_lt: LEMMA
+    f_app?(f)(t) IMPLIES
+      size(term1(arg(t))) < size(t) AND size(term2(arg(t))) < size(t)
+%|- f_app_size_lt : PROOF
+%|- (then (skeep) (use "f_app_size") (assert)
+%|-       (typepred "size(term1(arg(t)))") (typepred "size(term2(arg(t)))") (assert))
+%|- QED
+
+% the maximal arguments of t that are not binary applications of f
+flat(f)(t): RECURSIVE list[first_order_term] =
+    IF f_app?(f)(t) THEN append(flat(f)(term1(arg(t))), flat(f)(term2(arg(t))))
+    ELSE (: t :)
+    ENDIF
+MEASURE size(t)
+%|- flat_TCC1 : PROOF
+%|- (then (skeep) (use "f_app_size_lt") (assert))
+%|- QED
+%|- flat_TCC2 : PROOF
+%|- (then (skeep) (use "f_app_size_lt") (assert))
+%|- QED
+
+flat_not_f_app: LEMMA
+    NOT f_app?(f)(t) IMPLIES flat(f)(t) = (: t :)
+%|- flat_not_f_app : PROOF
+%|- (then (skeep) (expand "flat") (assert))
+%|- QED
+
+flat_f_app: LEMMA
+    flat(f)(app(f, pair(t1, t2))) = append(flat(f)(t1), flat(f)(t2))
+%|- flat_f_app : PROOF
+%|- (then (skeep) (expand "flat" 1 1) (expand "f_app?") (assert))
+%|- QED
+
+flat_f_app_t: LEMMA
+    f_app?(f)(t) IMPLIES
+      flat(f)(t) = append(flat(f)(term1(arg(t))), flat(f)(term2(arg(t))))
+%|- flat_f_app_t : PROOF
+%|- (then (skeep) (expand "flat" 1 1) (assert))
+%|- QED
+
+flat_member_f_app: LEMMA
+    f_app?(f)(t) IMPLIES
+      (member(u, flat(f)(t)) IFF
+        (member(u, flat(f)(term1(arg(t)))) OR member(u, flat(f)(term2(arg(t))))))
+%|- flat_member_f_app : PROOF
+%|- (then (skeep) (use "flat_f_app_t") (assert) (replace -1) (rewrite "member_append_iff"))
+%|- QED
+
+vars_f_app: LEMMA
+    f_app?(f)(t) IMPLIES vars(t) = union(vars(term1(arg(t))), vars(term2(arg(t))))
+%|- vars_f_app : PROOF
+%|- (then (skeep) (expand "f_app?") (flatten) (expand "vars" 1 1) (assert)
+%|-       (expand "vars" 1 1) (assert))
+%|- QED
+
+flat_cons: LEMMA cons?(flat(f)(t))
+%|- flat_cons : PROOF
+%|- (then (skolem 1 ("f" "_")) (measure-induct+ "size(t)" ("t")) (expand "flat" 1) (lift-if)
+%|-       (spread (split)
+%|-        ((then (flatten) (use "f_app_size_lt") (assert) (flatten)
+%|-               (inst - "term1(arg(x!1))") (assert) (use "append_cons_l") (assert))
+%|-         (then (flatten) (assert)))))
+%|- QED
+
+% the arguments of a binary application of f are not binary applications of f
+flat_member: LEMMA
+    member(u, flat(f)(t)) IMPLIES NOT f_app?(f)(u)
+%|- flat_member : PROOF
+%|- (then (skolem 1 ("f" "_" "u")) (measure-induct+ "size(t)" ("t")) (label "ih" -1) (flatten)
+%|-       (spread (case "f_app?(f)(x!1)")
+%|-        ((then (copy -1) (expand "f_app?" -1) (flatten)
+%|-               (use "flat_member_f_app" ("f" "f" "t" "x!1" "u" "u"))
+%|-               (use "f_app_size_lt" ("f" "f" "t" "x!1"))
+%|-               (inst-cp "ih" "term1(arg(x!1))") (inst "ih" "term2(arg(x!1))") (ground))
+%|-         (then (use "flat_not_f_app" ("f" "f" "t" "x!1"))
+%|-               (use "member_singleton_list" ("u" "u" "t" "x!1")) (ground)))))
+%|- QED
+
+% sum of the sizes of a list of terms
+size_sum(l): RECURSIVE nat =
+    IF null?(l) THEN 0 ELSE size(car(l)) + size_sum(cdr(l)) ENDIF
+MEASURE length(l)
+
+size_sum_cons: LEMMA cons?(l) IMPLIES size_sum(l) = size(car(l)) + size_sum(cdr(l))
+%|- size_sum_cons : PROOF
+%|- (then (skeep) (expand "size_sum" 1 1) (assert))
+%|- QED
+
+size_sum_null: LEMMA null?(l) IMPLIES size_sum(l) = 0
+%|- size_sum_null : PROOF
+%|- (then (skeep) (expand "size_sum" 1 1) (assert))
+%|- QED
+
+size_sum_append: LEMMA
+    size_sum(append(l1, l2)) = size_sum(l1) + size_sum(l2)
+%|- size_sum_append : PROOF
+%|- (then (induct "l1") (grind))
+%|- QED
+
+size_sum_singleton: LEMMA size_sum((: t :)) = size(t)
+%|- size_sum_singleton : PROOF
+%|- (grind)
+%|- QED
+
+% size of a term in terms of its flattened arguments
+flat_size: LEMMA
+    size(t) + 2 = 2 * length(flat(f)(t)) + size_sum(flat(f)(t))
+%|- flat_size : PROOF
+%|- (then (skolem 1 ("f" "_")) (measure-induct+ "size(t)" ("t")) (expand "flat" 1) (lift-if)
+%|-       (spread (split)
+%|-        ((then (flatten) (use "f_app_size_lt") (use "f_app_size") (assert) (flatten)
+%|-               (inst-cp - "term1(arg(x!1))") (inst - "term2(arg(x!1))")
+%|-               (rewrite "length_append") (rewrite "size_sum_append") (ground))
+%|-         (then (flatten) (rewrite "size_sum_singleton") (assert)))))
+%|- QED
+
+flat_member_size: LEMMA
+    member(u, flat(f)(t)) IMPLIES size(u) <= size(t)
+%|- flat_member_size : PROOF
+%|- (then (skolem 1 ("f" "_" "u")) (measure-induct+ "size(t)" ("t")) (label "ih" -1) (flatten)
+%|-       (spread (case "f_app?(f)(x!1)")
+%|-        ((then (copy -1) (expand "f_app?" -1) (flatten)
+%|-               (use "flat_member_f_app" ("f" "f" "t" "x!1" "u" "u"))
+%|-               (use "f_app_size_lt" ("f" "f" "t" "x!1"))
+%|-               (inst-cp "ih" "term1(arg(x!1))") (inst "ih" "term2(arg(x!1))") (ground))
+%|-         (then (use "flat_not_f_app" ("f" "f" "t" "x!1"))
+%|-               (use "member_singleton_list" ("u" "u" "t" "x!1")) (ground)))))
+%|- QED
+
+flat_member_size_lt: LEMMA
+    f_app?(f)(t) AND member(u, flat(f)(t)) IMPLIES size(u) < size(t)
+%|- flat_member_size_lt : PROOF
+%|- (then (skeep) (expand "flat" -2) (assert) (rewrite "member_append_iff")
+%|-       (use "f_app_size_lt") (assert) (flatten)
+%|-       (use "flat_member_size" ("f" "f" "t" "term1(arg(t))" "u" "u"))
+%|-       (use "flat_member_size" ("f" "f" "t" "term2(arg(t))" "u" "u"))
+%|-       (ground))
+%|- QED
+
+% the flattened arguments of an AC-term are AC-terms
+flat_AC_term: LEMMA
+    AC_term?(t) AND member(u, flat(f)(t)) IMPLIES AC_term?(u)
+%|- flat_AC_term : PROOF
+%|- (then (skolem 1 ("f" "_" "u")) (measure-induct+ "size(t)" ("t")) (label "ih" -1) (flatten)
+%|-       (spread (case "f_app?(f)(x!1)")
+%|-        ((then (copy -1) (expand "f_app?" -1) (flatten)
+%|-               (use "flat_member_f_app" ("f" "f" "t" "x!1" "u" "u"))
+%|-               (use "f_app_size_lt" ("f" "f" "t" "x!1"))
+%|-               (lemma "AC_term_unfold" ("t" "x!1")) (lemma "AC_term_unfold" ("t" "arg(x!1)"))
+%|-               (inst-cp "ih" "term1(arg(x!1))") (inst "ih" "term2(arg(x!1))") (ground))
+%|-         (then (use "flat_not_f_app" ("f" "f" "t" "x!1"))
+%|-               (use "member_singleton_list" ("u" "u" "t" "x!1")) (ground)))))
+%|- QED
+
+vars_flat: LEMMA vars(flat(f)(t)) = vars(t)
+%|- vars_flat : PROOF
+%|- (then (skolem 1 ("f" "_")) (measure-induct+ "size(t)" ("t")) (label "ih" -1)
+%|-       (spread (case "f_app?(f)(x!1)")
+%|-        ((then (copy -1) (expand "f_app?" -1) (flatten)
+%|-               (use "flat_f_app_t" ("f" "f" "t" "x!1")) (use "vars_f_app" ("f" "f" "t" "x!1"))
+%|-               (use "vars_append" ("args1" "flat(f)(term1(arg(x!1)))"
+%|-                                   "args2" "flat(f)(term2(arg(x!1)))"))
+%|-               (use "f_app_size_lt" ("f" "f" "t" "x!1"))
+%|-               (inst-cp "ih" "term1(arg(x!1))") (inst "ih" "term2(arg(x!1))") (ground))
+%|-         (then (use "flat_not_f_app" ("f" "f" "t" "x!1"))
+%|-               (use "vars_list_singleton" ("t" "x!1")) (ground)))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%  Right-associated application  %%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% build(f)((: s1, s2, ..., sn :)) = f(s1, f(s2, ..., f(s(n-1), sn)...))
+build(f)(nel): RECURSIVE first_order_term =
+    IF null?(cdr(nel)) THEN car(nel)
+    ELSE app(f, pair(car(nel), build(f)(cdr(nel))))
+    ENDIF
+MEASURE length(nel)
+
+build_singleton: LEMMA build(f)((: u :)) = u
+%|- build_singleton : PROOF
+%|- (grind)
+%|- QED
+
+build_null_cdr: LEMMA null?(cdr(nel)) IMPLIES build(f)(nel) = car(nel)
+%|- build_null_cdr : PROOF
+%|- (then (skeep) (expand "build" 1 1) (assert))
+%|- QED
+
+build_cons: LEMMA
+    cons?(cdr(nel)) IMPLIES build(f)(nel) = app(f, pair(car(nel), build(f)(cdr(nel))))
+%|- build_cons : PROOF
+%|- (then (skeep) (expand "build" 1 1) (assert))
+%|- QED
+
+build_f_app: LEMMA
+    cons?(cdr(nel)) IMPLIES f_app?(f)(build(f)(nel))
+%|- build_f_app : PROOF
+%|- (then (skeep) (rewrite "build_cons") (grind))
+%|- QED
+
+append_cons: JUDGEMENT append(nel1, l) HAS_TYPE (cons?[first_order_term])
+%|- append_cons : PROOF
+%|- (then (skosimp* :preds? t) (expand "append") (assert))
+%|- QED
+
+% size of a right-associated application
+build_size: LEMMA
+    size(build(f)(nel)) + 2 = 2 * length(nel) + size_sum(nel)
+%|- build_size : PROOF
+%|- (then (skolem 1 ("f" "_")) (measure-induct+ "length(nel)" ("nel")) (label "ih" -1)
+%|-       (use "length_cons" ("l" "x!1")) (use "size_sum_cons" ("l" "x!1"))
+%|-       (spread (case "null?(cdr(x!1))")
+%|-        ((then (use "build_null_cdr" ("f" "f" "nel" "x!1"))
+%|-               (use "size_sum_null" ("l" "cdr(x!1)")) (use "length_null_l" ("l" "cdr(x!1)"))
+%|-               (assert) (replace*) (assert))
+%|-         (then (use "build_cons" ("f" "f" "nel" "x!1"))
+%|-               (use "size_app_pair" ("f" "f" "t1" "car(x!1)" "t2" "build(f)(cdr(x!1))"))
+%|-               (inst "ih" "cdr(x!1)") (assert) (replace*) (assert)))))
+%|- QED
+
+% splitting the arguments of a right-associated application
+build_append_size: LEMMA
+    size(build(f)(append(nel1, nel2))) = size(build(f)(nel1)) + size(build(f)(nel2)) + 2
+%|- build_append_size : PROOF
+%|- (then (skeep) (use "build_size" ("nel" "append(nel1, nel2)"))
+%|-       (use "build_size" ("nel" "nel1")) (use "build_size" ("nel" "nel2"))
+%|-       (rewrite "length_append") (rewrite "size_sum_append") (assert))
+%|- QED
+
+% flattening a right-associated application of arguments that are not
+% binary applications of f gives back the arguments
+flat_build: LEMMA
+    (FORALL u: member(u, nel) IMPLIES NOT f_app?(f)(u)) IMPLIES
+      flat(f)(build(f)(nel)) = nel
+%|- flat_build : PROOF
+%|- (then (skolem 1 ("f" "_")) (measure-induct+ "length(nel)" ("nel")) (label "ih" -1) (flatten)
+%|-       (label "hyp" -2) (inst-cp "hyp" "car(x!1)") (use "member_car" ("l" "x!1")) (assert)
+%|-       (use "flat_not_f_app" ("f" "f" "t" "car(x!1)")) (assert)
+%|-       (spread (case "null?(cdr(x!1))")
+%|-        ((then (use "build_null_cdr" ("f" "f" "nel" "x!1"))
+%|-               (use "cons_car_null" ("l" "x!1")) (assert))
+%|-         (then (use "build_cons" ("f" "f" "nel" "x!1"))
+%|-               (use "flat_f_app" ("f" "f" "t1" "car(x!1)" "t2" "build(f)(cdr(x!1))"))
+%|-               (use "append_singleton" ("t" "car(x!1)" "l" "cdr(x!1)"))
+%|-               (use "cons_car_cdr" ("l" "x!1"))
+%|-               (inst "ih" "cdr(x!1)") (use "length_cons" ("l" "x!1")) (assert)
+%|-               (spread (case "FORALL u: member(u, cdr(x!1)) IMPLIES NOT f_app?(f)(u)")
+%|-                ((ground)
+%|-                 (then (skeep) (inst "hyp" "u") (use "member_cdr" ("l" "x!1" "u" "u"))
+%|-                       (assert))))))))
+%|- QED
+
+% flattening and rebuilding preserves the size
+build_flat_size: LEMMA size(build(f)(flat(f)(t))) = size(t)
+%|- build_flat_size_TCC1 : PROOF
+%|- (then (skeep) (use "flat_cons"))
+%|- QED
+%|- build_flat_size : PROOF
+%|- (then (skeep) (use "build_size" ("nel" "flat(f)(t)")) (use "flat_size") (assert))
+%|- QED
+
+build_AC_term: LEMMA
+    bin_symbol?(f) AND (FORALL u: member(u, nel) IMPLIES AC_term?(u)) IMPLIES
+      AC_term?(build(f)(nel))
+%|- build_AC_term : PROOF
+%|- (then (skolem 1 ("f" "_")) (measure-induct+ "length(nel)" ("nel")) (label "ih" -1) (flatten)
+%|-       (label "hyp" -3) (inst-cp "hyp" "car(x!1)") (use "member_car" ("l" "x!1")) (assert)
+%|-       (spread (case "null?(cdr(x!1))")
+%|-        ((then (use "build_null_cdr" ("f" "f" "nel" "x!1")) (assert))
+%|-         (then (use "build_cons" ("f" "f" "nel" "x!1"))
+%|-               (inst "ih" "cdr(x!1)") (use "length_cons" ("l" "x!1")) (assert)
+%|-               (spread (case "FORALL u: member(u, cdr(x!1)) IMPLIES AC_term?(u)")
+%|-                ((then (ground) (replace*) (rewrite "AC_term_app_iff")
+%|-                       (rewrite "AC_term_pair_iff") (ground))
+%|-                 (then (skeep) (inst "hyp" "u") (use "member_cdr" ("l" "x!1" "u" "u"))
+%|-                       (assert))))))))
+%|- QED
+
+vars_build: LEMMA vars(build(f)(nel)) = vars(nel)
+%|- vars_build : PROOF
+%|- (then (skolem 1 ("f" "_")) (measure-induct+ "length(nel)" ("nel")) (label "ih" -1)
+%|-       (use "vars_list_cons" ("l" "x!1"))
+%|-       (spread (case "null?(cdr(x!1))")
+%|-        ((then (use "build_null_cdr" ("f" "f" "nel" "x!1"))
+%|-               (use "vars_list_null" ("l" "cdr(x!1)"))
+%|-               (use "union_empty[variable]" ("a" "vars(car(x!1))")) (assert))
+%|-         (then (use "build_cons" ("f" "f" "nel" "x!1"))
+%|-               (use "vars_app_pair" ("f" "f" "t1" "car(x!1)" "t2" "build(f)(cdr(x!1))"))
+%|-               (inst "ih" "cdr(x!1)") (use "length_cons" ("l" "x!1")) (assert)))))
+%|- QED
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%  Conservativity w.r.t. C-terms  %%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% without A symbols, AC-terms are exactly the C-terms
+AC_term_no_A_symbols: LEMMA
+    (FORALL f: NOT A_symbol(f)) IMPLIES AC_term?(t) = C_term?(t)
+%|- AC_term_no_A_symbols : PROOF
+%|- (then (induct "t") (grind))
+%|- QED
+
+END first_order_AC_terms

@@ -1,0 +1,804 @@
+(|antiunif_AC_algorithm|
+ (|AUT_ext| 0
+  (|AUT_ext-1| NIL 4006898498
+   ("" (THEN (SKEEP) (DECOMPOSE-EQUALITY 1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|member_append_aut| 0
+  (|member_append_aut-1| NIL 4006898498
+   ("" (THEN (INDUCT "laut1") (GRIND)) NIL) NIL SHOSTAK))
+ (|member_append_cf| 0
+  (|member_append_cf-1| NIL 4006898498
+   (""
+    (SPREAD (INDUCT "l1")
+     ((THEN (SKEEP) (EXPAND "append") (EXPAND "member" 1 2) (ASSERT))
+      (THEN (SKEEP) (SKEEP) (INST -1 "n" "l2") (EXPAND "append" 1)
+       (EXPAND "member" 1 (1 2)) (GROUND))))
+    NIL)
+   NIL SHOSTAK))
+ (|in_conf_all_AUTs| 0
+  (|in_conf_all_AUTs-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (REWRITE "member_append_cf" -1) (LEMMA "all_AUTs_plc_member")
+     (INST - "P" "aut") (GROUND) (INST + "n") (EXPAND "in_conf?") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|step_conf?_TCC1| 0
+  (|step_conf?_TCC1-1| NIL 4006898494 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|step_conf?| SUBTYPE "aplc`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].cons?)"
+    (90 24 90 30))))
+ (|step_conf?_TCC2| 0
+  (|step_conf?_TCC2-1| NIL 4006898494 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|step_conf?| SUBTYPE
+    "car[(validConfiguration?[A_symbol, C_symbol])](aplc`1)"
+    "{c: (antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?) | list_adt[AUT[A_symbol, C_symbol]].cons?(c`unsolved)}"
+    (90 20 90 31))))
+ (|step_plc_TCC1| 0
+  (|step_plc_TCC1-1| NIL 4006898494 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|step_plc| SUBTYPE "aplc`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].cons?)"
+    (99 46 99 52))))
+ (|step_AUT_fresh| 0
+  (|step_AUT_fresh-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (EXPAND "step_plc") (LEMMA "all_AUTs_plc_member")
+     (INST - "(append(L, cdr(aplc`1)), aplc`2)" "aut") (ASSERT)
+     (SKOLEM -1 "c1") (FLATTEN)
+     (USE "member_append_cf" ("l1" "L" "l2" "cdr(aplc`1)" "n" "c1"))
+     (USE "member_cdr_confs" ("l" "aplc`1" "c" "c1"))
+     (USE "member_append_cf" ("l1" "aplc`1" "l2" "aplc`2" "n" "c1"))
+     (USE "in_conf_all_AUTs" ("P" "aplc" "n" "c1" "aut" "aut"))
+     (USE "all_AUTs_labels_in_vars" ("plc" "aplc" "aut" "aut")) (INST + "c1")
+     (EXPAND "in_conf?") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|valid_step_plc| 0
+  (|valid_step_plc-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (LABEL "hs" -1) (LABEL "hf" -2)
+     (SPREAD
+      (CASE
+          "FORALL (c1: (validConfiguration?)): member(c1, append(L, cdr(aplc`1))) IMPLIES (member(c1, aplc`1) OR step_from?(aplc, c1))")
+      ((THEN (LABEL "hc" -1) (EXPAND "step_from?" "hc")
+        (SPREAD (CASE "valid_plc?(aplc)")
+         ((THEN (EXPAND "valid_plc?" -1) (FLATTEN) (LABEL "U" -1)
+           (LABEL "V" -2) (EXPAND "step_plc" 1) (EXPAND "valid_plc?" 1)
+           (SPREAD (SPLIT 1)
+            ((SPREAD
+              (CASE
+                  "FORALL (aut1, aut2: AUT): member(aut1, all_AUTs(aplc)) AND member(aut2, all_AUTs(aplc)) AND aut1`label = aut2`label IMPLIES aut1 = aut2")
+              ((SPREAD
+                (CASE
+                    "FORALL (aut: AUT): member(aut, all_AUTs((append(L, cdr(aplc`1)), aplc`2))) AND member(aut`label, vars(aplc)) IMPLIES member(aut, all_AUTs(aplc))")
+                ((SPREAD
+                  (CASE
+                      "FORALL (aut1, aut2: AUT): member(aut1, all_AUTs((append(L, cdr(aplc`1)), aplc`2))) AND member(aut2, all_AUTs((append(L, cdr(aplc`1)), aplc`2))) AND aut1`label = aut2`label AND NOT member(aut1`label, vars(aplc)) IMPLIES aut1 = aut2")
+                  ((SPREAD
+                    (CASE
+                        "FORALL (aut1, aut2: AUT): member(aut1, all_AUTs((append(L, cdr(aplc`1)), aplc`2))) AND member(aut2, all_AUTs((append(L, cdr(aplc`1)), aplc`2))) AND aut1`label = aut2`label IMPLIES aut1 = aut2")
+                    ((THEN (LABEL "W" -1) (SKEEP) (INST "W" "aut1" "aut2")
+                      (GROUND))
+                     (THEN
+                      (USE "uniq_labels_transfer"
+                           ("plc" "aplc" "plcp"
+                            "(append(L, cdr(aplc`1)), aplc`2)"))
+                      (GROUND))))
+                   (THEN (SKEEP)
+                    (USE "step_AUT_fresh" ("aplc" "aplc" "L" "L" "aut" "aut1"))
+                    (USE "step_AUT_fresh" ("aplc" "aplc" "L" "L" "aut" "aut2"))
+                    (EXPAND "step_plc") (ASSERT) (SKOSIMP*)
+                    (EXPAND "fresh_unique?" "hf")
+                    (INST-CP "hf" "n!1" "n!2" "aut1" "aut2")
+                    (INST "hf" "n!2" "n!1" "aut1" "aut2") (GROUND))))
+                 (THEN (SKEEP) (EXPAND "step_plc")
+                  (USE "new_AUTs_old_or_fresh"
+                       ("plc" "aplc" "c" "car(aplc`1)" "L"
+                        "append(L, cdr(aplc`1))" "aut" "aut"))
+                  (GROUND))))
+               (THEN (SKEEP) (INST "U" "aut1" "aut2")
+                (USE "AUT_ext" ("aut1" "aut1" "aut2" "aut2")) (GROUND))))
+             (THEN (EXPAND "step_plc")
+              (USE "valid_plc_sol_cond_preserv"
+                   ("plc" "aplc" "c" "car(aplc`1)" "L"
+                    "append(L, cdr(aplc`1))"))
+              (USE "member_cdr_confs" ("l" "aplc`1" "c" "car(aplc`1)"))
+              (GROUND)))))
+          (THEN (TYPEPRED "aplc") (GROUND)))))
+       (THEN (SKEEP) (EXPAND "step_from?")
+        (USE "member_append_cf" ("l1" "L" "l2" "cdr(aplc`1)" "n" "c1"))
+        (USE "member_cdr_confs" ("l" "aplc`1" "c" "c1")) (INST "hs" "c1")
+        (EXPAND "step_conf?" "hs") (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|step_list_valid| 0
+  (|step_list_valid-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (EXPAND "step_list?")
+     (USE "valid_step_plc" ("aplc" "aplc" "L" "L")) (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|fresh_unique_single| 0
+  (|fresh_unique_single-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (EXPAND "fresh_unique?") (SKEEP)
+     (SPREAD (CASE "n1 = n AND n2 = n")
+      ((THEN (FLATTEN) (REPLACE -1) (REPLACE -2) (TYPEPRED "n")
+        (EXPAND "validConfiguration?" -1) (BETA) (FLATTEN) (EXPAND "in_conf?")
+        (USE "member_append_aut"
+             ("laut1" "n`unsolved" "laut2" "n`solved" "aut" "aut1"))
+        (USE "member_append_aut"
+             ("laut1" "n`unsolved" "laut2" "n`solved" "aut" "aut2"))
+        (USE "validity_label_unicity_eq"
+             ("laut" "append(n`unsolved, n`solved)" "aut1" "aut1" "aut2"
+              "aut2"))
+        (GROUND))
+       (THEN (EXPAND "member") (EXPAND "member") (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|fresh_unique_valid| 0
+  (|fresh_unique_valid-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (LABEL "hL" -1) (EXPAND "fresh_unique?") (SKEEP)
+     (INST-CP "hL" "n1") (INST "hL" "n2") (ASSERT)
+     (USE "member_append_cf" ("l1" "P`1" "l2" "P`2" "n" "n1"))
+     (USE "member_append_cf" ("l1" "P`1" "l2" "P`2" "n" "n2"))
+     (USE "in_conf_all_AUTs" ("P" "P" "n" "n1" "aut" "aut1"))
+     (USE "in_conf_all_AUTs" ("P" "P" "n" "n2" "aut" "aut2")) (TYPEPRED "P")
+     (EXPAND "valid_plc?" -1) (FLATTEN) (INST -1 "aut1" "aut2")
+     (USE "AUT_ext" ("aut1" "aut1" "aut2" "aut2")) (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|step_list_single| 0
+  (|step_list_single-1| NIL 4006898498
+   (""
+    (THEN (SKEEP)
+     (SPREAD
+      (CASE
+          "FORALL (n1: (validConfiguration?)): member(n1, (: n :)) IMPLIES step_conf?(aplc, n1)")
+      ((THEN (USE "fresh_unique_single" ("aplc" "aplc" "n" "n"))
+        (USE "step_list_valid" ("aplc" "aplc" "L" "(: n :)")) (GROUND))
+       (THEN (SKEEP) (EXPAND "member") (EXPAND "member") (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|step_conf_DecF_TCC1| 0
+  (|step_conf_DecF_TCC1-1| NIL 4006898494 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|step_conf_DecF| SUBTYPE "aplc"
+    "{plc: (antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].valid_plc?) | booleans.AND(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].cons?(plc`1), antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].match_DecFfree_conf?(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].car(plc`1)))}"
+    (218 72 218 76))))
+ (|step_conf_DecF_TCC2| 0
+  (|step_conf_DecF_TCC2-1| NIL 4006898494 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|step_conf_DecF| SUBTYPE "DecF[A_symbol, C_symbol](aplc)`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].cons?)"
+    (218 67 218 79))))
+ (|step_conf_DecF| 0
+  (|step_conf_DecF-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (TYPEPRED "DecF(aplc)") (BETA) (FLATTEN)
+     (USE "new_conf_DecF" ("plc" "aplc")) (USE "lbls_new_DecF" ("plc" "aplc"))
+     (USE "vars_kept_DecF" ("plc" "aplc")) (USE "sol_lbls_DecF" ("plc" "aplc"))
+     (FLATTEN) (EXPAND "step_conf?") (ASSERT) (SKEEP)
+     (USE "gen_step_DecF" ("plc" "aplc" "nc" "nc")) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|step_conf_DecP_TCC1| 0
+  (|step_conf_DecP_TCC1-1| NIL 4006898494 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|step_conf_DecP| SUBTYPE "aplc"
+    "{plc: (antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].valid_plc?) | booleans.AND(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].cons?(plc`1), antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].match_DecP_conf?(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].car(plc`1)))}"
+    (228 68 228 72))))
+ (|step_conf_DecP_TCC2| 0
+  (|step_conf_DecP_TCC2-1| NIL 4006898494 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|step_conf_DecP| SUBTYPE "DecP[A_symbol, C_symbol](aplc)`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].cons?)"
+    (228 63 228 75))))
+ (|step_conf_DecP| 0
+  (|step_conf_DecP-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (TYPEPRED "DecP(aplc)") (BETA) (FLATTEN)
+     (USE "new_conf_DecP" ("plc" "aplc")) (USE "lbls_new_DecP" ("plc" "aplc"))
+     (USE "vars_kept_DecP" ("plc" "aplc")) (USE "sol_lbls_DecP" ("plc" "aplc"))
+     (FLATTEN) (EXPAND "step_conf?") (ASSERT) (SKEEP)
+     (USE "gen_step_DecP" ("plc" "aplc" "nc" "nc")) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|step_conf_DecFC_TCC1| 0
+  (|step_conf_DecFC_TCC1-1| NIL 4006898494
+   ("" (THEN (SKEEP*) (TYPEPRED "DecFC(aplc)") (FLATTEN) (ASSERT)) NIL) NIL NIL
+   (|step_conf_DecFC| SUBTYPE "aplc"
+    "{plc: (antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].valid_plc?) | booleans.AND(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].cons?(plc`1), antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].match_DecFC_conf?(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].car(plc`1)))}"
+    (239 33 239 37))))
+ (|step_conf_DecFC_TCC2| 0
+  (|step_conf_DecFC_TCC2-1| NIL 4006898494
+   ("" (THEN (SKEEP*) (TYPEPRED "DecFC(aplc)") (FLATTEN) (ASSERT)) NIL) NIL NIL
+   (|step_conf_DecFC| SUBTYPE "DecFC[A_symbol, C_symbol](aplc)`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].cons?)"
+    (239 27 239 40))))
+ (|step_conf_DecFC_TCC3| 0
+  (|step_conf_DecFC_TCC3-1| NIL 4006898494
+   ("" (THEN (SKEEP*) (TYPEPRED "DecFC(aplc)") (FLATTEN) (ASSERT)) NIL) NIL NIL
+   (|step_conf_DecFC| SUBTYPE
+    "cdr[(validConfiguration?[A_symbol, C_symbol])](DecFC[A_symbol, C_symbol](aplc)`1)"
+    "(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].cons?)"
+    (239 68 239 86))))
+ (|step_conf_DecFC| 0
+  (|step_conf_DecFC-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (TYPEPRED "DecFC(aplc)") (BETA) (FLATTEN)
+     (USE "new_conf_DecFC" ("plc" "aplc"))
+     (USE "lbls_new_DecFC" ("plc" "aplc"))
+     (USE "lbls_new_DecFC2" ("plc" "aplc"))
+     (USE "vars_kept_DecFC" ("plc" "aplc"))
+     (USE "vars_kept_DecFC2" ("plc" "aplc"))
+     (USE "sol_lbls_DecFC" ("plc" "aplc")) (FLATTEN) (EXPAND "step_conf?")
+     (SPLIT 1) (ASSERT) (SKEEP) (USE "gen_step_DecFC" ("plc" "aplc" "nc" "nc"))
+     (USE "gen_step_DecFC2" ("plc" "aplc" "nc" "nc")) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|step_conf_Synt| 0
+  (|step_conf_Synt-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (TYPEPRED "Synt(car(aplc`1))") (FLATTEN)
+     (USE "new_conf_Synt" ("plc" "aplc"))
+     (USE "lbls_new_Synt" ("c" "car(aplc`1)"))
+     (USE "vars_kept_Synt" ("c" "car(aplc`1)"))
+     (USE "sol_lbls_Synt" ("c" "car(aplc`1)")) (FLATTEN) (EXPAND "step_conf?")
+     (ASSERT) (SKEEP) (USE "gen_step_Synt" ("c" "car(aplc`1)" "nc" "nc"))
+     (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|step_conf_Solve| 0
+  (|step_conf_Solve-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (TYPEPRED "Solve(car(aplc`1))")
+     (USE "new_conf_Solve" ("plc" "aplc"))
+     (USE "lbls_new_Solve" ("c" "car(aplc`1)"))
+     (USE "vars_kept_Solve" ("c" "car(aplc`1)"))
+     (USE "sol_lbls_Solve" ("c" "car(aplc`1)")) (FLATTEN) (EXPAND "step_conf?")
+     (ASSERT) (SKEEP) (USE "gen_step_Solve" ("c" "car(aplc`1)" "nc" "nc"))
+     (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|step_list_DecF| 0
+  (|step_list_DecF-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (USE "step_conf_DecF" ("aplc" "aplc"))
+     (USE "step_list_single" ("aplc" "aplc" "n" "car(DecF(aplc)`1)")) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|step_list_DecP| 0
+  (|step_list_DecP-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (USE "step_conf_DecP" ("aplc" "aplc"))
+     (USE "step_list_single" ("aplc" "aplc" "n" "car(DecP(aplc)`1)")) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|step_list_Synt| 0
+  (|step_list_Synt-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (USE "step_conf_Synt" ("aplc" "aplc"))
+     (USE "step_list_single" ("aplc" "aplc" "n" "Synt(car(aplc`1))")) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|step_list_Solve| 0
+  (|step_list_Solve-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (USE "step_conf_Solve" ("aplc" "aplc"))
+     (USE "step_list_single" ("aplc" "aplc" "n" "Solve(car(aplc`1))"))
+     (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|step_list_DecFC_TCC1| 0
+  (|step_list_DecFC_TCC1-1| NIL 4006898494
+   ("" (THEN (SKEEP*) (TYPEPRED "DecFC(aplc)") (FLATTEN) (ASSERT)) NIL) NIL NIL
+   (|step_list_DecFC| SUBTYPE
+    "cdr[(validConfiguration?[A_symbol, C_symbol])](DecFC[A_symbol, C_symbol](aplc)`1)"
+    "(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].cons?)"
+    (303 50 303 68))))
+ (|step_list_DecFC| 0
+  (|step_list_DecFC-1| NIL 4006898498
+   (""
+    (THEN (SKEEP)
+     (SPREAD
+      (CASE
+          "FORALL (n1: (validConfiguration?)): member(n1, (: car(DecFC(aplc)`1), car(cdr(DecFC(aplc)`1)) :)) IMPLIES member(n1, DecFC(aplc)`1) AND step_conf?(aplc, n1)")
+      ((THEN (LABEL "hm" -1)
+        (SPREAD
+         (CASE
+             "FORALL (n1: (validConfiguration?)): member(n1, (: car(DecFC(aplc)`1), car(cdr(DecFC(aplc)`1)) :)) IMPLIES member(n1, DecFC(aplc)`1)")
+         ((SPREAD
+           (CASE
+               "FORALL (n1: (validConfiguration?)): member(n1, (: car(DecFC(aplc)`1), car(cdr(DecFC(aplc)`1)) :)) IMPLIES step_conf?(aplc, n1)")
+           ((THEN
+             (USE "fresh_unique_valid"
+                  ("aplc" "aplc" "L"
+                   "(: car(DecFC(aplc)`1), car(cdr(DecFC(aplc)`1)) :)" "P"
+                   "DecFC(aplc)"))
+             (USE "step_list_valid"
+                  ("aplc" "aplc" "L"
+                   "(: car(DecFC(aplc)`1), car(cdr(DecFC(aplc)`1)) :)"))
+             (GROUND))
+            (THEN (SKEEP) (INST "hm" "n1") (GROUND))))
+          (THEN (SKEEP) (INST "hm" "n1") (GROUND)))))
+       (THEN (SKEEP) (LABEL "m" -1) (TYPEPRED "DecFC(aplc)") (BETA) (FLATTEN)
+        (USE "step_conf_DecFC" ("aplc" "aplc")) (FLATTEN) (EXPAND "member" "m")
+        (EXPAND "member" "m") (EXPAND "member" "m") (EXPAND "member" 1)
+        (EXPAND "member" 1) (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|step_list_decl_TCC1| 0
+  (|step_list_decl_TCC1-1| NIL 4006898494 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|step_list_decl| SUBTYPE
+    "car[(validConfiguration?[A_symbol, C_symbol])](aplc`1)`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (327 22 327 42))))
+ (|step_list_decl| 0
+  (|step_list_decl-1| NIL 4006898498
+   (""
+    (THEN (SKEEP)
+     (SPREAD (CASE "NOT match_Sol?(car(car(aplc`1)`unsolved))")
+      ((SPREAD
+        (CASE
+            "FORALL (n1: (validConfiguration?)): member(n1, decl(car(aplc`1), f, Q, vars(aplc))) IMPLIES step_conf?(aplc, n1)")
+        ((SPREAD
+          (CASE "fresh_unique?(aplc, decl(car(aplc`1), f, Q, vars(aplc)))")
+          ((THEN
+            (USE "step_list_valid"
+                 ("aplc" "aplc" "L" "decl(car(aplc`1), f, Q, vars(aplc))"))
+            (GROUND))
+           (THEN (EXPAND "fresh_unique?") (SKEEP)
+            (USE "vars_car_plc" ("plc" "aplc")) (EXPAND "subset?" -1)
+            (INST -1 "aut1`label")
+            (USE "decl_fresh_unique"
+                 ("n1" "n1" "n2" "n2" "c" "car(aplc`1)" "f" "f" "Q" "Q" "W"
+                  "vars(aplc)" "aut1" "aut1" "aut2" "aut2"))
+            (GROUND))))
+         (THEN (SKEEP) (EXPAND "step_conf?")
+          (USE "decl_new_conf" ("plc" "aplc" "n" "n1" "f" "f" "Q" "Q"))
+          (USE "decl_lvs"
+               ("n" "n1" "c" "car(aplc`1)" "f" "f" "Q" "Q" "W" "vars(aplc)"))
+          (USE "decl_size"
+               ("n" "n1" "c" "car(aplc`1)" "f" "f" "Q" "Q" "W" "vars(aplc)"))
+          (ASSERT) (FLATTEN) (ASSERT) (SKEEP)
+          (USE "decl_gen"
+               ("n" "n1" "c" "car(aplc`1)" "f" "f" "Q" "Q" "W" "vars(aplc)"
+                "nc" "nc"))
+          (ASSERT))))
+       (THEN (EXPAND "match_Sol?") (FLATTEN) (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|step_list_DecFA| 0
+  (|step_list_DecFA-1| NIL 4006898498
+   (""
+    (THEN (SKEEP)
+     (USE "DecFA_list_nonempty" ("c" "car(aplc`1)" "W" "vars(aplc)"))
+     (EXPAND "DecFA_list") (BETA)
+     (USE "step_list_decl"
+          ("aplc" "aplc" "f" "f_sym(car(car(aplc`1)`unsolved)`lhs)" "Q"
+           "choicesA(f_sym(car(car(aplc`1)`unsolved)`lhs), car(car(aplc`1)`unsolved)`lhs, car(car(aplc`1)`unsolved)`rhs)"))
+     (EXPAND "match_DecFA_conf?") (EXPAND "match_DecFA?") (FLATTEN) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|step_list_DecFAC| 0
+  (|step_list_DecFAC-1| NIL 4006898498
+   (""
+    (THEN (SKEEP)
+     (USE "DecFAC_list_nonempty" ("c" "car(aplc`1)" "W" "vars(aplc)"))
+     (EXPAND "DecFAC_list") (BETA)
+     (USE "step_list_decl"
+          ("aplc" "aplc" "f" "f_sym(car(car(aplc`1)`unsolved)`lhs)" "Q"
+           "choicesAC(f_sym(car(car(aplc`1)`unsolved)`lhs), car(car(aplc`1)`unsolved)`lhs, car(car(aplc`1)`unsolved)`rhs)"))
+     (EXPAND "match_DecFAC_conf?") (EXPAND "match_DecFAC?") (FLATTEN) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|free_conf_cond| 0
+  (|free_conf_cond-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (EXPAND "match_DecFfree_conf?") (EXPAND "match_DecFA_conf?")
+     (EXPAND "match_DecFAC_conf?") (EXPAND "match_DecFA?")
+     (EXPAND "match_DecFAC?") (EXPAND "match_DecFA?") (EXPAND "match_DecFAC?")
+     (EXPAND "match_DecF_conf?") (EXPAND "match_DecF?") (EXPAND "match_DecF?")
+     (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|sol_conf_cond| 0
+  (|sol_conf_cond-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (USE "antiunify_derivability" ("c" "n"))
+     (EXPAND "normal_configuration?") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|step_TCC1| 0
+  (|step_TCC1-1| NIL 4006898494
+   (""
+    (THEN (SKOSIMP*) (TYPEPRED "aplc!1")
+     (USE "free_conf_cond" ("n" "car(aplc!1`1)"))
+     (USE "sol_conf_cond" ("n" "car(aplc!1`1)")) (GROUND))
+    NIL)
+   NIL NIL
+   (|step| SUBTYPE "aplc"
+    "{plc: (antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].valid_plc?) | booleans.AND(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].cons?(plc`1), antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].match_DecFfree_conf?(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].car(plc`1)))}"
+    (397 57 397 61))))
+ (|step_TCC2| 0
+  (|step_TCC2-1| NIL 4006898494
+   (""
+    (THEN (SKOSIMP*) (TYPEPRED "aplc!1")
+     (USE "free_conf_cond" ("n" "car(aplc!1`1)"))
+     (USE "sol_conf_cond" ("n" "car(aplc!1`1)")) (GROUND))
+    NIL)
+   NIL NIL
+   (|step| SUBTYPE "DecF[A_symbol, C_symbol](aplc)`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].cons?)"
+    (397 52 397 64))))
+ (|step_TCC3| 0
+  (|step_TCC3-1| NIL 4006898494
+   (""
+    (THEN (SKOSIMP*) (TYPEPRED "aplc!1")
+     (USE "free_conf_cond" ("n" "car(aplc!1`1)"))
+     (USE "sol_conf_cond" ("n" "car(aplc!1`1)")) (GROUND))
+    NIL)
+   NIL NIL
+   (|step| SUBTYPE "car[(validConfiguration?[A_symbol, C_symbol])](aplc`1)"
+    "(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].match_Sol_conf?)"
+    (400 18 400 29))))
+ (|step_is_list| 0
+  (|step_is_list-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (TYPEPRED "aplc") (USE "free_conf_cond" ("n" "car(aplc`1)"))
+     (USE "sol_conf_cond" ("n" "car(aplc`1)"))
+     (USE "step_list_DecFAC" ("aplc" "aplc"))
+     (USE "step_list_DecFA" ("aplc" "aplc"))
+     (USE "step_list_DecFC" ("aplc" "aplc"))
+     (USE "step_list_DecF" ("aplc" "aplc"))
+     (USE "step_list_DecP" ("aplc" "aplc"))
+     (USE "step_list_Synt" ("aplc" "aplc"))
+     (USE "step_list_Solve" ("aplc" "aplc")) (EXPAND "step") (LIFT-IF)
+     (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|step_conf_member| 0
+  (|step_conf_member-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (USE "step_is_list" ("aplc" "aplc")) (EXPAND "step_list?")
+     (FLATTEN) (INST -2 "n") (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|next_TCC1| 0
+  (|next_TCC1-1| NIL 4006898494
+   (""
+    (THEN (SKEEP*) (USE "step_is_list" ("aplc" "aplc")) (EXPAND "step_list?")
+     (FLATTEN) (ASSERT))
+    NIL)
+   NIL NIL
+   (|next| SUBTYPE "step_plc(aplc, step(aplc))"
+    "(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].valid_plc?)"
+    (426 29 426 55))))
+ (|next_cons| 0
+  (|next_cons-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (USE "step_is_list" ("aplc" "aplc")) (EXPAND "step_list?")
+     (FLATTEN) (EXPAND "next") (EXPAND "step_plc") (EXPAND "append") (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|next_final| 0
+  (|next_final-1| NIL 4006898498
+   ("" (THEN (SKEEP) (EXPAND "next") (EXPAND "step_plc") (ASSERT)) NIL) NIL
+   SHOSTAK))
+ (|valid_move| 0
+  (|valid_move-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (TYPEPRED "plc") (EXPAND "valid_plc?") (FLATTEN)
+     (LABEL "U" -1) (LABEL "V" -2)
+     (SPREAD (SPLIT 1)
+      ((THEN (SKEEP) (LEMMA "move_car_AUTs") (INST-CP - "plc" "aut1")
+        (INST - "plc" "aut2") (INST "U" "aut1" "aut2") (GROUND))
+       (THEN (SKOLEM 1 ("a1" "c2")) (TYPEPRED "a1") (TYPEPRED "c2") (FLATTEN)
+        (LEMMA "move_car_AUTs") (INST - "plc" "a1") (LEMMA "move_car_confs")
+        (INST - "plc" "c2") (GROUND) (INST "V" "a1" "c2") (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|move_plc_TCC1| 0
+  (|move_plc_TCC1-1| NIL 4006898494
+   (""
+    (THEN (SKEEP*) (ASSERT) (TYPEPRED "plc") (USE "valid_move" ("plc" "plc"))
+     (ASSERT))
+    NIL)
+   NIL NIL
+   (|move_plc| SUBTYPE "plc`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].cons?)"
+    (460 9 460 14))))
+ (|move_plc_TCC2| 0
+  (|move_plc_TCC2-1| NIL 4006898494
+   (""
+    (THEN (SKEEP*) (ASSERT) (TYPEPRED "plc") (USE "valid_move" ("plc" "plc"))
+     (ASSERT))
+    NIL)
+   NIL NIL
+   (|move_plc| SUBTYPE "car[(validConfiguration?[A_symbol, C_symbol])](plc`1)"
+    "qs_normal_conf[A_symbol, C_symbol]" (460 22 460 32))))
+ (|move_plc_TCC3| 0
+  (|move_plc_TCC3-1| NIL 4006898494
+   (""
+    (THEN (SKEEP*) (ASSERT) (TYPEPRED "plc") (USE "valid_move" ("plc" "plc"))
+     (ASSERT))
+    NIL)
+   NIL NIL
+   (|move_plc| SUBTYPE
+    "(cdr[(validConfiguration?[A_symbol, C_symbol])](plc`1), cons[qs_normal_conf[A_symbol, C_symbol]](car[(validConfiguration?[A_symbol, C_symbol])](plc`1), plc`2))"
+    "(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].valid_plc?)"
+    (460 4 460 41))))
+ (|move_cons| 0
+  (|move_cons-1| NIL 4006898498
+   ("" (THEN (SKEEP) (EXPAND "move_plc") (ASSERT)) NIL) NIL SHOSTAK))
+ (|sizes_ms_append_TCC1| 0
+  (|sizes_ms_append_TCC1-1| NIL 4006898494
+   (""
+    (THEN (LEMMA "gt_nat_strict_order") (LEMMA "gt_nat_noetherian") (GROUND))
+    NIL)
+   NIL NIL
+   (|sizes_ms_append| SUBTYPE "restrict[[real, real], [nat, nat], bool](>)"
+    "{R: defined_types[[nat, nat]].pred | booleans.AND(orders[nat].strict_order?(R), noetherian[nat].noetherian?(R))}"
+    (477 33 477 42))))
+ (|sizes_ms_append| 0
+  (|sizes_ms_append-1| NIL 4006898498
+   (""
+    (SPREAD (INDUCT "l1")
+     ((THEN (SKEEP) (EXPAND "append") (EXPAND "sizes_ms" 1 2) (ASSERT)
+       (REWRITE "union_msT_empty_msT_left"))
+      (THEN (SKEEP) (SKEEP) (INST -1 "l2") (EXPAND "append" 1)
+       (EXPAND "sizes_ms" 1 1) (EXPAND "sizes_ms" 1 2) (ASSERT) (REPLACE -1)
+       (REWRITE "union_msT_assoc"))))
+    NIL)
+   NIL SHOSTAK))
+ (|member_sizes_ms| 0
+  (|member_sizes_ms-1| NIL 4006898498
+   (""
+    (SPREAD (INDUCT "L")
+     ((THEN (SKEEP) (EXPAND "sizes_ms") (EXPAND "member_msT?")
+       (EXPAND "empty_msT") (ASSERT))
+      (THEN (SKOLEM 1 ("c1" "c2")) (FLATTEN) (SKOLEM 1 "y") (FLATTEN)
+       (LABEL "ih" -1) (LABEL "hm" -2) (INST "ih" "y") (EXPAND "sizes_ms" "hm")
+       (EXPAND "member_msT?") (EXPAND "union_msT") (EXPAND "singleton_msT")
+       (SPREAD (CASE "size(c1`unsolved) = y")
+        ((THEN (INST + "c1") (EXPAND "member") (ASSERT))
+         (THEN (ASSERT) (GROUND) (SKOSIMP*) (INST + "n!1") (EXPAND "member" 2)
+          (ASSERT)))))))
+    NIL)
+   NIL SHOSTAK))
+ (|step_measure| 0
+  (|step_measure-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (LABEL "h" -1) (TYPEPRED "aplc") (EXPAND "conv_ms_ord")
+     (EXPAND "converse") (REWRITE "sizes_ms_append") (EXPAND "sizes_ms" 1 1)
+     (ASSERT)
+     (USE "msT_gt_replace"
+          ("M" "sizes_ms(cdr(aplc`1))" "Y" "sizes_ms(L)" "a"
+           "size(car(aplc`1)`unsolved)"))
+     (SPREAD (SPLIT -1)
+      ((PROPAX)
+       (THEN (SKEEP) (USE "member_sizes_ms" ("L" "L" "y" "y")) (ASSERT)
+        (SKOSIMP*) (INST "h" "n!1") (EXPAND "step_conf?" "h") (FLATTEN)
+        (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|step_decreases| 0
+  (|step_decreases-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (USE "step_is_list" ("aplc" "aplc")) (EXPAND "step_list?")
+     (FLATTEN) (EXPAND "next") (EXPAND "size" 1) (EXPAND "step_plc")
+     (USE "step_measure" ("aplc" "aplc" "L" "step(aplc)")) (BETA) (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|move_decreases| 0
+  (|move_decreases-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (TYPEPRED "plc") (EXPAND "move_plc") (EXPAND "size" 1)
+     (USE "conv_ms_ord_remove_car" ("l" "plc`1")) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|term_next_TCC1| 0
+  (|term_next_TCC1-1| NIL 4006898494 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|term_next| SUBTYPE "plc" "active_plc" (531 80 531 83))))
+ (|term_next| 0
+  (|term_next-1| NIL 4006898498
+   ("" (THEN (SKEEP) (USE "step_decreases" ("aplc" "plc")) (ASSERT)) NIL) NIL
+   SHOSTAK))
+ (|term_move_TCC1| 0
+  (|term_move_TCC1-1| NIL 4006898494 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|term_move| SUBTYPE "plc"
+    "{plc: (antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].valid_plc?) | booleans.AND(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].cons?(plc`1), list_adt[AUT[A_symbol, C_symbol]].null?(list_adt[(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].validConfiguration?)].car(plc`1)`unsolved))}"
+    (538 88 538 91))))
+ (|term_move| 0
+  (|term_move-1| NIL 4006898498
+   ("" (THEN (SKEEP) (USE "move_decreases" ("plc" "plc")) (ASSERT)) NIL) NIL
+   SHOSTAK))
+ (|antiunifyAC_TCC1| 0
+  (|antiunifyAC_TCC1-1| NIL 4006898494
+   (""
+    (SPREAD
+     (CASE
+         "(LAMBDA (x, y: finite_multisetT[nat, restrict[[real, real], [nat, nat], bool](>)]): conv_ms_ord(x, y)) = conv_ms_ord")
+     ((THEN (REPLACE -1) (LEMMA "conv_ms_ord_well_founded") (PROPAX))
+      (APPLY-EXTENSIONALITY :HIDE? T)))
+    NIL)
+   NIL NIL
+   (|antiunifyAC| WELL-FOUNDED "conv_ms_ord[A_symbol, C_symbol]"
+    #A((3) BASE-CHAR . "NIL") (1506 55 1506 66))))
+ (|antiunifyAC_TCC2| 0
+  (|antiunifyAC_TCC2-1| NIL 4006898494
+   (""
+    (THEN (SKOSIMP*) (USE "term_next" ("plc" "plc!1"))
+     (USE "term_move" ("plc" "plc!1")) (ASSERT))
+    NIL)
+   NIL NIL
+   (|antiunifyAC| TERMINATION "antiunifyAC(next(plc))"
+    #A((3) BASE-CHAR . "NIL") (549 41 549 63))))
+ (|antiunifyAC_TCC3| 0
+  (|antiunifyAC_TCC3-1| NIL 4006898494
+   (""
+    (THEN (SKOSIMP*) (USE "term_next" ("plc" "plc!1"))
+     (USE "term_move" ("plc" "plc!1")) (ASSERT))
+    NIL)
+   NIL NIL
+   (|antiunifyAC| TERMINATION "antiunifyAC(move_plc(plc))"
+    #A((3) BASE-CHAR . "NIL") (550 11 550 37))))
+ (|antiunifyAC_step| 0
+  (|antiunifyAC_step-1| NIL 4006898498
+   ("" (THEN (SKEEP) (TYPEPRED "aplc") (EXPAND "antiunifyAC" 1 1) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|antiunifyAC_move| 0
+  (|antiunifyAC_move-1| NIL 4006898498
+   ("" (THEN (SKEEP) (TYPEPRED "mplc") (EXPAND "antiunifyAC" 1 1) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|antiunifyAC_end| 0
+  (|antiunifyAC_end-1| NIL 4006898498
+   ("" (THEN (SKEEP) (EXPAND "antiunifyAC" 1 1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|antiunify_normality| 0
+  (|antiunify_normality-1| NIL 4006898498
+   (""
+    (THEN (MEASURE-INDUCT+ "size(plc)" ("plc") :ORDER "conv_ms_ord")
+     (LABEL "ih" -1)
+     (SPREAD (CASE "cons?(x!1`1)")
+      ((SPREAD (CASE "cons?(car(x!1`1)`unsolved)")
+        ((THEN (USE "antiunifyAC_step" ("aplc" "x!1")) (REPLACE -1 1)
+          (USE "step_decreases" ("aplc" "x!1")) (INST "ih" "next(x!1)")
+          (ASSERT))
+         (THEN (USE "antiunifyAC_move" ("mplc" "x!1")) (REPLACE -1 1)
+          (USE "move_decreases" ("plc" "x!1")) (INST "ih" "move_plc(x!1)")
+          (ASSERT))))
+       (THEN (USE "antiunifyAC_end" ("plc" "x!1")) (ASSERT) (REPLACE -1 1)
+        (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|antiunify_final_nonempty| 0
+  (|antiunify_final_nonempty-1| NIL 4006898498
+   (""
+    (THEN (MEASURE-INDUCT+ "size(plc)" ("plc") :ORDER "conv_ms_ord")
+     (LABEL "ih" -1) (FLATTEN)
+     (SPREAD (CASE "cons?(x!1`1)")
+      ((SPREAD (CASE "cons?(car(x!1`1)`unsolved)")
+        ((THEN (USE "antiunifyAC_step" ("aplc" "x!1")) (REPLACE -1 1)
+          (USE "step_decreases" ("aplc" "x!1"))
+          (USE "next_cons" ("aplc" "x!1")) (INST "ih" "next(x!1)") (ASSERT))
+         (THEN (USE "antiunifyAC_move" ("mplc" "x!1")) (REPLACE -1 1)
+          (USE "move_decreases" ("plc" "x!1")) (USE "move_cons" ("plc" "x!1"))
+          (INST "ih" "move_plc(x!1)") (ASSERT))))
+       (THEN (USE "antiunifyAC_end" ("plc" "x!1")) (ASSERT) (REPLACE -1 1)
+        (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|anc_gen_step| 0
+  (|anc_gen_step-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (EXPAND "step_conf?") (FLATTEN) (INST?)
+     (USE "ancestor_step" ("plc" "aplc" "c" "car(aplc`1)" "n" "n" "nc" "nc"))
+     (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|sound_step| 0
+  (|sound_step-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (USE "next_final" ("aplc" "aplc")) (LABEL "nf" -1)
+     (BRANCH (SPLIT -2)
+      ((THEN (REPLACE "nf") (ASSERT))
+       (THEN (SKOSIMP*) (EXPAND "next") (EXPAND "step_plc") (BETA)
+        (USE "member_append_cf"
+             ("l1" "step(aplc)" "l2" "cdr(aplc`1)" "n" "c!1"))
+        (USE "member_cdr_confs" ("l" "aplc`1" "c" "c!1"))
+        (USE "member_cdr_confs" ("l" "aplc`1" "c" "car(aplc`1)"))
+        (USE "step_conf_member" ("aplc" "aplc" "n" "c!1"))
+        (USE "anc_gen_step" ("aplc" "aplc" "n" "c!1" "nc" "qnc"))
+        (SPREAD (CASE "member(c!1, step(aplc))")
+         ((THEN (INST + "car(aplc`1)") (GROUND))
+          (THEN (INST + "c!1") (GROUND))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|sound_move| 0
+  (|sound_move-1| NIL 4006898498
+   (""
+    (THEN (SKEEP) (EXPAND "move_plc") (BETA)
+     (BRANCH (SPLIT -1)
+      ((THEN (EXPAND "member" -1)
+        (BRANCH (SPLIT -1)
+         ((THEN (INST + "qnc") (USE "ancestor_refl" ("c" "qnc"))
+           (USE "gen_conf_refl" ("nc" "qnc"))
+           (USE "member_cdr_confs" ("l" "mplc`1" "c" "qnc")) (GROUND))
+          (PROPAX))))
+       (THEN (SKOSIMP*) (INST + "c!1")
+        (USE "member_cdr_confs" ("l" "mplc`1" "c" "c!1")) (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|antiunify_sound_gen| 0
+  (|antiunify_sound_gen-1| NIL 4006898498
+   (""
+    (THEN (MEASURE-INDUCT+ "size(plc)" ("plc") :ORDER "conv_ms_ord")
+     (SKOLEM 1 "qnc") (FLATTEN) (LABEL "ih" -1) (LABEL "hm" -2)
+     (SPREAD (CASE "cons?(x!1`1)")
+      ((SPREAD (CASE "cons?(car(x!1`1)`unsolved)")
+        ((SPREAD (USE "antiunifyAC_step" ("aplc" "x!1"))
+          ((THEN (REPLACE -1 "hm") (HIDE -1)
+            (USE "step_decreases" ("aplc" "x!1")) (INST "ih" "next(x!1)")
+            (INST "ih" "qnc") (ASSERT)
+            (USE "sound_step" ("aplc" "x!1" "qnc" "qnc")) (GROUND))
+           (ASSERT)))
+         (SPREAD (USE "antiunifyAC_move" ("mplc" "x!1"))
+          ((THEN (REPLACE -1 "hm") (HIDE -1)
+            (USE "move_decreases" ("plc" "x!1")) (INST "ih" "move_plc(x!1)")
+            (INST "ih" "qnc") (ASSERT)
+            (USE "sound_move" ("mplc" "x!1" "qnc" "qnc")) (GROUND))
+           (ASSERT)))
+         (ASSERT)))
+       (THEN (USE "antiunifyAC_end" ("plc" "x!1")) (ASSERT) (REPLACE -1 "hm")
+        (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|antiunify_ancestor_gen| 0
+  (|antiunify_ancestor_gen-1| NIL 4006898499
+   (""
+    (THEN (SKEEP) (USE "antiunify_sound_gen" ("plc" "plc" "qnc" "qnc"))
+     (ASSERT) (SKOLEM -1 "c1") (FLATTEN) (INST + "c1") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|AC_antiunify_is_sound_TCC1| 0
+  (|AC_antiunify_is_sound_TCC1-1| NIL 4006898494
+   (""
+    (THEN (SKOSIMP*) (TYPEPRED "nc!1") (LEMMA "validity_append_valid_AUTs")
+     (INST - "nc!1`unsolved" "nc!1`solved") (EXPAND "validConfiguration?" -2)
+     (FLATTEN) (ASSERT))
+    NIL)
+   NIL NIL
+   (|AC_antiunify_is_sound| SUBTYPE "nc`solved"
+    "(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].valid_AUTs?)"
+    (719 34 719 43))))
+ (|AC_antiunify_is_sound_TCC2| 0
+  (|AC_antiunify_is_sound_TCC2-1| NIL 4006898494
+   (""
+    (THEN (SKOSIMP*) (TYPEPRED "ac!1") (LEMMA "validity_append_valid_AUTs")
+     (INST - "ac!1`unsolved" "ac!1`solved") (EXPAND "validConfiguration?" -2)
+     (FLATTEN) (ASSERT))
+    NIL)
+   NIL NIL
+   (|AC_antiunify_is_sound| SUBTYPE "ac`unsolved"
+    "(antiunif_AC[antiunif_AC_algorithm.A_symbol, antiunif_AC_algorithm.C_symbol].valid_AUTs?)"
+    (723 50 723 61))))
+ (|AC_antiunify_is_sound| 0
+  (|AC_antiunify_is_sound-1| NIL 4006898499
+   (""
+    (THEN (SKEEP) (BETA) (SKOLEM 1 "i")
+     (SPREAD (CASE "member(nth(antiunifyAC(plc)`2, i), antiunifyAC(plc)`2)")
+      ((THEN
+        (USE "antiunify_sound_gen"
+             ("plc" "plc" "qnc" "nth(antiunifyAC(plc)`2, i)"))
+        (ASSERT)
+        (SPREAD (SPLIT -1)
+         ((THEN (FLATTEN) (PROPAX))
+          (THEN (SKOLEM -1 "c") (FLATTEN)
+           (LEMMA "member_nth[(validConfiguration?)]") (INST - "plc`1" "c")
+           (ASSERT) (SKOLEM -1 "j") (INST 2 "j") (REPLACE -1)
+           (EXPAND "generalizer_AC?" 2) (SKOLEM 2 "aut") (FLATTEN)
+           (EXPAND "generalizer_AC?" 2) (EXPAND "gen_conf?" -4) (INST -4 "aut")
+           (ASSERT)))))
+       (THEN (LEMMA "list_props[qs_normal_conf].member_nth")
+        (INST - "antiunifyAC(plc)`2" "nth(antiunifyAC(plc)`2, i)")
+        (REPLACE -1 1) (INST 1 "i")))))
+    NIL)
+   NIL SHOSTAK)))
+

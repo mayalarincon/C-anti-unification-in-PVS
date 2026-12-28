@@ -1,0 +1,989 @@
+(|antiunif_AC_compl_rules|
+ (|match_DecF_cons| 0
+  (|match_DecF_cons-1| NIL 4007309552
+   (""
+    (THEN (SKEEP) (EXPAND "match_DecF_conf?") (EXPAND "match_DecF?") (FLATTEN)
+     (ASSERT))
+    NIL)
+   ((|match_DecF_conf?| CONST-DECL "bool" |antiunif_AC| NIL)) SHOSTAK))
+ (|match_DecP_cons| 0
+  (|match_DecP_cons-1| NIL 4007309552
+   (""
+    (THEN (SKEEP) (EXPAND "match_DecP_conf?") (EXPAND "match_DecP?") (FLATTEN)
+     (ASSERT))
+    NIL)
+   ((|match_DecP_conf?| CONST-DECL "bool" |antiunif_AC| NIL)) SHOSTAK))
+ (|match_DecFC_cons| 0
+  (|match_DecFC_cons-1| NIL 4007309552
+   (""
+    (THEN (SKEEP) (EXPAND "match_DecFC_conf?") (EXPAND "match_DecFC?")
+     (FLATTEN) (ASSERT))
+    NIL)
+   ((|match_DecFC_conf?| CONST-DECL "bool" |antiunif_AC| NIL)) SHOSTAK))
+ (|step_DecF_TCC1| 0
+  (|step_DecF_TCC1-1| NIL 4007309548 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|step_DecF| SUBTYPE "aplc`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].validConfiguration?)].cons?)"
+    (61 29 61 35))))
+ (|step_DecF_TCC2| 0
+  (|step_DecF_TCC2-1| NIL 4007309548 ("" (SUBTYPE-TCC) NIL NIL)
+   ((|match_DecFfree_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|match_DecFC_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|match_DecF_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|active_plc| TYPE-EQ-DECL NIL |antiunif_AC_algorithm| NIL)
+    (|valid_plc?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|pair_lc| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|qs_normal_conf| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|step_DecF| SUBTYPE "aplc"
+    "{plc: (antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].valid_plc?) | booleans.AND(list_adt[(antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].validConfiguration?)].cons?(plc`1), antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].match_DecFfree_conf?(list_adt[(antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].validConfiguration?)].car(plc`1)))}"
+    (61 71 61 75))))
+ (|step_DecF_TCC3| 0
+  (|step_DecF_TCC3-1| NIL 4007309548 ("" (SUBTYPE-TCC) NIL NIL)
+   ((|DecF| CONST-DECL "{plcp: (valid_plc?) |
+   cons?(plcp`1) AND
+    cdr(plcp`1) = cdr(plc`1) AND
+     plcp`2 = plc`2 AND
+      LET cp = car(plcp`1), c = car(plc`1) IN
+        cons?(cp`unsolved) AND
+         cdr(c`unsolved) = cdr(cp`unsolved) AND
+          subs(cp`substitution)(variable(car(c`unsolved)`label)) =
+           app(sym((car(c`unsolved))`lhs),
+               variable(car(cp`unsolved)`label))
+           AND size(cp`unsolved) < size(c`unsolved)}"
+     |antiunif_AC| NIL)
+    (|makeAUT| CONST-DECL "AUT" |antiunif_AC| NIL)
+    (|freshVar| CONST-DECL "variable" |first_order_terms_properties| NIL)
+    (|match_DecFfree_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|match_DecFC_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|match_DecF_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|step_DecF| SUBTYPE "DecF[A_symbol, C_symbol](aplc)`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].validConfiguration?)].cons?)"
+    (61 66 61 78))))
+ (|step_DecF| 0
+  (|step_DecF-1| NIL 4007309552
+   (""
+    (THEN (SKEEP) (EXPAND "step") (EXPAND "match_DecFfree_conf?") (FLATTEN)
+     (EXPAND "match_DecFA_conf?") (EXPAND "match_DecFAC_conf?")
+     (EXPAND "match_DecFA?") (EXPAND "match_DecFAC?") (EXPAND "match_DecFA?")
+     (EXPAND "match_DecFAC?") (GROUND))
+    NIL)
+   ((|match_DecFfree_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|match_DecFA_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|match_DecFAC_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|step| CONST-DECL "list[(validConfiguration?)]" |antiunif_AC_algorithm|
+     NIL))
+   SHOSTAK))
+ (|step_DecFC_TCC1| 0
+  (|step_DecFC_TCC1-1| NIL 4007309548 ("" (SUBTYPE-TCC) NIL NIL)
+   ((|match_DecFC_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|active_plc| TYPE-EQ-DECL NIL |antiunif_AC_algorithm| NIL)
+    (|valid_plc?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|pair_lc| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|qs_normal_conf| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|step_DecFC| SUBTYPE "aplc"
+    "{plc: (antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].valid_plc?) | booleans.AND(list_adt[(antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].validConfiguration?)].cons?(plc`1), antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].match_DecFC_conf?(list_adt[(antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].validConfiguration?)].car(plc`1)))}"
+    (72 32 72 36))))
+ (|step_DecFC_TCC2| 0
+  (|step_DecFC_TCC2-1| NIL 4007309548 ("" (SUBTYPE-TCC) NIL NIL)
+   ((|DecFC| CONST-DECL "{plcp: (valid_plc?) |
+        cons?(plcp`1) AND cons?(cdr(plcp`1))
+    AND (cdr(cdr(plcp`1)) = cdr(plc`1)) AND (plcp`2 = plc`2)
+    AND LET cpp = car(plcp`1),
+            cp = car(cdr(plcp`1)),
+            c = car(plc`1),
+            aut_c = car(c`unsolved)
+          IN
+               cons?(cp`unsolved) AND cons?(cdr(cp`unsolved))
+           AND cons?(cpp`unsolved) AND cons?(cdr(cpp`unsolved))
+           AND (cdr(cdr(cp`unsolved)) = cdr(c`unsolved))
+           AND (cdr(cdr(cpp`unsolved)) = cdr(c`unsolved))
+           AND (subs(cp`substitution)(variable(aut_c`label)) =
+                 app(sym(aut_c`lhs),
+                     pair(variable(car(cp`unsolved)`label),
+                          variable(car(cdr(cp`unsolved))`label))))
+           AND (subs(cpp`substitution)(variable(aut_c`label)) =
+                 app(sym(aut_c`lhs),
+                     pair(variable(car(cpp`unsolved)`label),
+                          variable(car(cdr(cpp`unsolved))`label))))
+           AND (size(cp`unsolved) < size(c`unsolved))
+           AND (size(cpp`unsolved) < size(c`unsolved))}"
+     |antiunif_AC| NIL)
+    (|makeAUT| CONST-DECL "AUT" |antiunif_AC| NIL)
+    (|freshVar| CONST-DECL "variable" |first_order_terms_properties| NIL)
+    (|match_DecFC_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|step_DecFC| SUBTYPE "DecFC[A_symbol, C_symbol](aplc)`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].validConfiguration?)].cons?)"
+    (72 26 72 39))))
+ (|step_DecFC_TCC3| 0
+  (|step_DecFC_TCC3-1| NIL 4007309548 ("" (SUBTYPE-TCC) NIL NIL)
+   ((|DecFC| CONST-DECL "{plcp: (valid_plc?) |
+        cons?(plcp`1) AND cons?(cdr(plcp`1))
+    AND (cdr(cdr(plcp`1)) = cdr(plc`1)) AND (plcp`2 = plc`2)
+    AND LET cpp = car(plcp`1),
+            cp = car(cdr(plcp`1)),
+            c = car(plc`1),
+            aut_c = car(c`unsolved)
+          IN
+               cons?(cp`unsolved) AND cons?(cdr(cp`unsolved))
+           AND cons?(cpp`unsolved) AND cons?(cdr(cpp`unsolved))
+           AND (cdr(cdr(cp`unsolved)) = cdr(c`unsolved))
+           AND (cdr(cdr(cpp`unsolved)) = cdr(c`unsolved))
+           AND (subs(cp`substitution)(variable(aut_c`label)) =
+                 app(sym(aut_c`lhs),
+                     pair(variable(car(cp`unsolved)`label),
+                          variable(car(cdr(cp`unsolved))`label))))
+           AND (subs(cpp`substitution)(variable(aut_c`label)) =
+                 app(sym(aut_c`lhs),
+                     pair(variable(car(cpp`unsolved)`label),
+                          variable(car(cdr(cpp`unsolved))`label))))
+           AND (size(cp`unsolved) < size(c`unsolved))
+           AND (size(cpp`unsolved) < size(c`unsolved))}"
+     |antiunif_AC| NIL)
+    (|makeAUT| CONST-DECL "AUT" |antiunif_AC| NIL)
+    (|freshVar| CONST-DECL "variable" |first_order_terms_properties| NIL)
+    (|match_DecFC_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|step_DecFC| SUBTYPE
+    "cdr[(validConfiguration?)](DecFC[A_symbol, C_symbol](aplc)`1)"
+    "(list_adt[(antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].validConfiguration?)].cons?)"
+    (72 46 72 64))))
+ (|step_DecFC| 0
+  (|step_DecFC-1| NIL 4007309552
+   (""
+    (THEN (SKEEP) (EXPAND "step") (EXPAND "match_DecFC_conf?") (FLATTEN)
+     (EXPAND "match_DecFA_conf?") (EXPAND "match_DecFAC_conf?")
+     (EXPAND "match_DecFA?") (EXPAND "match_DecFAC?") (EXPAND "match_DecFA?")
+     (EXPAND "match_DecFAC?") (EXPAND "match_DecFC?") (GROUND))
+    NIL)
+   ((|match_DecFC_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|match_DecFAC_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|match_DecFA_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|step| CONST-DECL "list[(validConfiguration?)]" |antiunif_AC_algorithm|
+     NIL))
+   SHOSTAK))
+ (|step_DecP_TCC1| 0
+  (|step_DecP_TCC1-1| NIL 4007309548 ("" (SUBTYPE-TCC) NIL NIL)
+   ((|match_DecP_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|active_plc| TYPE-EQ-DECL NIL |antiunif_AC_algorithm| NIL)
+    (|valid_plc?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|pair_lc| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|qs_normal_conf| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|step_DecP| SUBTYPE "aplc"
+    "{plc: (antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].valid_plc?) | booleans.AND(list_adt[(antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].validConfiguration?)].cons?(plc`1), antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].match_DecP_conf?(list_adt[(antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].validConfiguration?)].car(plc`1)))}"
+    (82 67 82 71))))
+ (|step_DecP_TCC2| 0
+  (|step_DecP_TCC2-1| NIL 4007309548 ("" (SUBTYPE-TCC) NIL NIL)
+   ((|DecP| CONST-DECL "{plcp: (valid_plc?) |
+   cons?(plcp`1) AND
+    cdr(plcp`1) = cdr(plc`1) AND
+     plcp`2 = plc`2 AND
+      LET cp = car(plcp`1), c = car(plc`1) IN
+             cons?(cp`unsolved) AND cons?(cdr(cp`unsolved))
+         AND (cdr(cdr(cp`unsolved)) = cdr(c`unsolved))
+         AND (subs(cp`substitution)(variable(car(c`unsolved)`label)) =
+               pair(variable(car(cp`unsolved)`label),
+                    variable(car(cdr(cp`unsolved))`label)))
+         AND (size(cp`unsolved) < size(c`unsolved))}"
+     |antiunif_AC| NIL)
+    (|makeAUT| CONST-DECL "AUT" |antiunif_AC| NIL)
+    (|freshVar| CONST-DECL "variable" |first_order_terms_properties| NIL)
+    (|match_DecP_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|step_DecP| SUBTYPE "DecP[A_symbol, C_symbol](aplc)`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].validConfiguration?)].cons?)"
+    (82 62 82 74))))
+ (|step_DecP| 0
+  (|step_DecP-1| NIL 4007309552
+   (""
+    (THEN (SKEEP) (EXPAND "step") (EXPAND "match_DecP_conf?")
+     (EXPAND "match_DecFA_conf?") (EXPAND "match_DecFAC_conf?")
+     (EXPAND "match_DecFC_conf?") (EXPAND "match_DecF_conf?")
+     (EXPAND "match_DecFA?") (EXPAND "match_DecFAC?") (EXPAND "match_DecFC?")
+     (EXPAND "match_DecP?") (EXPAND "match_DecP?") (EXPAND "match_DecF?")
+     (EXPAND "match_DecF?") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|step_Synt| 0
+  (|step_Synt-1| NIL 4007309552
+   (""
+    (THEN (SKEEP) (EXPAND "step") (EXPAND "match_Synt_conf?")
+     (EXPAND "match_DecFA_conf?") (EXPAND "match_DecFAC_conf?")
+     (EXPAND "match_DecFC_conf?") (EXPAND "match_DecF_conf?")
+     (EXPAND "match_DecP_conf?") (EXPAND "match_DecFA?")
+     (EXPAND "match_DecFAC?") (EXPAND "match_DecFC?") (EXPAND "match_DecP?")
+     (EXPAND "match_Synt?") (EXPAND "match_Synt?") (EXPAND "match_DecP?")
+     (EXPAND "match_DecF?") (EXPAND "match_DecF?") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|step_Solve| 0
+  (|step_Solve-1| NIL 4007309552
+   (""
+    (THEN (SKEEP) (EXPAND "step") (EXPAND "match_Sol_conf?")
+     (EXPAND "match_DecFA_conf?") (EXPAND "match_DecFAC_conf?")
+     (EXPAND "match_DecFC_conf?") (EXPAND "match_DecF_conf?")
+     (EXPAND "match_DecP_conf?") (EXPAND "match_Synt_conf?")
+     (EXPAND "match_DecFA?") (EXPAND "match_DecFAC?") (EXPAND "match_DecFC?")
+     (EXPAND "match_DecP?") (EXPAND "match_Synt?") (EXPAND "match_Sol?")
+     (EXPAND "match_Sol?") (EXPAND "match_DecP?") (EXPAND "match_Synt?")
+     (EXPAND "match_DecF?") (EXPAND "match_DecF?") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|next_DecF| 0
+  (|next_DecF-1| NIL 4007309552
+   (""
+    (THEN (SKEEP) (USE "step_DecF" ("aplc" "aplc")) (ASSERT) (EXPAND "next")
+     (EXPAND "step_plc") (REPLACE -1) (EXPAND "append") (EXPAND "append")
+     (TYPEPRED "DecF(aplc)") (FLATTEN)
+     (LEMMA "list_cons_extensionality[(validConfiguration?)]")
+     (INST - "cons(car(DecF(aplc)`1), cdr(aplc`1))" "DecF(aplc)`1")
+     (SPREAD (APPLY-EXTENSIONALITY 1 :HIDE? T) ((GROUND) (GROUND))))
+    NIL)
+   ((|step_plc| CONST-DECL "pair_lc" |antiunif_AC_algorithm| NIL)
+    (|DecF| CONST-DECL "{plcp: (valid_plc?) |
+   cons?(plcp`1) AND
+    cdr(plcp`1) = cdr(plc`1) AND
+     plcp`2 = plc`2 AND
+      LET cp = car(plcp`1), c = car(plc`1) IN
+        cons?(cp`unsolved) AND
+         cdr(c`unsolved) = cdr(cp`unsolved) AND
+          subs(cp`substitution)(variable(car(c`unsolved)`label)) =
+           app(sym((car(c`unsolved))`lhs),
+               variable(car(cp`unsolved)`label))
+           AND size(cp`unsolved) < size(c`unsolved)}"
+     |antiunif_AC| NIL)
+    (|sym| CONST-DECL "string" |first_order_terms_properties| NIL)
+    (|app| ADT-CONSTRUCTOR-DECL "[[f_symbol, first_order_term] -> (app?)]"
+     |first_order_term_adt| NIL)
+    (|app?| ADT-RECOGNIZER-DECL "[first_order_term -> boolean]"
+     |first_order_term_adt| NIL)
+    (|variable| ADT-CONSTRUCTOR-DECL "[variable -> (var?)]"
+     |first_order_term_adt| NIL)
+    (|var?| ADT-RECOGNIZER-DECL "[first_order_term -> boolean]"
+     |first_order_term_adt| NIL)
+    (|sub| TYPE-EQ-DECL NIL |first_order_substitution| NIL)
+    (|basic_sub| TYPE-EQ-DECL NIL |first_order_substitution| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|match_DecFfree_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|next| CONST-DECL "(valid_plc?)" |antiunif_AC_algorithm| NIL)
+    (|active_plc| TYPE-EQ-DECL NIL |antiunif_AC_algorithm| NIL)
+    (|valid_plc?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|pair_lc| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|qs_normal_conf| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   SHOSTAK))
+ (|next_DecFC| 0
+  (|next_DecFC-1| NIL 4007309552
+   (""
+    (THEN (SKEEP) (USE "step_DecFC" ("aplc" "aplc")) (ASSERT) (EXPAND "next")
+     (EXPAND "step_plc") (REPLACE -1) (EXPAND "append") (EXPAND "append")
+     (EXPAND "append") (TYPEPRED "DecFC(aplc)") (FLATTEN)
+     (LEMMA "list_cons_extensionality[(validConfiguration?)]")
+     (INST-CP - "cons(car(cdr(DecFC(aplc)`1)), cdr(aplc`1))"
+      "cdr(DecFC(aplc)`1)")
+     (INST -
+      "cons(car(DecFC(aplc)`1), cons(car(cdr(DecFC(aplc)`1)), cdr(aplc`1)))"
+      "DecFC(aplc)`1")
+     (SPREAD (APPLY-EXTENSIONALITY 1 :HIDE? T) ((GROUND) (GROUND))))
+    NIL)
+   ((|step_plc| CONST-DECL "pair_lc" |antiunif_AC_algorithm| NIL)
+    (|match_DecFC_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|basic_sub| TYPE-EQ-DECL NIL |first_order_substitution| NIL)
+    (|sub| TYPE-EQ-DECL NIL |first_order_substitution| NIL)
+    (|var?| ADT-RECOGNIZER-DECL "[first_order_term -> boolean]"
+     |first_order_term_adt| NIL)
+    (|variable| ADT-CONSTRUCTOR-DECL "[variable -> (var?)]"
+     |first_order_term_adt| NIL)
+    (|app?| ADT-RECOGNIZER-DECL "[first_order_term -> boolean]"
+     |first_order_term_adt| NIL)
+    (|app| ADT-CONSTRUCTOR-DECL "[[f_symbol, first_order_term] -> (app?)]"
+     |first_order_term_adt| NIL)
+    (|sym| CONST-DECL "string" |first_order_terms_properties| NIL)
+    (|pair?| ADT-RECOGNIZER-DECL "[first_order_term -> boolean]"
+     |first_order_term_adt| NIL)
+    (|pair| ADT-CONSTRUCTOR-DECL
+     "[[first_order_term, first_order_term] -> (pair?)]" |first_order_term_adt|
+     NIL)
+    (|DecFC| CONST-DECL "{plcp: (valid_plc?) |
+        cons?(plcp`1) AND cons?(cdr(plcp`1))
+    AND (cdr(cdr(plcp`1)) = cdr(plc`1)) AND (plcp`2 = plc`2)
+    AND LET cpp = car(plcp`1),
+            cp = car(cdr(plcp`1)),
+            c = car(plc`1),
+            aut_c = car(c`unsolved)
+          IN
+               cons?(cp`unsolved) AND cons?(cdr(cp`unsolved))
+           AND cons?(cpp`unsolved) AND cons?(cdr(cpp`unsolved))
+           AND (cdr(cdr(cp`unsolved)) = cdr(c`unsolved))
+           AND (cdr(cdr(cpp`unsolved)) = cdr(c`unsolved))
+           AND (subs(cp`substitution)(variable(aut_c`label)) =
+                 app(sym(aut_c`lhs),
+                     pair(variable(car(cp`unsolved)`label),
+                          variable(car(cdr(cp`unsolved))`label))))
+           AND (subs(cpp`substitution)(variable(aut_c`label)) =
+                 app(sym(aut_c`lhs),
+                     pair(variable(car(cpp`unsolved)`label),
+                          variable(car(cdr(cpp`unsolved))`label))))
+           AND (size(cp`unsolved) < size(c`unsolved))
+           AND (size(cpp`unsolved) < size(c`unsolved))}"
+     |antiunif_AC| NIL)
+    (|next| CONST-DECL "(valid_plc?)" |antiunif_AC_algorithm| NIL)
+    (|active_plc| TYPE-EQ-DECL NIL |antiunif_AC_algorithm| NIL)
+    (|valid_plc?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|pair_lc| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|qs_normal_conf| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   SHOSTAK))
+ (|next_DecP| 0
+  (|next_DecP-1| NIL 4007309552
+   (""
+    (THEN (SKEEP) (USE "step_DecP" ("aplc" "aplc")) (ASSERT) (EXPAND "next")
+     (EXPAND "step_plc") (REPLACE -1) (EXPAND "append") (EXPAND "append")
+     (TYPEPRED "DecP(aplc)") (FLATTEN)
+     (LEMMA "list_cons_extensionality[(validConfiguration?)]")
+     (INST - "cons(car(DecP(aplc)`1), cdr(aplc`1))" "DecP(aplc)`1")
+     (SPREAD (APPLY-EXTENSIONALITY 1 :HIDE? T) ((GROUND) (GROUND))))
+    NIL)
+   ((|step_plc| CONST-DECL "pair_lc" |antiunif_AC_algorithm| NIL)
+    (|DecP| CONST-DECL "{plcp: (valid_plc?) |
+   cons?(plcp`1) AND
+    cdr(plcp`1) = cdr(plc`1) AND
+     plcp`2 = plc`2 AND
+      LET cp = car(plcp`1), c = car(plc`1) IN
+             cons?(cp`unsolved) AND cons?(cdr(cp`unsolved))
+         AND (cdr(cdr(cp`unsolved)) = cdr(c`unsolved))
+         AND (subs(cp`substitution)(variable(car(c`unsolved)`label)) =
+               pair(variable(car(cp`unsolved)`label),
+                    variable(car(cdr(cp`unsolved))`label)))
+         AND (size(cp`unsolved) < size(c`unsolved))}"
+     |antiunif_AC| NIL)
+    (|pair| ADT-CONSTRUCTOR-DECL
+     "[[first_order_term, first_order_term] -> (pair?)]" |first_order_term_adt|
+     NIL)
+    (|pair?| ADT-RECOGNIZER-DECL "[first_order_term -> boolean]"
+     |first_order_term_adt| NIL)
+    (|variable| ADT-CONSTRUCTOR-DECL "[variable -> (var?)]"
+     |first_order_term_adt| NIL)
+    (|var?| ADT-RECOGNIZER-DECL "[first_order_term -> boolean]"
+     |first_order_term_adt| NIL)
+    (|sub| TYPE-EQ-DECL NIL |first_order_substitution| NIL)
+    (|basic_sub| TYPE-EQ-DECL NIL |first_order_substitution| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|match_DecP_conf?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|next| CONST-DECL "(valid_plc?)" |antiunif_AC_algorithm| NIL)
+    (|active_plc| TYPE-EQ-DECL NIL |antiunif_AC_algorithm| NIL)
+    (|valid_plc?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|pair_lc| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|qs_normal_conf| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   SHOSTAK))
+ (|next_Synt| 0
+  (|next_Synt-1| NIL 4007309552
+   (""
+    (THEN (SKEEP) (USE "step_Synt" ("aplc" "aplc")) (ASSERT) (EXPAND "next")
+     (EXPAND "step_plc") (REPLACE -1) (EXPAND "append") (EXPAND "append")
+     (PROPAX))
+    NIL)
+   ((|step_plc| CONST-DECL "pair_lc" |antiunif_AC_algorithm| NIL)
+    (|next| CONST-DECL "(valid_plc?)" |antiunif_AC_algorithm| NIL)
+    (|active_plc| TYPE-EQ-DECL NIL |antiunif_AC_algorithm| NIL)
+    (|valid_plc?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|pair_lc| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|qs_normal_conf| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   SHOSTAK))
+ (|next_Solve| 0
+  (|next_Solve-1| NIL 4007309552
+   (""
+    (THEN (SKEEP) (USE "step_Solve" ("aplc" "aplc")) (ASSERT) (EXPAND "next")
+     (EXPAND "step_plc") (REPLACE -1) (EXPAND "append") (EXPAND "append")
+     (PROPAX))
+    NIL)
+   ((|step_plc| CONST-DECL "pair_lc" |antiunif_AC_algorithm| NIL)
+    (|next| CONST-DECL "(valid_plc?)" |antiunif_AC_algorithm| NIL)
+    (|active_plc| TYPE-EQ-DECL NIL |antiunif_AC_algorithm| NIL)
+    (|valid_plc?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|pair_lc| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|qs_normal_conf| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   SHOSTAK))
+ (|step_anc| 0
+  (|step_anc-1| NIL 4007309552
+   (""
+    (THEN (SKEEP) (EXPAND "step_conf?") (FLATTEN) (INST?)
+     (USE "ancestor_step" ("plc" "aplc" "c" "car(aplc`1)" "n" "n" "nc" "nc"))
+     (GROUND))
+    NIL)
+   ((|ancestor_step| FORMULA-DECL NIL |antiunif_AC| NIL)
+    (|qs_normal_conf| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|pair_lc| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|valid_plc?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|active_plc| TYPE-EQ-DECL NIL |antiunif_AC_algorithm| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|step_conf?| CONST-DECL "bool" |antiunif_AC_algorithm| NIL))
+   SHOSTAK))
+ (|antiunifyAC_final_mono| 0
+  (|antiunifyAC_final_mono-1| NIL 4007309552
+   (""
+    (THEN (MEASURE-INDUCT+ "size(plc)" ("plc") :ORDER "conv_ms_ord")
+     (LABEL "ih" -1) (SKEEP)
+     (SPREAD (CASE "cons?(x!1`1)")
+      ((SPREAD (CASE "cons?(car(x!1`1)`unsolved)")
+        ((THEN (USE "antiunifyAC_step" ("aplc" "x!1")) (REPLACE -1 1)
+          (USE "step_decreases" ("aplc" "x!1"))
+          (USE "next_final" ("aplc" "x!1")) (INST "ih" "next(x!1)" "c")
+          (ASSERT))
+         (THEN (USE "antiunifyAC_move" ("mplc" "x!1")) (REPLACE -1)
+          (USE "move_decreases" ("plc" "x!1")) (INST "ih" "move_plc(x!1)" "c")
+          (ASSERT) (EXPAND "move_plc") (EXPAND "member" 2) (ASSERT))))
+       (THEN (USE "antiunifyAC_end" ("plc" "x!1")) (ASSERT) (REPLACE -1 1)
+        (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|DecFC_AC_classification_TCC1| 0
+  (|DecFC_AC_classification_TCC1-1| NIL 4007310247
+   (""
+    (THEN (SKEEP*) (TYPEPRED "c") (EXPAND "match_DecFC_conf?")
+     (EXPAND "match_DecFC?") (FLATTEN) (EXPAND "match_DecF?") (FLATTEN)
+     (ASSERT))
+    NIL)
+   NIL NIL
+   (|DecFC_AC_classification| SUBTYPE "c`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (199 18 199 28))))
+ (|DecFC_AC_classification_TCC2| 0
+  (|DecFC_AC_classification_TCC2-1| NIL 4007310247
+   (""
+    (THEN (SKEEP*) (TYPEPRED "c") (EXPAND "match_DecFC_conf?")
+     (EXPAND "match_DecFC?") (FLATTEN) (EXPAND "match_DecF?") (FLATTEN)
+     (ASSERT))
+    NIL)
+   NIL NIL
+   (|DecFC_AC_classification| SUBTYPE
+    "car[AUT[A_symbol, C_symbol]](c`unsolved)`lhs"
+    "(first_order_term_adt[constant, variable, f_symbol].app?)"
+    (201 38 201 57))))
+ (|DecFC_AC_classification| 0
+  (|DecFC_AC_classification-1| NIL 4007310253
+   (""
+    (THEN (SKEEP) (LEMMA "bin_AC_classification" ("c" "c" "gamma" "gamma"))
+     (EXPAND "match_DecFC_conf?") (EXPAND "match_DecFC?")
+     (EXPAND "match_DecFC?") (FLATTEN) (EXPAND "match_DecF_conf?")
+     (EXPAND "match_DecF?") (EXPAND "match_DecF?") (FLATTEN)
+     (EXPAND "bin_symbol?") (EXPAND "sym") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|bin_eq_shape| 0
+  (|bin_eq_shape-1| NIL 4007315497
+   (""
+    (THEN (SKEEP) (USE "eq_AC_same_kind" ("s" "s" "t" "t")) (ASSERT) (FLATTEN)
+     (SPREAD (CASE "app?(s) AND f_sym(s) = f_sym(t)")
+      ((THEN (FLATTEN) (LABEL "fs" -2) (LEMMA "AC_term_unfold" ("t" "s"))
+        (TYPEPRED "s") (REPLACE "fs") (ASSERT) (FLATTEN)
+        (LEMMA "first_order_term_app_eta" ("app?_var" "s"))
+        (SPREAD (LEMMA "first_order_term_pair_eta" ("pair?_var" "arg(s)"))
+         ((THEN (LEMMA "AC_term_unfold" ("t" "arg(s)")) (ASSERT) (FLATTEN)
+           (INST + "term1(arg(s))" "term2(arg(s))") (REPLACE "fs") (ASSERT))
+          (PROPAX))))
+       (GROUND))))
+    NIL)
+   NIL SHOSTAK))
+ (|antiunifyAC_DecF_step| 0
+  (|antiunifyAC_DecF_step-1| NIL 4007310253
+   (""
+    (THEN (SKEEP) (TYPEPRED "plc") (FLATTEN)
+     (SPREAD (CASE "cons?(car(plc`1)`unsolved)")
+      ((THEN (USE "next_DecF" ("aplc" "plc"))
+        (USE "antiunifyAC_step" ("aplc" "plc")) (ASSERT))
+       (THEN (HIDE 2) (EXPAND "match_DecFfree_conf?") (FLATTEN)
+        (USE "match_DecF_cons" ("c" "car(plc`1)")) (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|DecF_ancestor_TCC1| 0
+  (|DecF_ancestor_TCC1-1| NIL 4007310247 ("" (SUBTYPE-TCC) NIL) NIL NIL
+   (|DecF_ancestor| SUBTYPE "DecF[A_symbol, C_symbol](plc)`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].validConfiguration?)].cons?)"
+    (246 18 246 29))))
+ (|DecF_ancestor_TCC2| 0
+  (|DecF_ancestor_TCC2-1| NIL 4007310247 ("" (SUBTYPE-TCC) NIL) NIL NIL
+   (|DecF_ancestor| SUBTYPE "plc`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].validConfiguration?)].cons?)"
+    (246 58 246 63))))
+ (|DecF_ancestor| 0
+  (|DecF_ancestor-1| NIL 4007310253
+   (""
+    (THEN (SKEEP) (TYPEPRED "plc") (EXPAND "match_DecFfree_conf?" -3) (FLATTEN)
+     (EXPAND "match_DecF_conf?" -3) (EXPAND "match_DecF?" -3) (FLATTEN)
+     (LEMMA "new_conf_DecF") (INST -1 "plc") (LEMMA "lbls_new_DecF")
+     (INST -1 "plc") (LEMMA "vars_kept_DecF") (INST -1 "plc")
+     (LEMMA "sol_lbls_DecF") (INST -1 "plc") (FLATTEN) (LEMMA "ancestor_step")
+     (INST -1 "plc" "car(plc`1)" "car(DecF(plc)`1)" "nc") (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|DecF_nc_value_TCC1| 0
+  (|DecF_nc_value_TCC1-1| NIL 4007310247 ("" (SUBTYPE-TCC) NIL) NIL NIL
+   (|DecF_nc_value| SUBTYPE "plc`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].validConfiguration?)].cons?)"
+    (263 16 263 21))))
+ (|DecF_nc_value_TCC2| 0
+  (|DecF_nc_value_TCC2-1| NIL 4007310247 ("" (SUBTYPE-TCC) NIL) NIL NIL
+   (|DecF_nc_value| SUBTYPE "c`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (264 16 264 26))))
+ (|DecF_nc_value_TCC3| 0
+  (|DecF_nc_value_TCC3-1| NIL 4007310247 ("" (SUBTYPE-TCC) NIL) NIL NIL
+   (|DecF_nc_value| SUBTYPE "cp`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (264 43 264 54))))
+ (|DecF_nc_value_TCC4| 0
+  (|DecF_nc_value_TCC4-1| NIL 4007310247 ("" (SUBTYPE-TCC) NIL) NIL NIL
+   (|DecF_nc_value| SUBTYPE "car[AUT[A_symbol, C_symbol]](c`unsolved)`lhs"
+    "(first_order_term_adt[constant, variable, f_symbol].app?)"
+    (267 20 267 39))))
+ (|DecF_nc_value| 0
+  (|DecF_nc_value-1| NIL 4007310253
+   (""
+    (THEN (SKEEP) (BETA) (FLATTEN) (EXPAND "ancestor?" -1) (SKOLEM -1 "theta")
+     (FLATTEN) (REPLACE -1 1) (REWRITE "subs_append_var" 1)
+     (REWRITE "subs_append_var" 1) (HIDE -1 -2 -3 -4) (TYPEPRED "plc")
+     (EXPAND "match_DecFfree_conf?" -3) (FLATTEN)
+     (EXPAND "match_DecF_conf?" -3) (EXPAND "match_DecF?" -3) (FLATTEN)
+     (EXPAND "match_DecF?" -4) (FLATTEN) (TYPEPRED "DecF(plc)")
+     (NAME-REPLACE "CP" "car(DecF(plc)`1)")
+     (NAME-REPLACE "X" "car(car(plc`1)`unsolved)`label")
+     (NAME-REPLACE "Y" "car(CP`unsolved)`label")
+     (NAME-REPLACE "LHS" "car(car(plc`1)`unsolved)`lhs")
+     (HIDE -1 -2 -3 -4 -6 -8 -9 -10 -11 -13 -14 1)
+     (SPREAD (CASE "subs(CP`substitution)(X) = app(sym(LHS), variable(Y))")
+      ((SPREAD (CASE "subs(CP`substitution)(Y) = variable(Y)")
+        ((THEN (REPLACE -1 +) (REPLACE -2 +) (REWRITE "subs_app" +)
+          (EXPAND "sym") (ASSERT))
+         (THEN (LEMMA "nice_disjoint_dom_img2")
+          (INST -1 "CP`substitution" "Y" "app(sym(LHS), variable(Y))")
+          (SPREAD (SPLIT -1)
+           ((THEN (EXPAND "vars" 1) (EXPAND "vars" 1) (EXPAND "member")
+             (ASSERT) (EXPAND "singleton") (PROPAX))
+            (THEN (EXPAND "dom") (EXPAND "member") (ASSERT))
+            (THEN (EXPAND "img") (EXPAND "member") (INST 1 "X") (EXPAND "dom")
+             (ASSERT)))))))
+       (THEN (EXPAND "subs" 1 1) (PROPAX)))))
+    NIL)
+   NIL SHOSTAK))
+ (|DecF_fresh_label_TCC1| 0
+  (|DecF_fresh_label_TCC1-1| NIL 4007310247 ("" (SUBTYPE-TCC) NIL) NIL NIL
+   (|DecF_fresh_label| SUBTYPE "plc`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_compl_rules.A_symbol, antiunif_AC_compl_rules.C_symbol].validConfiguration?)].cons?)"
+    (293 16 293 21))))
+ (|DecF_fresh_label_TCC2| 0
+  (|DecF_fresh_label_TCC2-1| NIL 4007310247 ("" (SUBTYPE-TCC) NIL) NIL NIL
+   (|DecF_fresh_label| SUBTYPE "cp`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (294 10 294 21))))
+ (|DecF_fresh_label_TCC3| 0
+  (|DecF_fresh_label_TCC3-1| NIL 4007310247 ("" (SUBTYPE-TCC) NIL) NIL NIL
+   (|DecF_fresh_label| SUBTYPE "c`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (296 37 296 47))))
+ (|DecF_fresh_label_TCC4| 0
+  (|DecF_fresh_label_TCC4-1| NIL 4007310247 ("" (SUBTYPE-TCC) NIL) NIL NIL
+   (|DecF_fresh_label| SUBTYPE "car[AUT[A_symbol, C_symbol]](c`unsolved)`lhs"
+    "(first_order_term_adt[constant, variable, f_symbol].app?)"
+    (296 33 296 52))))
+ (|DecF_fresh_label_TCC5| 0
+  (|DecF_fresh_label_TCC5-1| NIL 4007310247 ("" (SUBTYPE-TCC) NIL) NIL NIL
+   (|DecF_fresh_label| SUBTYPE "car[AUT[A_symbol, C_symbol]](c`unsolved)`rhs"
+    "(first_order_term_adt[constant, variable, f_symbol].app?)"
+    (297 33 297 52))))
+ (|DecF_fresh_label| 0
+  (|DecF_fresh_label-1| NIL 4007310253
+   (""
+    (THEN (SKEEP) (LEMMA "freshness_plc") (INST -1 "plc" "emptyset[variable]")
+     (FLATTEN) (EXPAND "DecF") (EXPAND "makeAUT") (PROPAX))
+    NIL)
+   NIL SHOSTAK))
+ (|DecF_free_facts| 0
+  (|DecF_free_facts-1| NIL 4007310253
+   (""
+    (THEN (SKEEP) (EXPAND "match_DecFfree_conf?") (EXPAND "match_DecF_conf?")
+     (EXPAND "match_DecFC_conf?") (EXPAND "match_DecFC?")
+     (EXPAND "match_DecFC?") (EXPAND "match_DecF?") (EXPAND "match_DecF?")
+     (EXPAND "sym") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|DecF_free_rhs| 0
+  (|DecF_free_rhs-1| NIL 4007310253
+   (""
+    (THEN (SKEEP) (EXPAND "match_DecFfree_conf?") (EXPAND "match_DecF_conf?")
+     (EXPAND "match_DecFC_conf?") (EXPAND "match_DecFC?")
+     (EXPAND "match_DecFC?") (EXPAND "match_DecF?") (EXPAND "match_DecF?")
+     (EXPAND "sym") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|AC_shape2_pair| 0
+  (|AC_shape2_pair-1| NIL 4007310253
+   (""
+    (THEN (EXPAND "AC_shape2?")
+     (SPREAD (SPLIT)
+      ((THEN (SKEEP) (REWRITE "subs_pair"))
+       (THEN (SKEEP) (EXPAND "vars" 1 1) (PROPAX)))))
+    NIL)
+   NIL SHOSTAK))
+ (|AC_shape2_app| 0
+  (|AC_shape2_app-1| NIL 4007310253
+   (""
+    (THEN (SKEEP) (EXPAND "AC_shape2?")
+     (SPREAD (SPLIT)
+      ((THEN (SKEEP) (REWRITE "subs_app") (REWRITE "subs_pair"))
+       (THEN (SKEEP) (EXPAND "vars" 1 1) (EXPAND "vars" 1 1) (PROPAX))
+       (THEN (SKEEP) (TYPEPRED "s1_1") (TYPEPRED "s2_1") (EXPAND "AC_term?" 1)
+        (PROPAX)))))
+    NIL)
+   NIL SHOSTAK))
+ (|shape2_extend| 0
+  (|shape2_extend-1| NIL 4007310253
+   (""
+    (THEN (SKEEP) (TYPEPRED "F") (EXPAND "AC_shape2?") (FLATTEN)
+     (LABEL "fs" -1) (LABEL "fv" -2) (LABEL "ft" -3) (HIDE "ft")
+     (SPREAD (CASE "NOT member(W1, vars(a2))")
+      ((THEN (HIDE "fv")
+        (SPREAD (SPLIT 6)
+         ((PROPAX)
+          (THEN (LEMMA "AC_sub_cons" ("t" "a2" "sigma" "tau" "X" "W2"))
+           (LEMMA "AC_sub_cons"
+            ("t" "a1" "sigma" "cons((W2, a2), tau)" "X" "W1"))
+           (TYPEPRED "tau") (TYPEPRED "a1") (TYPEPRED "a2") (GROUND))
+          (THEN
+           (INST "fs" "cons((W1, a1), cons((W2, a2), tau))" "variable(W1)"
+            "variable(W2)")
+           (LEMMA "subs_var_term"
+            ("sigma" "cons((W1, a1), cons((W2, a2), tau))" "X" "W1"))
+           (LEMMA "subs_var_term"
+            ("sigma" "cons((W1, a1), cons((W2, a2), tau))" "X" "W2"))
+           (LEMMA "subs_cons2_fresh"
+            ("tau" "tau" "W1" "W1" "W2" "W2" "Z" "W1" "a1" "a1" "a2" "a2"))
+           (LEMMA "subs_cons2_fresh"
+            ("tau" "tau" "W1" "W1" "W2" "W2" "Z" "W2" "a1" "a1" "a2" "a2"))
+           (GROUND)))))
+       (THEN (LEMMA "avoids_value" ("tau" "tau" "U" "U" "W" "W1"))
+        (INST "fv" "a1" "a2") (EXPAND "union") (EXPAND "member")
+        (SPREAD (GROUND)
+         ((THEN (REPLACE -7 1) (REPLACE "fv" 1) (ASSERT))
+          (THEN (REPLACE -6 2) (REPLACE "fv" 2) (ASSERT))
+          (THEN (REPLACE -6 2) (REPLACE "fv" 2) (ASSERT))))))))
+    NIL)
+   NIL SHOSTAK))
+ (|var_reduce2| 0
+  (|var_reduce2-1| NIL 4007310253
+   (""
+    (THEN (SKEEP) (LABEL "cs" -1) (LABEL "vx" -2) (LABEL "sh" -3)
+     (LABEL "goal" 1) (LEMMA "gen_AC_elim" ("c" "c" "gamma" "gamma")) (FLATTEN)
+     (LABEL "ld" -1) (SKOLEM -2 ("tl" "tr")) (LABEL "tt" -2)
+     (SPREAD (NAME "U" "V(subs(gamma)(car(c`unsolved)`label))")
+      ((THEN (LABEL "un" -1)
+        (SPREAD (CASE "subs(gamma)(car(c`unsolved)`label) = variable(U)")
+         ((THEN (LABEL "ux" -1) (LEMMA "member_car_AUT" ("laut" "c`unsolved"))
+           (ASSERT)
+           (LEMMA "AUT_member_AUT_label_in_labels"
+            ("laut" "c`unsolved" "aut" "car(c`unsolved)"))
+           (ASSERT)
+           (SPREAD
+            (CASE
+                "eq_AC(subs(tl)(U), car(c`unsolved)`lhs) AND eq_AC(subs(tr)(U), car(c`unsolved)`rhs)")
+            ((THEN (FLATTEN)
+              (SPREAD
+               (CASE
+                   "(EXISTS (a1, a2 : Term) : subs(tl)(U) = F(a1, a2)) AND (EXISTS (a1, a2 : Term) : subs(tr)(U) = F(a1, a2))")
+               ((THEN (HIDE "sh") (FLATTEN) (SKOLEM -1 ("al1" "al2"))
+                 (SKOLEM -2 ("ar1" "ar2"))
+                 (LEMMA "fresh_avoid"
+                  ("g" "gamma" "tl" "tl" "tr" "tr" "V" "V" "U" "U"))
+                 (SKOLEM -1 "W1") (FLATTEN)
+                 (LEMMA "fresh_avoid"
+                  ("g" "gamma" "tl" "tl" "tr" "tr" "V"
+                   "sets[variable].add(W1, V)" "U" "U"))
+                 (SKOLEM -1 "W2") (FLATTEN)
+                 (SPREAD (CASE "W1 /= W2 AND NOT member(W2, V)")
+                  ((THEN (FLATTEN)
+                    (SPREAD
+                     (CASE "avoids_var?(gamma, W1) AND avoids_var?(gamma, W2)")
+                     ((THEN (FLATTEN)
+                       (SPREAD
+                        (CASE
+                            "NOT member(W1, vars(al2)) AND AC_sub?(cons((W1, al1), cons((W2, al2), tl))) AND subs(cons((W1, al1), cons((W2, al2), tl)))(F(variable(W1), variable(W2))) = subs(tl)(U)")
+                        ((THEN (FLATTEN)
+                          (SPREAD
+                           (CASE
+                               "NOT member(W1, vars(ar2)) AND AC_sub?(cons((W1, ar1), cons((W2, ar2), tr))) AND subs(cons((W1, ar1), cons((W2, ar2), tr)))(F(variable(W1), variable(W2))) = subs(tr)(U)")
+                           ((THEN (FLATTEN)
+                             (SPREAD
+                              (CASE "AC_term?(F(variable(W1), variable(W2)))")
+                              ((SPREAD
+                                (CASE
+                                    "FORALL (Y : variable) : member(Y, vars(F(variable(W1), variable(W2)))) IMPLIES Y = W1 OR Y = W2")
+                                ((THEN (LABEL "vt" -1)
+                                  (SPREAD
+                                   (LEMMA "inst_gen"
+                                    ("c" "c" "gamma" "gamma" "U" "U" "t"
+                                     "F(variable(W1), variable(W2))" "tl2"
+                                     "cons((W1, al1), cons((W2, al2), tl))"
+                                     "tr2"
+                                     "cons((W1, ar1), cons((W2, ar2), tr))"))
+                                   ((SPREAD (SPLIT -1)
+                                     ((THEN (SKOLEM -1 "g1") (FLATTEN)
+                                       (LABEL "gv" -1) (LABEL "mg" -2)
+                                       (INST "goal" "g1" "W1" "W2")
+                                       (SPREAD (SPLIT "goal")
+                                        ((THEN
+                                          (INST "gv" "car(c`unsolved)`label")
+                                          (REPLACE "ux")
+                                          (LEMMA "one_bind_value"
+                                           ("U" "U" "Z" "U" "t"
+                                            "F(variable(W1), variable(W2))"))
+                                          (LEMMA "subs_var_term"
+                                           ("sigma"
+                                            "one_bind(U, F(variable(W1), variable(W2)))"
+                                            "X" "U"))
+                                          (GROUND))
+                                         (THEN (SKOLEM 1 "Y") (FLATTEN)
+                                          (LABEL "ay" -2)
+                                          (EXPAND "avoids_var?" 1)
+                                          (EXPAND "avoids_var?" "ay")
+                                          (SKOLEM 1 "Z") (FLATTEN)
+                                          (LEMMA "gen_AC_elim"
+                                           ("c" "c" "gamma" "g1"))
+                                          (FLATTEN) (HIDE -2) (INST "gv" "Z")
+                                          (INST "ay" "Z") (INST "vt" "Y")
+                                          (LEMMA "one_bind_vars"
+                                           ("U" "U" "Z" "Y" "t"
+                                            "F(variable(W1), variable(W2))" "s"
+                                            "subs(gamma)(Z)"))
+                                          (REPLACE "ld" "gv") (GROUND))
+                                         (PROPAX))))
+                                      (THEN (SKOLEM 1 "W") (FLATTEN)
+                                       (INST "vt" "W") (GROUND))
+                                      (THEN (SKOLEM 1 "e") (FLATTEN)
+                                       (LEMMA "AUT_member_AUT_label_in_labels"
+                                        ("laut" "c`unsolved" "aut" "e"))
+                                       (INST "tt" "e")
+                                       (SPREAD
+                                        (CASE
+                                            "NOT member(W1, vars(subs(gamma)(e`label))) AND NOT member(W2, vars(subs(gamma)(e`label)))")
+                                        ((THEN
+                                          (LEMMA "one_bind_extend2"
+                                           ("tau" "tl" "U" "U" "W1" "W1" "W2"
+                                            "W2" "a1" "al1" "a2" "al2" "t"
+                                            "F(variable(W1), variable(W2))" "s"
+                                            "subs(gamma)(e`label)"))
+                                          (LEMMA "one_bind_extend2"
+                                           ("tau" "tr" "U" "U" "W1" "W1" "W2"
+                                            "W2" "a1" "ar1" "a2" "ar2" "t"
+                                            "F(variable(W1), variable(W2))" "s"
+                                            "subs(gamma)(e`label)"))
+                                          (GROUND))
+                                         (THEN (HIDE "goal")
+                                          (SPREAD
+                                           (CASE
+                                               "(FORALL (Z : variable) : member(Z, dom(gamma)) IMPLIES NOT member(W1, vars(subs(gamma)(Z)))) AND (FORALL (Z : variable) : member(Z, dom(gamma)) IMPLIES NOT member(W2, vars(subs(gamma)(Z))))")
+                                           ((THEN (FLATTEN) (INST -1 "e`label")
+                                             (INST -2 "e`label") (GROUND))
+                                            (THEN (EXPAND "avoids_var?")
+                                             (GROUND))))))))))
+                                    (PROPAX) (PROPAX) (PROPAX))))
+                                 (THEN (TYPEPRED "F") (EXPAND "AC_shape2?" -1)
+                                  (FLATTEN)
+                                  (INST -2 "variable(W1)" "variable(W2)")
+                                  (REPLACE -2 1) (HIDE-ALL-BUT 1)
+                                  (GRIND :IF-MATCH NIL))))
+                               (THEN (TYPEPRED "F") (EXPAND "AC_shape2?" -1)
+                                (FLATTEN)
+                                (INST -3 "variable(W1)" "variable(W2)")))))
+                            (THEN
+                             (LEMMA "shape2_extend"
+                              ("tau" "tr" "F" "F" "U" "U" "W1" "W1" "W2" "W2"
+                               "a1" "ar1" "a2" "ar2"))
+                             (GROUND)))))
+                         (THEN
+                          (LEMMA "shape2_extend"
+                           ("tau" "tl" "F" "F" "U" "U" "W1" "W1" "W2" "W2" "a1"
+                            "al1" "a2" "al2"))
+                          (GROUND)))))
+                      (GROUND))))
+                   (THEN (HIDE "goal") (EXPAND "add") (EXPAND "member")
+                    (GROUND)))))
+                (SPREAD (SPLIT 1)
+                 ((THEN
+                   (LEMMA "subs_AC_closed" ("sigma" "tl" "t" "variable(U)"))
+                   (LEMMA "subs_var_term" ("sigma" "tl" "X" "U"))
+                   (INST "sh" "subs(tl)(U)") (GROUND))
+                  (THEN
+                   (LEMMA "subs_AC_closed" ("sigma" "tr" "t" "variable(U)"))
+                   (LEMMA "subs_var_term" ("sigma" "tr" "X" "U"))
+                   (INST "sh" "subs(tr)(U)") (GROUND)))))))
+             (THEN (LEMMA "subs_var_term" ("sigma" "tl" "X" "U"))
+              (LEMMA "subs_var_term" ("sigma" "tr" "X" "U"))
+              (INST "tt" "car(c`unsolved)") (REPLACE "ux" "tt") (GROUND))
+             (THEN (LEMMA "subs_var_term" ("sigma" "tl" "X" "U"))
+              (LEMMA "subs_var_term" ("sigma" "tr" "X" "U"))
+              (INST "tt" "car(c`unsolved)") (REPLACE "ux" "tt") (GROUND))
+             (THEN (LEMMA "subs_var_term" ("sigma" "tl" "X" "U"))
+              (LEMMA "subs_var_term" ("sigma" "tr" "X" "U"))
+              (INST "tt" "car(c`unsolved)") (REPLACE "ux" "tt") (GROUND)))))
+          (THEN (HIDE-ALL-BUT ("vx" "un" 1)) (REPLACE "un" :DIR RL)
+           (LEMMA "first_order_term_variable_eta"
+            ("var?_var" "subs(gamma)(car(c`unsolved)`label)"))
+           (ASSERT)))))
+       (PROPAX))))
+    NIL)
+   NIL SHOSTAK))
+ (|ext2_nice_AC| 0
+  (|ext2_nice_AC-1| NIL 4007310253
+   (""
+    (THEN (SKEEP) (LABEL "xd" -1) (LABEL "dd" -2) (LABEL "av1" -3)
+     (LABEL "av2" -4) (LABEL "va1" -5) (LABEL "va2" -6)
+     (LEMMA "subset_reflexive" ("a" "dom(gamma)"))
+     (LEMMA "ext_nice_AC"
+      ("gamma" "gamma" "X" "X" "Y" "Y2" "A" "A2" "D" "dom(gamma)"))
+     (GROUND) (SKOLEM -1 "h") (FLATTEN) (LABEL "hd" -1) (LABEL "hy" -2)
+     (LABEL "hz" -3) (INST-CP "hz" "X")
+     (LEMMA "ext_nice_AC"
+      ("gamma" "h" "X" "X" "Y" "Y1" "A" "A1" "D" "add(Y2, D)"))
+     (SPREAD (CASE "avoids_var?(h, Y1)")
+      ((SPREAD (SPLIT -2)
+        ((THEN (SKOLEM -1 "g") (FLATTEN) (INST 4 "g") (INST-CP -3 "Y2")
+          (SPREAD (GROUND)
+           ((THEN (SKEEP) (INST "hz" "Z") (EXPAND "subset?" "dd")
+             (INST "dd" "Z") (GROUND) (INST -8 "Z") (HIDE-ALL-BUT (-2 -3 -8 1))
+             (EXPAND "add") (EXPAND "member") (PROPAX))
+            (THEN (EXPAND "subset?" "dd") (REWRITE "member_add_reduce"))
+            (THEN (SKEEP) (INST "hz" "Z") (EXPAND "subset?" "dd")
+             (INST "dd" "Z") (REWRITE "member_add_reduce")))))
+         (THEN (REPLACE "hd") (REWRITE "member_add_reduce"))
+         (THEN (REPLACE "hd") (HIDE-ALL-BUT ("dd" 1))
+          (SPREAD (GRIND :EXCLUDE ("dom"))
+           ((THEN (REVEAL -1) (INST -1 "x!1") (GROUND))
+            (THEN (REVEAL -1) (INST -1 "x!1") (GROUND)))))
+         (THEN (REPLACE "hd") (REWRITE "member_add_reduce")) (PROPAX)
+         (GROUND)))
+       (THEN (EXPAND "avoids_var?" 1) (SKEEP) (REPLACE "hd")
+        (REWRITE "member_add_reduce" -1) (INST "hz" "Z")
+        (EXPAND "avoids_var?" "av1") (INST-CP "av1" "X") (INST "av1" "Z")
+        (EXPAND "subset?" "va2") (INST "va2" "Y1") (GROUND)))))
+    NIL)
+   NIL SHOSTAK))
+ (|gen2_aux| 0
+  (|gen2_aux-1| NIL 4007310253
+   (""
+    (THEN (SKEEP) (LABEL "c1" -1) (LABEL "c2" -2) (LABEL "c3" -3)
+     (LABEL "ld" -4) (LABEL "lat" -5) (LABEL "hd" -6) (LABEL "goal" 4)
+     (LEMMA "labels_in_vars" ("c" "c" "Z" "car(cp`unsolved)`label"))
+     (LEMMA "labels_in_vars" ("c" "c" "Z" "car(cdr(cp`unsolved))`label"))
+     (REPLACE "ld")
+     (SPREAD
+      (CASE
+          "member(car(c`unsolved)`label, dom(gamma)) AND subset?(labels(cdr(c`unsolved)), dom(gamma))")
+      ((THEN (FLATTEN)
+        (LEMMA "ext2_nice_AC"
+         ("gamma" "gamma" "X" "car(c`unsolved)`label" "Y1"
+          "car(cp`unsolved)`label" "Y2" "car(cdr(cp`unsolved))`label" "A1" "A1"
+          "A2" "A2" "D" "labels(cdr(c`unsolved))"))
+        (SPREAD (SPLIT -1)
+         ((THEN (SKOLEM -1 "g") (FLATTEN) (LABEL "gd" -1) (LABEL "gy1" -2)
+           (LABEL "gy2" -3) (LABEL "gz" -4)
+           (SPREAD (CASE "generalizer_AC_conf?(cp)(g)")
+            ((THEN (INST "goal" "g") (GROUND))
+             (THEN (HIDE "goal")
+              (LEMMA "gen_AC_intro"
+               ("c" "cp" "g" "g" "tau_l" "tl" "tau_r" "tr"))
+              (SPREAD (SPLIT -1)
+               ((PROPAX)
+                (THEN (LEMMA "labels_car_cdr" ("laut" "cp`unsolved"))
+                 (LEMMA "labels_car_cdr" ("laut" "cdr(cp`unsolved)"))
+                 (REPLACE "hd") (GROUND))
+                (THEN (SKOLEM 1 "e") (FLATTEN)
+                 (LEMMA "member_car_cdr" ("laut" "cp`unsolved" "aut" "e"))
+                 (LEMMA "member_car_cdr" ("laut" "cdr(cp`unsolved)" "aut" "e"))
+                 (REPLACE "hd")
+                 (LEMMA "AUT_member_AUT_label_in_labels"
+                  ("laut" "cdr(c`unsolved)" "aut" "e"))
+                 (INST "gz" "e`label") (INST "lat" "e")
+                 (SPREAD (CASE "e = car(cp`unsolved)")
+                  ((THEN (REPLACE -1 :HIDE? T) (REPLACE "gy1") (GROUND))
+                   (SPREAD (CASE "e = car(cdr(cp`unsolved))")
+                    ((THEN (REPLACE -1 :HIDE? T) (REPLACE "gy2") (GROUND))
+                     (SPREAD (SPLIT "gz")
+                      ((THEN (REPLACE -1) (GROUND)) (GROUND))))))))))))))
+          (PROPAX) (PROPAX) (GROUND) (GROUND) (GROUND) (PROPAX) (PROPAX)
+          (PROPAX) (PROPAX))))
+       (THEN (HIDE-ALL-BUT (1 "ld" "c1"))
+        (LEMMA "labels_car_cdr" ("laut" "c`unsolved")) (REPLACE "ld")
+        (SPREAD (GROUND)
+         ((THEN (REPLACE -1) (EXPAND "add") (EXPAND "member") (PROPAX))
+          (THEN (REPLACE -1) (EXPAND "subset?") (EXPAND "add")
+           (EXPAND "member") (SKEEP))))))))
+    NIL)
+   NIL SHOSTAK)))
+

@@ -1,0 +1,593 @@
+(|antiunif_AC_dec2|
+ (|vars_dec2_bind| 0
+  (|vars_dec2_bind-1| NIL 4006741287
+   ("" (THEN (SKEEP) (EXPAND "dec2_bind") (GRIND-WITH-EXT)) NIL)
+   ((|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   SHOSTAK))
+ (|AC_term_dec2_bind| 0
+  (|AC_term_dec2_bind-1| NIL 4006741287
+   ("" (THEN (SKEEP) (EXPAND "dec2_bind") (GRIND)) NIL)
+   ((|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|bin_symbol?| CONST-DECL "bool" |first_order_AC_terms| NIL)
+    (|AC_term?| DEF-DECL "bool" |first_order_AC_terms| NIL))
+   SHOSTAK))
+ (|vars_conf_parts| 0
+  (|vars_conf_parts-1| NIL 4006741287
+   (""
+    (THEN (SKEEP) (SPLIT)
+     (THEN (EXPAND "subset?") (SKEEP) (EXPAND "member") (EXPAND "vars" 1)
+      (GRIND :EXCLUDE ("eq_AC" "vars" "labels" "supset_dom" "img"))))
+    NIL)
+   NIL SHOSTAK))
+ (|vars_conf_member| 0
+  (|vars_conf_member-1| NIL 4006743611
+   (""
+    (THEN (SKEEP) (USE "vars_conf_parts" ("c" "c")) (EXPAND "subset?")
+     (FLATTEN) (INST - "x") (INST - "x") (INST - "x") (INST - "x") (GROUND))
+    NIL)
+   ((|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   SHOSTAK))
+ (|append_cons_AUT| 0
+  (|append_cons_AUT-1| NIL 4006743611
+   ("" (THEN (SKEEP) (EXPAND "append" 1 1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|conf_first_label| 0
+  (|conf_first_label-1| NIL 4006743611
+   (""
+    (THEN (SKEEP)
+     (USE "append_cons_AUT" ("laut1" "c`unsolved" "laut2" "c`solved")) (ASSERT)
+     (LABEL "app" -1) (TYPEPRED "c") (EXPAND "validConfiguration?" -1)
+     (FLATTEN) (USE "vars_conf_member" ("c" "c" "x" "car(c`unsolved)`label"))
+     (REPLACE "app" (-1 -2 -3 -5) :HIDE? NIL)
+     (LEMMA "non_member_label_valid_AUTs")
+     (INST - "cons(car(c`unsolved), append(cdr(c`unsolved), c`solved))")
+     (ASSERT) (REPLACE "app" 2) (EXPAND "valid_AUTs?" -2) (FLATTEN) (HIDE -3)
+     (REPEAT (REWRITE "labels_cons"))
+     (GRIND :EXCLUDE
+      ("labels" "vars" "append" "supset_dom" "img" "validSolvedAUTs?"
+       "valid_AUTs?" "length" "card")))
+    NIL)
+   ((|valid_AUTs?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|labels_cons| FORMULA-DECL NIL |antiunif_AC| NIL)
+    (|non_member_label_valid_AUTs| FORMULA-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   SHOSTAK))
+ (|valid_conf_pt| 0
+  (|valid_conf_pt-1| NIL 4006754956
+   (""
+    (THEN (SKEEP) (TYPEPRED "c") (EXPAND "validConfiguration?" -1) (FLATTEN)
+     (EXPAND "empty?" -2) (EXPAND "empty?" -4) (INST -2 "x") (INST -4 "x")
+     (USE "vars_conf_member" ("c" "c" "x" "x"))
+     (GRIND :EXCLUDE
+      ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img"
+       "validSolvedAUTs?")))
+    NIL)
+   NIL SHOSTAK))
+ (|supset_dom_cons| 0
+  (|supset_dom_cons-1| NIL 4006754956
+   ("" (THEN (SKEEP) (EXPAND "supset_dom" 1 1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|dec2_sub_nice_TCC1| 0
+  (|dec2_sub_nice_TCC1-1| NIL 4006741284 ("" (SUBTYPE-TCC) NIL NIL)
+   ((|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|dec2_sub_nice| SUBTYPE "c`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (135 24 135 34))))
+ (|dec2_sub_nice| 0
+  (|dec2_sub_nice-1| NIL 4006741287
+   (""
+    (THEN (SKEEP) (LABEL "g" 1) (EXPAND "dec2_ok?") (FLATTEN)
+     (TYPEPRED "c`substitution") (USE "conf_first_label" ("c" "c")) (ASSERT)
+     (FLATTEN) (USE "vars_conf_member" ("c" "c" "x" "d`lbl1"))
+     (USE "vars_conf_member" ("c" "c" "x" "d`lbl2")) (ASSERT) (FLATTEN)
+     (SPREAD (SPLIT "g")
+      ((THEN (USE "AC_term_dec2_bind" ("d" "d")) (USE "AC_sub_cons") (ASSERT))
+       (THEN (EXPAND "nice?" "g") (ASSERT) (REWRITE "vars_dec2_bind")
+        (GRIND :EXCLUDE
+         ("eq_AC" "vars" "labels" "supset_dom" "img" "nice?" "append"))))))
+    NIL)
+   ((|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|basic_sub| TYPE-EQ-DECL NIL |first_order_substitution| NIL)
+    (|sub| TYPE-EQ-DECL NIL |first_order_substitution| NIL)
+    (|AC_sub?| CONST-DECL "bool" |first_order_AC_terms| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|nice?| DEF-DECL "bool" |first_order_substitution| NIL)
+    (|AC_sub_cons| FORMULA-DECL NIL |first_order_AC_terms| NIL)
+    (|subs| CONST-DECL "first_order_term" |first_order_substitution| NIL))
+   SHOSTAK))
+ (|dec2_raw_TCC1| 0
+  (|dec2_raw_TCC1-1| NIL 4006741284 ("" (SUBTYPE-TCC) NIL NIL)
+   ((|validSolvedAUTs?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|valid_AUTs?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|dec2_raw| SUBTYPE "c`unsolved" "(list_adt[AUT[A_symbol, C_symbol]].cons?)"
+    (158 33 158 43))))
+ (|dec2_raw_TCC2| 0
+  (|dec2_raw_TCC2-1| NIL 4006741284
+   (""
+    (THEN (SKOSIMP*) (LEMMA "dec2_sub_nice") (INST - "c!1" "d!1") (ASSERT)
+     (FLATTEN) (ASSERT))
+    NIL)
+   ((|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL))
+   NIL
+   (|dec2_raw| SUBTYPE
+    "cons[[variable, first_order_term[constant, variable, f_symbol]]]((car[AUT[A_symbol, C_symbol]](c`unsolved)`label, dec2_bind(d)), c`substitution)"
+    "nice_AC_sub[A_symbol, C_symbol]" (158 23 158 82))))
+ (|subs_label| 0
+  (|subs_label-1| NIL 4006745127
+   ("" (THEN (SKEEP) (EXPAND "subs" 1 1) (PROPAX)) NIL)
+   ((|subs| CONST-DECL "first_order_term" |first_order_substitution| NIL))
+   SHOSTAK))
+ (|size_makeAUT| 0
+  (|size_makeAUT-1| NIL 4006745127
+   ("" (THEN (SKEEP) (EXPAND "size" 1 1) (EXPAND "makeAUT") (ASSERT)) NIL)
+   ((|makeAUT| CONST-DECL "AUT" |antiunif_AC| NIL)) SHOSTAK))
+ (|size_AUT_sides| 0
+  (|size_AUT_sides-1| NIL 4006745127
+   ("" (THEN (SKEEP) (EXPAND "size" 1 1) (PROPAX)) NIL) NIL SHOSTAK))
+ (|labels_makeAUT_cons| 0
+  (|labels_makeAUT_cons-1| NIL 4006745127
+   ("" (THEN (SKEEP) (REWRITE "labels_cons") (EXPAND "makeAUT") (PROPAX)) NIL)
+   ((|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|makeAUT| CONST-DECL "AUT" |antiunif_AC| NIL)
+    (|AC_term?| DEF-DECL "bool" |first_order_AC_terms| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|labels_cons| FORMULA-DECL NIL |antiunif_AC| NIL))
+   SHOSTAK))
+ (|cons_car_cdr_AUT| 0
+  (|cons_car_cdr_AUT-1| NIL 4006745127
+   ("" (THEN (SKEEP) (LEMMA "list_cons_eta[AUT]") (INST - "laut1") (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|member_cdr_iff| 0
+  (|member_cdr_iff-1| NIL 4006753498
+   ("" (THEN (SKEEP) (EXPAND "member" 1 1) (ASSERT)) NIL) NIL SHOSTAK))
+ (|vars_cons_AUT| 0
+  (|vars_cons_AUT-1| NIL 4006754847
+   (""
+    (THEN (SKEEP) (EXPAND "vars" 1 1) (ASSERT)
+     (APPLY-EXTENSIONALITY 1 :HIDE? T) (GRIND :EXCLUDE ("vars")))
+    NIL)
+   NIL SHOSTAK))
+ (|member_cons1| 0
+  (|member_cons1-1| NIL 4006754847
+   ("" (THEN (SKEEP) (EXPAND "member") (PROPAX)) NIL) NIL SHOSTAK))
+ (|member_cons2| 0
+  (|member_cons2-1| NIL 4006754847
+   ("" (THEN (SKEEP) (EXPAND "member" 1) (EXPAND "member" 1) (ASSERT)) NIL) NIL
+   SHOSTAK))
+ (|member_replace_head| 0
+  (|member_replace_head-1| NIL 4006754847
+   (""
+    (THEN (SKEEP) (USE "member_cdr_iff" ("laut1" "laut1" "aut" "aut")) (ASSERT)
+     (EXPAND "member" 2) (EXPAND "member" 2) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|member_replace_head_inv| 0
+  (|member_replace_head_inv-1| NIL 4006754847
+   (""
+    (THEN (SKEEP) (USE "member_cdr_iff" ("laut1" "laut1" "aut" "aut")) (ASSERT)
+     (EXPAND "member" -2) (EXPAND "member" -2) (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|disjoint_union_add| 0
+  (|disjoint_union_add-1| NIL 4006755027
+   (""
+    (THEN (SKEEP) (EXPAND "disjoint?") (EXPAND "empty?") (SKOLEM 2 "y")
+     (INST - "y") (GRIND))
+    NIL)
+   NIL SHOSTAK))
+ (|disjoint_union_right| 0
+  (|disjoint_union_right-1| NIL 4006755130
+   (""
+    (THEN (SKEEP) (EXPAND "disjoint?") (EXPAND "empty?") (SKOLEM 1 "y")
+     (INST - "y") (GRIND))
+    NIL)
+   NIL SHOSTAK))
+ (|valid_AUTs_dec2| 0
+  (|valid_AUTs_dec2-1| NIL 4006743611
+   (""
+    (THEN (SKEEP) (LABEL "veq" -2) (LABEL "g" 4)
+     (REWRITE "recursive_valid_AUTs_equivalence")
+     (EXPAND "recursive_valid_AUTs?" -1) (FLATTEN)
+     (EXPAND "recursive_valid_AUTs?" "g") (EXPAND "recursive_valid_AUTs?" "g")
+     (REWRITE "labels_cons") (REWRITE "labels_cons") (REWRITE "labels_cons")
+     (REWRITE "vars_cons_AUT") (REWRITE "vars_cons_AUT")
+     (REWRITE "vars_cons_AUT") (EXPAND "validAUT?") (REPLACE "veq" :DIR RL)
+     (SPREAD (SPLIT "g")
+      ((GRIND :EXCLUDE ("vars" "labels" "recursive_valid_AUTs?"))
+       (GRIND :EXCLUDE ("vars" "labels" "recursive_valid_AUTs?"))
+       (GRIND :EXCLUDE ("vars" "labels" "recursive_valid_AUTs?"))
+       (THEN
+        (USE "disjoint_union_add"
+             ("A" "vars(aut1)" "B" "vars(aut2)" "C" "labels(laut1)" "x"
+              "aut2`label"))
+        (ASSERT) (GRIND :EXCLUDE ("vars" "labels" "recursive_valid_AUTs?")))
+       (GRIND :EXCLUDE ("vars" "labels" "recursive_valid_AUTs?"))
+       (GRIND :EXCLUDE ("vars" "labels" "recursive_valid_AUTs?"))
+       (GRIND :EXCLUDE ("vars" "labels" "recursive_valid_AUTs?"))
+       (THEN
+        (USE "disjoint_union_right"
+             ("A" "vars(aut1)" "B" "vars(aut2)" "C" "labels(laut1)"))
+        (ASSERT) (GRIND :EXCLUDE ("vars" "labels" "recursive_valid_AUTs?")))
+       (GRIND :EXCLUDE ("vars" "labels" "recursive_valid_AUTs?")))))
+    NIL)
+   NIL SHOSTAK))
+ (|dec2_raw_fields| 0
+  (|dec2_raw_fields-1| NIL 4006743611
+   (""
+    (THEN (SKEEP) (EXPAND "dec2_raw") (ASSERT) (REWRITE "append_cons_AUT")
+     (REWRITE "append_cons_AUT"))
+    NIL)
+   ((|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|makeAUT| CONST-DECL "AUT" |antiunif_AC| NIL)
+    (|AC_term?| DEF-DECL "bool" |first_order_AC_terms| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   SHOSTAK))
+ (|vars_cons2_eq| 0
+  (|vars_cons2_eq-1| NIL 4006745344
+   (""
+    (THEN (SKEEP) (REPEAT (REWRITE "vars_cons")) (REPLACE -1 :DIR RL)
+     (APPLY-EXTENSIONALITY :HIDE? T) (GRIND :EXCLUDE ("vars")))
+    NIL)
+   ((|vars_cons| FORMULA-DECL NIL |antiunif_AC| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|is_finite| CONST-DECL "bool" |finite_sets| NIL)
+    (|finite_set| TYPE-EQ-DECL NIL |finite_sets| NIL))
+   SHOSTAK))
+ (|vars_dec2_AUTs| 0
+  (|vars_dec2_AUTs-1| NIL 4006745344
+   (""
+    (THEN (SKEEP) (LABEL "g" 1) (EXPAND "dec2_ok?") (FLATTEN)
+     (REWRITE "vars_makeAUT" "g") (REWRITE "vars_makeAUT" "g")
+     (REWRITE "vars_AUT" "g") (REPLACE -2 "g" :DIR RL) (REPLACE -3 "g" :DIR RL)
+     (APPLY-EXTENSIONALITY "g" :HIDE? T) (GRIND :EXCLUDE ("vars")))
+    NIL)
+   NIL SHOSTAK))
+ (|dec2_valid| 0
+  (|dec2_valid-1| NIL 4006743611
+   (""
+    (THEN (SKEEP) (LABEL "ok" -1) (LABEL "g" 1)
+     (EXPAND "validConfiguration?" "g") (USE "dec2_raw_fields") (ASSERT)
+     (FLATTEN) (REPLACE -3 "g") (REPLACE -1 "g") (REPLACE -2 "g") (COPY "ok")
+     (EXPAND "dec2_ok?" -1) (FLATTEN) (USE "conf_first_label" ("c" "c"))
+     (ASSERT) (FLATTEN) (LABEL "app" -1) (USE "vars_dec2_AUTs") (ASSERT)
+     (USE "vars_cons2_eq"
+          ("aut" "car(c`unsolved)" "laut1" "append(cdr(c`unsolved), c`solved)"
+           "aut1" "makeAUT(d`l1, d`r1, d`lbl1)" "aut2"
+           "makeAUT(d`l2, d`r2, d`lbl2)"))
+     (ASSERT) (REPLACE -1 "g") (USE "vars_conf_member" ("c" "c" "x" "d`lbl1"))
+     (USE "vars_conf_member" ("c" "c" "x" "d`lbl2")) (ASSERT) (FLATTEN)
+     (TYPEPRED "c") (EXPAND "validConfiguration?" -1) (FLATTEN) (REPLACE "app")
+     (USE "valid_AUTs_dec2"
+          ("aut" "car(c`unsolved)" "laut1" "append(cdr(c`unsolved), c`solved)"
+           "aut1" "makeAUT(d`l1, d`r1, d`lbl1)" "aut2"
+           "makeAUT(d`l2, d`r2, d`lbl2)"))
+     (REWRITE "supset_dom_cons" "g") (REWRITE "labels_makeAUT_cons")
+     (REWRITE "labels_makeAUT_cons") (REWRITE "labels_cons")
+     (REWRITE "labels_cons")
+     (SPREAD (SPLIT "g")
+      ((THEN (EXPAND "makeAUT")
+        (GRIND :EXCLUDE
+         ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img"
+          "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs"
+          "match_Sol?" "nice?" "validConfiguration?")))
+       (THEN (EXPAND "empty?" 1) (SKOLEM 1 "y")
+        (USE "valid_conf_pt" ("c" "c" "x" "y")) (REPLACE "app" -1)
+        (REWRITE "labels_cons" -1)
+        (GRIND :EXCLUDE
+         ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img"
+          "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs"
+          "match_Sol?" "nice?" "validConfiguration?")))
+       (PROPAX)
+       (THEN (EXPAND "empty?" 1) (SKOLEM 1 "y")
+        (USE "valid_conf_pt" ("c" "c" "x" "y")) (REPLACE "app" -1)
+        (GRIND :EXCLUDE
+         ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img"
+          "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs"
+          "match_Sol?" "nice?" "validConfiguration?"))))))
+    NIL)
+   NIL SHOSTAK))
+ (|dec2_TCC1| 0
+  (|dec2_TCC1-1| NIL 4006741284
+   ("" (THEN (SKOSIMP*) (LEMMA "dec2_valid") (INST - "c!1" "d!1") (ASSERT))
+    NIL)
+   ((|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL))
+   NIL
+   (|dec2| SUBTYPE "dec2_raw(c, d)"
+    "(antiunif_AC[antiunif_AC_dec2.A_symbol, antiunif_AC_dec2.C_symbol].validConfiguration?)"
+    (337 57 337 71))))
+ (|dec2_fields| 0
+  (|dec2_fields-1| NIL 4006745127
+   (""
+    (THEN (SKEEP) (USE "dec2_raw_fields") (EXPAND "dec2") (EXPAND "dec2_raw")
+     (ASSERT))
+    NIL)
+   ((|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL))
+   SHOSTAK))
+ (|dec2_uns| 0
+  (|dec2_uns-1| NIL 4006753498
+   ("" (THEN (SKEEP) (USE "dec2_fields") (ASSERT) (FLATTEN) (ASSERT)) NIL) NIL
+   SHOSTAK))
+ (|dec2_sol| 0
+  (|dec2_sol-1| NIL 4006753498
+   ("" (THEN (SKEEP) (USE "dec2_fields") (ASSERT) (FLATTEN) (ASSERT)) NIL) NIL
+   SHOSTAK))
+ (|dec2_sub| 0
+  (|dec2_sub-1| NIL 4006753498
+   ("" (THEN (SKEEP) (USE "dec2_fields") (ASSERT) (FLATTEN) (ASSERT)) NIL) NIL
+   SHOSTAK))
+ (|dec2_all| 0
+  (|dec2_all-1| NIL 4006753498
+   ("" (THEN (SKEEP) (USE "dec2_fields") (ASSERT) (FLATTEN) (ASSERT)) NIL) NIL
+   SHOSTAK))
+ (|dec2_size| 0
+  (|dec2_size-1| NIL 4006745127
+   (""
+    (THEN (SKEEP) (USE "dec2_fields") (ASSERT) (FLATTEN) (REPLACE -1 1)
+     (REWRITE "size_cons_List_AUT" 1) (REWRITE "size_cons_List_AUT" 1)
+     (REWRITE "size_makeAUT") (REWRITE "size_makeAUT") (EXPAND "dec2_ok?")
+     (FLATTEN)
+     (USE "size_cons_List_AUT"
+          ("aut" "car(c`unsolved)" "laut" "cdr(c`unsolved)"))
+     (USE "cons_car_cdr_AUT" ("laut1" "c`unsolved")) (ASSERT) (REPLACE -1)
+     (USE "size_AUT_sides" ("aut" "car(c`unsolved)")) (ASSERT))
+    NIL)
+   ((|makeAUT| CONST-DECL "AUT" |antiunif_AC| NIL)
+    (|AC_term?| DEF-DECL "bool" |first_order_AC_terms| NIL)
+    (|constant| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|first_order_term| TYPE-DECL NIL |first_order_term_adt| NIL)
+    (|size_cons_List_AUT| FORMULA-DECL NIL |antiunif_AC| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL))
+   SHOSTAK))
+ (|dec2_new_conf_TCC1| 0
+  (|dec2_new_conf_TCC1-1| NIL 4006745124 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|dec2_new_conf| SUBTYPE "plc`1"
+    "(list_adt[(antiunif_AC[antiunif_AC_dec2.A_symbol, antiunif_AC_dec2.C_symbol].validConfiguration?)].cons?)"
+    (407 19 407 24))))
+ (|dec2_new_conf_TCC2| 0
+  (|dec2_new_conf_TCC2-1| NIL 4006745124 ("" (SUBTYPE-TCC) NIL NIL)
+   ((|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|pair_lc| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|qs_normal_conf| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL))
+   NIL
+   (|dec2_new_conf| SUBTYPE "car[(validConfiguration?)](plc`1)`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (409 25 409 44))))
+ (|dec2_new_conf| 0
+  (|dec2_new_conf-1| NIL 4006745127
+   (""
+    (THEN (SKEEP) (LABEL "ok" -1) (LABEL "g" +) (COPY "ok")
+     (EXPAND "dec2_ok?" -1) (FLATTEN)
+     (USE "dec2_fields" ("c" "car(plc`1)" "d" "d")) (ASSERT) (FLATTEN)
+     (USE "conf_first_label" ("c" "car(plc`1)")) (ASSERT) (FLATTEN)
+     (SPREAD (SPLIT "g")
+      ((THEN (EXPAND "new_conf?" "g")
+        (SPREAD (SPLIT "g")
+         ((THEN (SKOLEM "g" "aut1") (FLATTEN) (REPLACE*)
+           (USE "all_AUTs_car" ("plc" "plc" "aut" "aut1"))
+           (USE "member_replace_head_inv"
+                ("laut1" "car(plc`1)`unsolved" "aut" "aut1" "aut1"
+                 "makeAUT(d`l1, d`r1, d`lbl1)" "aut2"
+                 "makeAUT(d`l2, d`r2, d`lbl2)"))
+           (EXPAND "makeAUT") (GROUND))
+          (THEN (SKOLEM "g" "aut1") (FLATTEN) (REPLACE*) (ASSERT))
+          (THEN (FLATTEN) (INST + "dec2_bind(d)") (REPLACE*) (ASSERT)))))
+       (THEN (EXPAND "keep_lbls?" "g") (SKOLEM "g" "x") (FLATTEN) (REPLACE*)
+        (REWRITE "labels_makeAUT_cons") (REWRITE "labels_makeAUT_cons")
+        (REWRITE "labels_cons") (REWRITE "supset_dom_cons")
+        (GRIND :EXCLUDE
+         ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img"
+          "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs"
+          "match_Sol?" "nice?" "validConfiguration?"))))))
+    NIL)
+   NIL SHOSTAK))
+ (|dec2_lbls_new| 0
+  (|dec2_lbls_new-1| NIL 4006745127
+   (""
+    (THEN (SKEEP) (LABEL "ok" -1) (LABEL "g" 1) (EXPAND "lbls_new?" "g")
+     (REWRITE "dec2_uns" "g") (COPY "ok") (EXPAND "dec2_ok?" -1) (FLATTEN)
+     (USE "cons_car_cdr_AUT" ("laut1" "c`unsolved")) (ASSERT)
+     (USE "labels_cons" ("aut" "car(c`unsolved)" "laut" "cdr(c`unsolved)"))
+     (REPLACE -2 -1) (SKOLEM "g" "x") (FLATTEN) (REWRITE "labels_makeAUT_cons")
+     (REWRITE "labels_makeAUT_cons") (REPLACE -2)
+     (GRIND :EXCLUDE
+      ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img"
+       "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs"
+       "match_Sol?" "nice?" "validConfiguration?")))
+    NIL)
+   NIL SHOSTAK))
+ (|dec2_vars_kept| 0
+  (|dec2_vars_kept-1| NIL 4006745127
+   (""
+    (THEN (SKEEP) (LABEL "ok" -1) (LABEL "g" 1) (USE "vars_dec2_AUTs") (ASSERT)
+     (LABEL "vd" -1) (USE "dec2_fields") (ASSERT) (FLATTEN) (COPY "ok")
+     (EXPAND "dec2_ok?" -1) (FLATTEN)
+     (USE "vars_kept_suff" ("c" "c" "n" "dec2(c, d)"))
+     (SPREAD (SPLIT -1)
+      ((PROPAX)
+       (THEN (REPLACE*)
+        (GRIND :EXCLUDE
+         ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img"
+          "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs"
+          "match_Sol?" "nice?" "validConfiguration?")))
+       (THEN (REPLACE*)
+        (GRIND :EXCLUDE
+         ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img"
+          "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs"
+          "match_Sol?" "nice?" "validConfiguration?")))
+       (THEN (REPLACE*) (REWRITE "vars_cons_AUT") (REWRITE "vars_cons_AUT")
+        (GRIND :EXCLUDE
+         ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img"
+          "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs"
+          "match_Sol?" "nice?" "validConfiguration?")))
+       (THEN (HIDE "g") (REPLACE*) (REPLACE "vd" :DIR RL)
+        (REWRITE "vars_cons_AUT") (REWRITE "vars_cons_AUT")
+        (GRIND :EXCLUDE
+         ("vars" "labels" "valid_AUTs?" "append" "supset_dom" "img"
+          "validSolvedAUTs?" "length" "card" "all_AUTs" "eq_AC" "subs"
+          "match_Sol?" "nice?" "validConfiguration?")))
+       (THEN (FLATTEN) (INST + "dec2_bind(d)") (REPLACE*) (ASSERT)))))
+    NIL)
+   NIL SHOSTAK))
+ (|dec2_sol_lbls| 0
+  (|dec2_sol_lbls-1| NIL 4006745127
+   (""
+    (THEN (SKEEP) (USE "dec2_fields") (ASSERT) (FLATTEN) (EXPAND "sol_lbls?")
+     (SKEEP) (REPLACE*) (REWRITE "append_labels_is_union_labels")
+     (GRIND :EXCLUDE ("labels")))
+    NIL)
+   ((|sol_lbls?| CONST-DECL "bool" |antiunif_AC| NIL)
+    (|makeAUT| CONST-DECL "AUT" |antiunif_AC| NIL)
+    (|subs| CONST-DECL "first_order_term" |first_order_substitution| NIL)
+    (|dom| CONST-DECL "finite_set[variable]" |first_order_substitution| NIL)
+    (|append_labels_is_union_labels| FORMULA-DECL NIL |antiunif_AC| NIL)
+    (|variable| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|f_symbol| TYPE-EQ-DECL NIL |first_order_terms_properties| NIL)
+    (|Term| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (AUT TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|nice_AC_sub| NONEMPTY-TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|Configuration| TYPE-EQ-DECL NIL |antiunif_AC| NIL)
+    (|validConfiguration?| CONST-DECL "bool" |antiunif_AC| NIL))
+   SHOSTAK))
+ (|dec2_gen_step| 0
+  (|dec2_gen_step-1| NIL 4006745127
+   (""
+    (THEN (SKEEP) (LABEL "ok" -1) (LABEL "anc" -2) (LABEL "gn" -3)
+     (LABEL "liftl" -4) (LABEL "liftr" -5) (LABEL "g" +)
+     (EXPAND "ancestor?" "anc") (SKOLEM "anc" "theta1") (FLATTEN "anc")
+     (COPY "ok") (EXPAND "dec2_ok?" -1) (FLATTEN) (USE "dec2_sub") (ASSERT)
+     (LABEL "dsub" -1)
+     (USE "subs_bind"
+          ("n" "dec2(c, d)" "nc" "nc" "theta1" "theta1" "X"
+           "car(c`unsolved)`label" "t" "dec2_bind(d)" "s" "c`substitution"))
+     (SPREAD (SPLIT -1)
+      ((THEN (LABEL "sb" -1) (REWRITE "subs_label" "sb")
+        (REWRITE "subs_label" "sb") (EXPAND "gen_conf?" "gn")
+        (INST-CP "gn" "makeAUT(d`l1, d`r1, d`lbl1)")
+        (INST "gn" "makeAUT(d`l2, d`r2, d`lbl2)") (REWRITE "dec2_uns")
+        (REWRITE "dec2_sol")
+        (USE "member_cons1"
+             ("aut" "makeAUT(d`l1, d`r1, d`lbl1)" "laut1"
+              "cons(makeAUT(d`l2, d`r2, d`lbl2), cdr(c`unsolved))"))
+        (USE "member_cons2"
+             ("aut1" "makeAUT(d`l1, d`r1, d`lbl1)" "aut2"
+              "makeAUT(d`l2, d`r2, d`lbl2)" "laut1" "cdr(c`unsolved)"))
+        (ASSERT) (FLATTEN) (EXPAND "makeAUT") (ASSERT) (REWRITE "subs_label")
+        (REWRITE "subs_label") (REWRITE "subs_label") (REWRITE "subs_label")
+        (SPREAD
+         (CASE
+             "FORALL (aut: AUT): (member(aut, c`unsolved) OR member(aut, c`solved)) AND aut /= car(c`unsolved) IMPLIES (member(aut, dec2(c, d)`unsolved) OR member(aut, dec2(c, d)`solved))")
+         ((SPREAD
+           (CASE
+               "eq_AC(subs(append(build_subs_left(nc`solved), nc`substitution))(car(c`unsolved)`label), car(c`unsolved)`lhs)")
+           ((SPREAD
+             (CASE
+                 "eq_AC(subs(append(build_subs_right(nc`solved), nc`substitution))(car(c`unsolved)`label), car(c`unsolved)`rhs)")
+             ((THEN (USE "gen_conf_step" ("c" "c" "n" "dec2(c, d)" "nc" "nc"))
+               (ASSERT))
+              (THEN (REWRITE "subs_label" 1) (REWRITE "subs_append2" 1)
+               (REPLACE "sb" 1) (EXPAND "dec2_bind" 1) (REWRITE "subs_app" 1)
+               (REWRITE "subs_pair" 1) (REWRITE "subs_app" 1)
+               (REWRITE "subs_pair" 1) (REWRITE "subs_append2" 1 :DIR RL)
+               (REWRITE "subs_append2" 1 :DIR RL)
+               (INST "liftr"
+                "subs(append(build_subs_right(nc`solved), nc`substitution))(variable(d`lbl1))"
+                "subs(append(build_subs_right(nc`solved), nc`substitution))(variable(d`lbl2))")
+               (ASSERT))))
+            (THEN (REWRITE "subs_label" 1) (REWRITE "subs_append2" 1)
+             (REPLACE "sb" 1) (EXPAND "dec2_bind" 1) (REWRITE "subs_app" 1)
+             (REWRITE "subs_pair" 1) (REWRITE "subs_app" 1)
+             (REWRITE "subs_pair" 1) (REWRITE "subs_append2" 1 :DIR RL)
+             (REWRITE "subs_append2" 1 :DIR RL)
+             (INST "liftl"
+              "subs(append(build_subs_left(nc`solved), nc`substitution))(variable(d`lbl1))"
+              "subs(append(build_subs_left(nc`solved), nc`substitution))(variable(d`lbl2))")
+             (ASSERT))))
+          (THEN (HIDE-ALL-BUT (1 "ok")) (SKOLEM 1 "aut") (FLATTEN)
+           (REWRITE "dec2_uns") (REWRITE "dec2_sol") (EXPAND "dec2_ok?")
+           (FLATTEN)
+           (USE "member_replace_head"
+                ("laut1" "c`unsolved" "aut" "aut" "aut1"
+                 "makeAUT(d`l1, d`r1, d`lbl1)" "aut2"
+                 "makeAUT(d`l2, d`r2, d`lbl2)"))
+           (GROUND)))))
+       (THEN (REPLACE "dsub" 1) (ASSERT)))))
+    NIL)
+   NIL SHOSTAK)))
+

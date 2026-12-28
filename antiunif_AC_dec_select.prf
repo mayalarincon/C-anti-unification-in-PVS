@@ -1,0 +1,233 @@
+(|antiunif_AC_dec_select|
+ (|pairs_with_member| 0
+  (|pairs_with_member-1| NIL 4007303585
+   (""
+    (SPREAD (INDUCT "lch")
+     ((THEN (SKEEP) (EXPAND "member" -1) (PROPAX))
+      (THEN (SKOLEM 1 ("c0" "r")) (FLATTEN) (LABEL "ih" -1) (SKEEP)
+       (USE "member_ch_cons" ("ch" "ch2" "lch" "cons(c0, r)")) (ASSERT)
+       (EXPAND "pairs_with" 1) (EXPAND "member" 1) (INST "ih" "ch1" "ch2")
+       (GROUND))))
+    NIL)
+   NIL SHOSTAK))
+ (|prod_member| 0
+  (|prod_member-1| NIL 4007303585
+   (""
+    (SPREAD (INDUCT "lch1")
+     ((THEN (SKEEP) (EXPAND "member" -1) (PROPAX))
+      (THEN (SKOLEM 1 ("c0" "r")) (FLATTEN) (LABEL "ih" -1) (SKEEP)
+       (USE "member_ch_cons" ("ch" "ch1" "lch" "cons(c0, r)")) (ASSERT)
+       (EXPAND "prod" 1) (REWRITE "member_append_q" 1)
+       (INST "ih" "ch1" "ch2" "lch2")
+       (USE "pairs_with_member" ("ch1" "c0" "ch2" "ch2" "lch" "lch2"))
+       (GROUND))))
+    NIL)
+   NIL SHOSTAK))
+ (|decl_complete_TCC1| 0
+  (|decl_complete_TCC1-1| NIL 4007303581
+   ("" (THEN (SKEEP*) (USE "quad_data_ok") (ASSERT)) NIL) NIL NIL
+   (|decl_complete| SUBTYPE
+    "quad_data[A_symbol, C_symbol](c, f, q, lbl1, lbl2)"
+    "{d: dec2_data[antiunif_AC_dec_select.A_symbol, antiunif_AC_dec_select.C_symbol] | antiunif_AC_dec2[antiunif_AC_dec_select.A_symbol, antiunif_AC_dec_select.C_symbol].dec2_ok?(antiunif_AC_dec_select.c, d)}"
+    (78 25 78 55))))
+ (|decl_complete| 0
+  (|decl_complete-1| NIL 4007303585
+   (""
+    (BRANCH (INDUCT "Q")
+     ((THEN (SKEEP) (EXPAND "member" -1) (PROPAX))
+      (THEN (SKOLEM 1 ("q0" "R")) (FLATTEN) (LABEL "ih" -1) (SKEEP)
+       (LABEL "m" -2) (EXPAND "decl" 1)
+       (SPREAD (CASE "q = q0")
+        ((THEN (REPLACE -1 :DIR RL) (ASSERT) (INST + "dl1(c, W)" "dl2(c, W)")
+          (USE "dl_fresh" ("c" "c" "W" "W"))
+          (USE "quad_data_ok"
+               ("c" "c" "f" "f" "q" "q" "lbl1" "dl1(c, W)" "lbl2" "dl2(c, W)"))
+          (ASSERT) (EXPAND "member" +) (ASSERT) (FLATTEN) (EXPAND "member")
+          (ASSERT))
+         (THEN (EXPAND "member" "m") (ASSERT)
+          (INST "ih" "c" "f" "q" "dW(c, W)") (ASSERT)
+          (SKOLEM "ih" ("lbl1" "lbl2")) (FLATTEN) (INST + "lbl1" "lbl2")
+          (USE "quad_data_ok"
+               ("c" "c" "f" "f" "q" "q" "lbl1" "lbl1" "lbl2" "lbl2"))
+          (ASSERT)
+          (SPREAD (CASE "quad_ok?(c, f)(q0)")
+           ((THEN (ASSERT) (EXPAND "member" 1) (ASSERT)) (ASSERT)))
+          (FLATTEN) (EXPAND "member") (ASSERT)))))
+      (THEN (SKEEP*) (USE "quad_data_ok") (ASSERT))))
+    NIL)
+   NIL SHOSTAK))
+ (|DecFA_facts_TCC1| 0
+  (|DecFA_facts_TCC1-1| NIL 4007303581 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFA_facts| SUBTYPE "car[AUT[A_symbol, C_symbol]](c`unsolved)`lhs"
+    "(first_order_term_adt[constant, variable, f_symbol].app?)"
+    (114 43 114 62))))
+ (|DecFA_facts| 0
+  (|DecFA_facts-1| NIL 4007303585
+   (""
+    (THEN (SKEEP) (TYPEPRED "c") (EXPAND "match_DecFA_conf?")
+     (EXPAND "match_DecFA?") (FLATTEN) (EXPAND "match_DecFA?")
+     (USE "match_bin_f_app" ("c" "c")) (EXPAND "bin_symbol?")
+     (EXPAND "match_DecF?") (EXPAND "sym") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|DecFAC_facts_TCC1| 0
+  (|DecFAC_facts_TCC1-1| NIL 4007303581 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFAC_facts| SUBTYPE "car[AUT[A_symbol, C_symbol]](c`unsolved)`lhs"
+    "(first_order_term_adt[constant, variable, f_symbol].app?)"
+    (124 43 124 62))))
+ (|DecFAC_facts| 0
+  (|DecFAC_facts-1| NIL 4007303585
+   (""
+    (THEN (SKEEP) (TYPEPRED "c") (EXPAND "match_DecFAC_conf?")
+     (EXPAND "match_DecFAC?") (FLATTEN) (EXPAND "match_DecFAC?")
+     (USE "match_bin_f_app" ("c" "c")) (EXPAND "bin_symbol?")
+     (EXPAND "match_DecF?") (EXPAND "sym") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|DecFA_select_TCC1| 0
+  (|DecFA_select_TCC1-1| NIL 4007303581 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFA_select| SUBTYPE "c`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (135 20 135 30))))
+ (|DecFA_select_TCC2| 0
+  (|DecFA_select_TCC2-1| NIL 4007303581 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFA_select| SUBTYPE "car[AUT[A_symbol, C_symbol]](c`unsolved)`lhs"
+    "(first_order_term_adt[constant, variable, f_symbol].app?)"
+    (135 16 135 35))))
+ (|DecFA_select_TCC3| 0
+  (|DecFA_select_TCC3-1| NIL 4007303581
+   (""
+    (THEN (SKEEP*) (TYPEPRED "q")
+     (USE "quad_data_ok"
+          ("c" "c" "f" "f_sym(car(c`unsolved)`lhs)" "q" "q" "lbl1" "lbl1"
+           "lbl2" "lbl2"))
+     (ASSERT))
+    NIL)
+   NIL NIL
+   (|DecFA_select| SUBTYPE
+    "quad_data[A_symbol, C_symbol](c, f_sym[constant, variable, f_symbol](car[AUT[A_symbol, C_symbol]](c`unsolved)`lhs), q, lbl1, lbl2)"
+    "{d: dec2_data[antiunif_AC_dec_select.A_symbol, antiunif_AC_dec_select.C_symbol] | antiunif_AC_dec2[antiunif_AC_dec_select.A_symbol, antiunif_AC_dec_select.C_symbol].dec2_ok?(antiunif_AC_dec_select.c, d)}"
+    (138 25 138 80))))
+ (|DecFA_select_TCC4| 0
+  (|DecFA_select_TCC4-1| NIL 4007303581 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFA_select| SUBTYPE "q`1`1"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (139 49 139 54))))
+ (|DecFA_select_TCC5| 0
+  (|DecFA_select_TCC5-1| NIL 4007303581 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFA_select| SUBTYPE "q`1`2"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (139 99 139 104))))
+ (|DecFA_select_TCC6| 0
+  (|DecFA_select_TCC6-1| NIL 4007303581 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFA_select| SUBTYPE "q`2`1"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (140 49 140 54))))
+ (|DecFA_select_TCC7| 0
+  (|DecFA_select_TCC7-1| NIL 4007303581 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFA_select| SUBTYPE "q`2`2"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (140 99 140 104))))
+ (|DecFA_select| 0
+  (|DecFA_select-1| NIL 4007303585
+   (""
+    (THEN (SKEEP) (USE "DecFA_facts" ("c" "c")) (FLATTEN)
+     (USE "inv_A_split"
+          ("f" "f_sym(car(c`unsolved)`lhs)" "t" "car(c`unsolved)`lhs" "v1" "w1"
+           "v2" "w2"))
+     (ASSERT) (SKOLEM -1 "ch1") (FLATTEN)
+     (USE "inv_A_split"
+          ("f" "f_sym(car(c`unsolved)`lhs)" "t" "car(c`unsolved)`rhs" "v1" "w3"
+           "v2" "w4"))
+     (ASSERT) (SKOLEM -1 "ch2") (FLATTEN)
+     (USE "prod_member"
+          ("ch1" "ch1" "ch2" "ch2" "lch1"
+           "splits(flat(f_sym(car(c`unsolved)`lhs))(car(c`unsolved)`lhs))"
+           "lch2"
+           "splits(flat(f_sym(car(c`unsolved)`lhs))(car(c`unsolved)`rhs))"))
+     (ASSERT)
+     (USE "choicesA_ok"
+          ("c" "c" "f" "f_sym(car(c`unsolved)`lhs)" "q" "(ch1, ch2)"))
+     (EXPAND "choicesA" -1) (ASSERT)
+     (USE "decl_complete"
+          ("c" "c" "f" "f_sym(car(c`unsolved)`lhs)" "q" "(ch1, ch2)" "Q"
+           "choicesA(f_sym(car(c`unsolved)`lhs), car(c`unsolved)`lhs, car(c`unsolved)`rhs)"
+           "W" "W"))
+     (EXPAND "choicesA" -1) (ASSERT) (SKOLEM -1 ("lbl1" "lbl2")) (FLATTEN)
+     (INST + "(ch1, ch2)" "lbl1" "lbl2") (EXPAND "DecFA_list" +)
+     (EXPAND "choicesA" +) (ASSERT))
+    NIL)
+   NIL SHOSTAK))
+ (|DecFAC_select_TCC1| 0
+  (|DecFAC_select_TCC1-1| NIL 4007303581 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFAC_select| SUBTYPE "c`unsolved"
+    "(list_adt[AUT[A_symbol, C_symbol]].cons?)" (167 20 167 30))))
+ (|DecFAC_select_TCC2| 0
+  (|DecFAC_select_TCC2-1| NIL 4007303581 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFAC_select| SUBTYPE "car[AUT[A_symbol, C_symbol]](c`unsolved)`lhs"
+    "(first_order_term_adt[constant, variable, f_symbol].app?)"
+    (167 16 167 35))))
+ (|DecFAC_select_TCC3| 0
+  (|DecFAC_select_TCC3-1| NIL 4007303581
+   (""
+    (THEN (SKEEP*) (TYPEPRED "q")
+     (USE "quad_data_ok"
+          ("c" "c" "f" "f_sym(car(c`unsolved)`lhs)" "q" "q" "lbl1" "lbl1"
+           "lbl2" "lbl2"))
+     (ASSERT))
+    NIL)
+   NIL NIL
+   (|DecFAC_select| SUBTYPE
+    "quad_data[A_symbol, C_symbol](c, f_sym[constant, variable, f_symbol](car[AUT[A_symbol, C_symbol]](c`unsolved)`lhs), q, lbl1, lbl2)"
+    "{d: dec2_data[antiunif_AC_dec_select.A_symbol, antiunif_AC_dec_select.C_symbol] | antiunif_AC_dec2[antiunif_AC_dec_select.A_symbol, antiunif_AC_dec_select.C_symbol].dec2_ok?(antiunif_AC_dec_select.c, d)}"
+    (170 25 170 80))))
+ (|DecFAC_select_TCC4| 0
+  (|DecFAC_select_TCC4-1| NIL 4007303581 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFAC_select| SUBTYPE "q`1`1"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (171 49 171 54))))
+ (|DecFAC_select_TCC5| 0
+  (|DecFAC_select_TCC5-1| NIL 4007303581 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFAC_select| SUBTYPE "q`1`2"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (171 99 171 104))))
+ (|DecFAC_select_TCC6| 0
+  (|DecFAC_select_TCC6-1| NIL 4007303581 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFAC_select| SUBTYPE "q`2`1"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (172 49 172 54))))
+ (|DecFAC_select_TCC7| 0
+  (|DecFAC_select_TCC7-1| NIL 4007303581 ("" (SUBTYPE-TCC) NIL NIL) NIL NIL
+   (|DecFAC_select| SUBTYPE "q`2`2"
+    "(list_adt[first_order_term[constant, variable, f_symbol]].cons?)"
+    (172 99 172 104))))
+ (|DecFAC_select| 0
+  (|DecFAC_select-1| NIL 4007303585
+   (""
+    (THEN (SKEEP) (USE "DecFAC_facts" ("c" "c")) (FLATTEN)
+     (USE "inv_AC_bip"
+          ("f" "f_sym(car(c`unsolved)`lhs)" "t" "car(c`unsolved)`lhs" "v1" "w1"
+           "v2" "w2"))
+     (ASSERT) (SKOLEM -1 "ch1") (FLATTEN)
+     (USE "inv_AC_bip"
+          ("f" "f_sym(car(c`unsolved)`lhs)" "t" "car(c`unsolved)`rhs" "v1" "w3"
+           "v2" "w4"))
+     (ASSERT) (SKOLEM -1 "ch2") (FLATTEN)
+     (USE "prod_member"
+          ("ch1" "ch1" "ch2" "ch2" "lch1"
+           "bipartitions(flat(f_sym(car(c`unsolved)`lhs))(car(c`unsolved)`lhs))"
+           "lch2"
+           "bipartitions(flat(f_sym(car(c`unsolved)`lhs))(car(c`unsolved)`rhs))"))
+     (ASSERT)
+     (USE "choicesAC_ok"
+          ("c" "c" "f" "f_sym(car(c`unsolved)`lhs)" "q" "(ch1, ch2)"))
+     (EXPAND "choicesAC" -1) (ASSERT)
+     (USE "decl_complete"
+          ("c" "c" "f" "f_sym(car(c`unsolved)`lhs)" "q" "(ch1, ch2)" "Q"
+           "choicesAC(f_sym(car(c`unsolved)`lhs), car(c`unsolved)`lhs, car(c`unsolved)`rhs)"
+           "W" "W"))
+     (EXPAND "choicesAC" -1) (ASSERT) (SKOLEM -1 ("lbl1" "lbl2")) (FLATTEN)
+     (INST + "(ch1, ch2)" "lbl1" "lbl2") (EXPAND "DecFAC_list" +)
+     (EXPAND "choicesAC" +) (ASSERT))
+    NIL)
+   NIL SHOSTAK)))
+

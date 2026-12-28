@@ -1,0 +1,94 @@
+(|first_order_AC_conservativity|
+ (|eq_AC_eq_C_step| 0
+  (|eq_AC_eq_C_step-1| NIL 4006716569
+   (""
+    (THEN (SKEEP) (LABEL "noA" -1) (LABEL "ih" -2) (TYPEPRED "s")
+     (TYPEPRED "t") (REWRITE "eq_C_unfold" 1)
+     (SPREAD (CASE "app?(s)")
+      ((THEN (ASSERT)
+        (SPREAD (CASE "app?(t)")
+         ((THEN (INST "noA" "f_sym(s)")
+           (USE "eq_AC_app_else" ("s" "s" "t" "t")) (ASSERT)
+           (USE "size_app_lt" ("t" "s")) (USE "C_term_arg" ("u" "s"))
+           (USE "C_term_arg" ("u" "t")) (ASSERT) (FLATTEN)
+           (INST-CP "ih" "arg(s)" "arg(t)")
+           (SPREAD (CASE "C_symbol(f_sym(s)) AND f_sym(s) = f_sym(t)")
+            ((THEN (FLATTEN) (USE "C_term_arg_pair" ("u" "s"))
+              (USE "C_term_arg_pair" ("u" "t")) (ASSERT) (FLATTEN)
+              (USE "C_term_term1" ("u" "arg(s)"))
+              (USE "C_term_term2" ("u" "arg(s)"))
+              (USE "C_term_term1" ("u" "arg(t)"))
+              (USE "C_term_term2" ("u" "arg(t)"))
+              (USE "size_app_pair_lt" ("t" "s")) (ASSERT) (FLATTEN)
+              (INST-CP "ih" "term1(arg(s))" "term2(arg(t))")
+              (INST "ih" "term2(arg(s))" "term1(arg(t))") (ASSERT) (FLATTEN)
+              (ASSERT) (GROUND))
+             (THEN (ASSERT) (GROUND)))))
+          (THEN (USE "eq_AC_app_not_app" ("s" "s" "t" "t")) (ASSERT)))))
+       (SPREAD (CASE "pair?(s)")
+        ((THEN (ASSERT) (USE "eq_AC_pair" ("s" "s" "t" "t")) (ASSERT)
+          (SPREAD (CASE "pair?(t)")
+           ((THEN (USE "size_pair_lt" ("t" "s")) (USE "C_term_term1" ("u" "s"))
+             (USE "C_term_term2" ("u" "s")) (USE "C_term_term1" ("u" "t"))
+             (USE "C_term_term2" ("u" "t")) (ASSERT) (FLATTEN)
+             (INST-CP "ih" "term1(s)" "term1(t)")
+             (INST "ih" "term2(s)" "term2(t)") (ASSERT) (FLATTEN) (ASSERT)
+             (GROUND))
+            (ASSERT))))
+         (THEN (ASSERT) (USE "eq_AC_atom" ("s" "s" "t" "t")) (ASSERT)))))))
+    NIL)
+   NIL SHOSTAK))
+ (|eq_AC_eq_C| 0
+  (|eq_AC_eq_C-1| NIL 4006716569
+   (""
+    (THEN (MEASURE-INDUCT+ "size(s)" ("s" "t")) (LABEL "ih" -1) (FLATTEN)
+     (USE "eq_AC_eq_C_step" ("s" "x!1`1" "t" "x!1`2")) (SPLIT -1) (SKEEP)
+     (INST "ih" "(u, v)") (ASSERT) (PROP))
+    NIL)
+   NIL SHOSTAK))
+ (|app_ext| 0
+  (|app_ext-1| NIL 4006716569
+   (""
+    (THEN (SKEEP) (LEMMA "first_order_term_app_eta") (INST-CP - "u")
+     (INST - "v") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|pair_ext| 0
+  (|pair_ext-1| NIL 4006716569
+   (""
+    (THEN (SKEEP) (LEMMA "first_order_term_pair_eta") (INST-CP - "u")
+     (INST - "v") (GROUND))
+    NIL)
+   NIL SHOSTAK))
+ (|eq_AC_syntactic_step| 0
+  (|eq_AC_syntactic_step-1| NIL 4006716569
+   (""
+    (THEN (SKEEP) (LABEL "noAC" -1) (LABEL "ih" -2)
+     (SPREAD (CASE "app?(s1)")
+      ((SPREAD (CASE "app?(t1)")
+        ((THEN (INST "noAC" "f_sym(s1)")
+          (USE "eq_AC_app_else" ("s" "s1" "t" "t1"))
+          (USE "app_ext" ("u" "s1" "v" "t1")) (USE "size_app_lt" ("t" "s1"))
+          (INST "ih" "arg(s1)" "arg(t1)") (ASSERT) (FLATTEN) (ASSERT) (GROUND))
+         (THEN (USE "eq_AC_app_not_app" ("s" "s1" "t" "t1")) (ASSERT))))
+       (SPREAD (CASE "pair?(s1)")
+        ((THEN (USE "eq_AC_pair" ("s" "s1" "t" "t1")) (ASSERT)
+          (SPREAD (CASE "pair?(t1)")
+           ((THEN (USE "pair_ext" ("u" "s1" "v" "t1"))
+             (USE "size_pair_lt" ("t" "s1")) (ASSERT) (FLATTEN)
+             (INST-CP "ih" "term1(s1)" "term1(t1)")
+             (INST "ih" "term2(s1)" "term2(t1)") (ASSERT) (FLATTEN) (ASSERT)
+             (GROUND))
+            (ASSERT))))
+         (THEN (USE "eq_AC_atom" ("s" "s1" "t" "t1")) (ASSERT)))))))
+    NIL)
+   NIL SHOSTAK))
+ (|eq_AC_syntactic| 0
+  (|eq_AC_syntactic-1| NIL 4006716569
+   (""
+    (THEN (MEASURE-INDUCT+ "size(s1)" ("s1" "t1")) (LABEL "ih" -1) (FLATTEN)
+     (USE "eq_AC_syntactic_step" ("s1" "x!1`1" "t1" "x!1`2")) (SPLIT -1)
+     (SKEEP) (INST "ih" "(u, v)") (ASSERT) (PROP))
+    NIL)
+   NIL SHOSTAK)))
+

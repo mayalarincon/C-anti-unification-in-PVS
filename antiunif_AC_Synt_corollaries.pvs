@@ -1,0 +1,197 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%  Soundness and completeness of antiunify via antiunifyAC        %%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Mariano Miguel Moscato      AMA/NASA LaRC Formal Methods
+% Maria Julia Dias Lima       Universidade de Brasilia
+% Marcos Mercandeli Rodrigues Universidade de Brasilia
+% Temur Kutsia                RISC/Johannes Kepler Universitaet Linz
+% Thaynara Arielly de Lima    Universidade Federal de Goias
+% Mauricio Ayala-Rincon       Universidade Federal de Goias,
+%                             Universidade de Brasilia
+%
+%    Last modified 28th December, 2026
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% The syntactic chain: on C-free (and A-free) input, the algorithm modulo
+% A, C, AC computes what the syntactic algorithm antiunify computes, and
+% the soundness and completeness of antiunify follow from those of
+% antiunifyAC. The chain is
+%   antiunifyAC  --(antiunif_AC_conservativity, A_symbol := no_A)-->
+%   antiunifyC   --(antiunif_CversusSynt_conservativity, C-free input)-->
+%   antiunify.
+% The results below have the statements of antiunify_is_sound_via_C,
+% antiunify_subs_C_free and antiunif_is_complete_via_C
+% (antiunif_CversusSynt_conservativity), but their proofs use
+% C_antiunify_is_sound_via_AC and C_antiunif_is_complete_via_AC
+% (antiunif_AC_C_corollaries) instead of C_antiunify_is_sound and
+% C_antiunif_is_complete.
+%
+% Main results:
+%   - antiunifyAC_syntactic_equivalence;
+%   - antiunify_is_sound_via_AC;
+%   - antiunif_is_complete_via_AC.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+antiunif_AC_Synt_corollaries[(IMPORTING first_order_substitution)
+                             C_symbol: PRED[f_symbol]]: THEORY
+BEGIN
+
+  IMPORTING antiunif_AC_C_corollaries[C_symbol],
+            antiunif_CversusSynt_conservativity[C_symbol]
+
+% On a C-free valid configuration c, antiunifyAC (with no A symbols) on the
+% initial pair (cons(c, null), null) yields exactly antiunify(c)
+  antiunifyAC_syntactic_equivalence: COROLLARY
+    FORALL (c: (antiunif_C[C_symbol].validConfiguration?)):
+      C_free_conf?(c) IMPLIES
+        LET plc: valid_plc[C_symbol] = (cons(c, null), null) IN
+          antiunif_AC_algorithm[no_A, C_symbol].antiunifyAC(plc) = antiunifyC(plc) AND
+          null?(antiunifyC(plc)`1) AND antiunifyC(plc)`2 = cons(antiunify(c), null)
+%|- antiunifyAC_syntactic_equivalence_TCC1 : PROOF
+%|- (then (skeep) (lemma "valid_plc_singleton" ("c" "c")) (propax))
+%|- QED
+%|- antiunifyAC_syntactic_equivalence_TCC2 : PROOF
+%|- (then (skeep) (skeep) (lemma "validConfiguration_C_syntactic" ("c" "c"))
+%|-       (lemma "C_free_antiunify" ("c" "c")) (label "free_au" -1) (assert)
+%|-       (expand "C_free_conf?" "free_au") (flatten)
+%|-       (lemma "C_free_AUTs_every_C_term" ("laut" "antiunify(c)`unsolved"))
+%|-       (lemma "C_free_AUTs_every_C_term" ("laut" "antiunify(c)`solved")) (ground))
+%|- QED
+%|- antiunifyAC_syntactic_equivalence_TCC3 : PROOF
+%|- (then (skeep) (skeep) (lemma "validConfiguration_C_syntactic" ("c" "c"))
+%|-       (lemma "C_free_antiunify" ("c" "c")) (label "free_au" -1) (assert)
+%|-       (expand "C_free_conf?" "free_au") (flatten)
+%|-       (lemma "C_free_AUTs_every_C_term" ("laut" "antiunify(c)`unsolved"))
+%|-       (lemma "C_free_AUTs_every_C_term" ("laut" "antiunify(c)`solved")) (ground))
+%|- QED
+%|- antiunifyAC_syntactic_equivalence_TCC4 : PROOF
+%|- (then (skeep) (expand "every" 1))
+%|- QED
+%|- antiunifyAC_syntactic_equivalence : PROOF
+%|- (then (skeep) (lemma "antiunifyC_syntactic_equivalence" ("c" "c"))
+%|-       (lemma "antiunifyAC_C_equivalence"
+%|-              ("vplc" "(cons(c, null), null[antiunif_C[C_symbol].qs_normal_conf])")) (assert)
+%|-       (beta) (assert))
+%|- QED
+
+% Soundness of the syntactic algorithm from soundness modulo A, C, AC
+  antiunify_is_sound_via_AC: COROLLARY
+    FORALL (c: (antiunif_C[C_symbol].validConfiguration?)):
+      C_free_conf?(c) IMPLIES
+        LET cf = antiunify(c),
+            sigma = cf`substitution,
+            rho_l = antiunif.build_subs_left(cf`solved),
+            rho_r = antiunif.build_subs_right(cf`solved) IN
+          antiunif.generalizer?(c`unsolved, sigma, rho_l, rho_r)
+%|- antiunify_is_sound_via_AC_TCC1 : PROOF
+%|- (then (skeep) (lemma "validConfiguration_C_syntactic" ("c" "c")) (assert))
+%|- QED
+%|- antiunify_is_sound_via_AC_TCC2 : PROOF
+%|- (then (skeep) (skeep) (typepred "cf") (expand "validConfiguration?") (flatten) (assert)
+%|-       (lemma "antiunif.validity_append_valid_AUTs") (inst -1 "cf`unsolved" "cf`solved") (assert))
+%|- QED
+%|- antiunify_is_sound_via_AC_TCC3 : PROOF
+%|- (then (skeep) (skeep) (lemma "validConfiguration_C_syntactic") (inst -1 "c")
+%|-       (expand "validConfiguration?" -1) (flatten) (lemma "antiunif.validity_append_valid_AUTs")
+%|-       (inst -1 "c`unsolved" "c`solved") (assert))
+%|- QED
+%|- antiunify_is_sound_via_AC_TCC4 : PROOF
+%|- (then (skeep) (skeep) (lemma "antiunif.nice_subs_left") (inst -1 "cf`solved") (assert))
+%|- QED
+%|- antiunify_is_sound_via_AC_TCC5 : PROOF
+%|- (then (skeep) (skeep) (lemma "antiunif.nice_subs_right") (inst -1 "cf`solved") (assert))
+%|- QED
+%|- antiunify_is_sound_via_AC : PROOF
+%|- (then (skeep) (lemma "antiunifyC_syntactic_equivalence") (inst -1 "c") (assert) (flatten)
+%|-       (lemma "C_antiunify_is_sound_via_AC"
+%|-              ("vplc" "(cons(c, null), null[antiunif_C[C_symbol].qs_normal_conf])")) (beta -1)
+%|-       (replace -3 -1)
+%|-       (spread (inst -1 "0")
+%|-         ((spread (split -1)
+%|-            ((then (expand "member") (propax))
+%|-             (then (skolem -1 "j") (typepred "j") (expand "length" -1) (expand "length" -1)
+%|-                   (assert)
+%|-                   (spread (case "j = 0")
+%|-                     ((then (replace -1) (hide -1) (expand "nth" -2) (assert) (hide -1 -3)
+%|-                            (expand "C_free_conf?" -3) (flatten) (lemma "generalizer_C_C_free")
+%|-                            (spread (inst -1 "c`unsolved" "antiunify(c)`substitution"
+%|-                                          "antiunif_C[C_symbol].build_subs_left(antiunify(c)`solved)"
+%|-                                          "antiunif_C[C_symbol].build_subs_right(antiunify(c)`solved)")
+%|-                              ((then (label "aut" -3)
+%|-                                     (spread (split -1)
+%|-                                       ((then (lemma "build_subs_C_syntactic")
+%|-                                              (inst -1 "antiunify(c)`solved") (flatten)
+%|-                                              (replace -1 -3) (replace -2 -3) (propax))
+%|-                                        (propax)
+%|-                                        (propax))))
+%|-                               (then (lemma "C_free_antiunify") (inst -1 "c") (assert)
+%|-                                     (expand "C_free_conf?" -1) (flatten)
+%|-                                     (lemma "C_free_AUTs_every_C_term")
+%|-                                     (inst -1 "antiunify(c)`solved") (assert))
+%|-                               (then (label "aut2" -2)
+%|-                                     (spread (typepred "car(antiunifyC((cons(c, null), null))`2)`substitution")
+%|-                                       ((then (replace "aut2") (assert))
+%|-                                        (then (replace "aut2") (assert))))))))
+%|-                      (assert))))))
+%|-          (then (replace -2 1) (expand "length" 1) (expand "length" 1) (assert)))))
+%|- QED
+
+% On the labels of a C-free configuration, the substitution computed by the
+% syntactic algorithm has C-free values (by antiunify_is_sound_via_AC)
+  antiunify_subs_C_free_via_AC: LEMMA
+    FORALL (c: (antiunif_C[C_symbol].validConfiguration?), X: variable):
+      C_free_conf?(c) AND member(X, antiunif.labels(c`unsolved)) IMPLIES
+        C_free?(subs(antiunify(c)`substitution)(X))
+%|- antiunify_subs_C_free_via_AC : PROOF
+%|- (then (skeep) (lemma "antiunify_is_sound_via_AC") (inst -1 "c") (assert)
+%|-       (expand "generalizer?" -1) (lemma "antiunif.AUTs_label_AUT_this_label")
+%|-       (inst -1 "c`unsolved" "X") (assert) (skolem -1 "aut") (flatten)
+%|-       (spread (inst -3 "aut")
+%|-         ((then (assert) (expand "generalizer?" -3) (flatten) (replace -2 -3)
+%|-                (rewrite "subs_X_variable" -3) (rewrite "subs_append2" -3)
+%|-                (expand "C_free_conf?" -5) (flatten) (expand "C_free_AUTs?" -5) (inst -5 "aut")
+%|-                (expand "C_free_AUT?" -5) (assert) (flatten) (replace -3 :dir rl)
+%|-                (lemma "C_free_subs_inv")
+%|-                (inst -1 "antiunif.build_subs_left(antiunify(c)`solved)"
+%|-                      "subs(antiunify(c)`substitution)(variable(X))")
+%|-                (rewrite "subs_X_variable" 1) (assert))
+%|-          (then (typepred "c") (expand "validConfiguration?" -1) (flatten)
+%|-                (lemma "antiunif_C[C_symbol].validity_append_valid_AUTs")
+%|-                (inst -1 "c`unsolved" "c`solved") (assert) (flatten)
+%|-                (lemma "antiunif_C[C_symbol].validity_member_valid_AUTs")
+%|-                (spread (inst -1 "c`unsolved" "aut")
+%|-                  ((then (assert)
+%|-                         (spread (split -1)
+%|-                           ((then (expand "validAUT?" (-1 1)) (expand "vars" (-1 1)) (assert)
+%|-                                  (expand "vars" -7 1) (propax))
+%|-                            (propax))))
+%|-                   (then (assert) (expand "C_free_conf?" -9) (flatten) (expand "C_free_AUTs?" -9)
+%|-                         (inst -9 "aut") (expand "C_free_AUT?" -9) (assert) (flatten)
+%|-                         (lemma "C_free_C_term") (inst-cp -1 "aut`lhs") (inst -1 "aut`rhs")
+%|-                         (assert))))))))
+%|- QED
+
+% Completeness of the syntactic algorithm from completeness modulo A, C, AC
+  antiunif_is_complete_via_AC: COROLLARY
+    FORALL (c: (antiunif_C[C_symbol].validConfiguration?),
+            gamma: (antiunif_synt_completeness.generalizer?(c))):
+      C_free_conf?(c) IMPLIES
+        more_general?(gamma, antiunify(c)`substitution, antiunif.labels(c`unsolved))
+%|- antiunif_is_complete_via_AC_TCC1 : PROOF
+%|- (then (skeep) (lemma "validConfiguration_C_syntactic" ("c" "c")) (assert))
+%|- QED
+%|- antiunif_is_complete_via_AC : PROOF
+%|- (then (skeep) (lemma "generalizer_synt_generalizer_C") (inst -1 "c" "gamma") (assert) (flatten)
+%|-       (lemma "antiunifyC_syntactic_equivalence") (inst -1 "c") (assert) (flatten)
+%|-       (lemma "C_antiunif_is_complete_via_AC"
+%|-              ("cfg" "c" "vplc" "(cons(c, null), null[antiunif_C[C_symbol].qs_normal_conf])" "gm"
+%|-               "gamma")) (expand "member" -1 1) (assert) (skolem -1 "nc") (flatten)
+%|-       (expand "member" -1) (expand "member" -1) (assert) (expand "more_general_C?" -3)
+%|-       (skolem -3 "g") (expand "more_general?" 1) (inst 1 "g") (expand "equal?" 1)
+%|-       (expand "eq_C_sub?" -3) (skeep) (inst -3 "X") (replace -5 -1) (assert) (replace -1)
+%|-       (rewrite "labels_AUTs_C_syntactic" -3) (assert) (lemma "antiunify_subs_C_free_via_AC")
+%|-       (inst -1 "c" "X") (assert) (lemma "eq_C_C_free")
+%|-       (inst -1 "subs(antiunify(c)`substitution)(X)" "subs(append(g, gamma))(X)") (assert))
+%|- QED
+
+END antiunif_AC_Synt_corollaries
